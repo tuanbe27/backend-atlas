@@ -1,0 +1,28 @@
+# Backend Atlas on the shared VPS.
+# Labs run in their own network and with hard memory limits so a runaway lab
+# (Elasticsearch, Kafka...) cannot starve the other services on the box.
+name: backend-atlas
+
+services:
+  api:
+    build:
+      context: ../apps/api
+      args:
+        COMMIT_SHA: ${COMMIT_SHA:-local}
+    container_name: atlas-api
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      CORS_ORIGINS: https://atlas.tuanbe27.cv
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - atlas
+      - proxy   # reachable by nginx-proxy-manager as http://atlas-api:3000
+
+networks:
+  atlas:
+    name: atlas
+  proxy:
+    name: main_app-network
+    external: true

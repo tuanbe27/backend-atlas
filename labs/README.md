@@ -1,0 +1,17 @@
+# Labs
+
+Each lab lives in `labs/<name>/` with its own `compose.yaml` and `docs/`, and can run on its own.
+See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-chủ-đề--gộp-từ-plan-gpt) for the list and the per-lab checklist.
+
+| # | Lab | Status |
+|---|---|---|
+| 1 | Queue & Retry (BullMQ, SQS) | planned |
+| 2 | Webhook | planned |
+| 3 | RabbitMQ | planned |
+| 4 | Redis concurrency | planned |
+| 5 | Kafka + Outbox | planned |
+| 6 | Reporting pipeline | planned |
+| 7 | Elasticsearch | planned |
+| 8 | Safe rollout | planned |
+| 9 | Docker deployment | planned |
+| — | Tech Decisions | planned |
