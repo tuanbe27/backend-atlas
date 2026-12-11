@@ -66,8 +66,7 @@ jobs:
                 "root@$VPS_HOST" "deploy $GITHUB_SHA"
 
       - name: Check public endpoint
-        continue-on-error: true   # proxy host for api.tuanbe27.cv may not be set up yet
         run: |
-          body=$(curl -fsS -m 10 https://api.tuanbe27.cv/info)
+          body=$(curl -fsS -m 10 --retry 3 --retry-delay 3 --retry-all-errors https://api.tuanbe27.cv/info)
           echo "$body"
           grep -q "$GITHUB_SHA" <<<"$body"
