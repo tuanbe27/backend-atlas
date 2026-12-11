@@ -14,7 +14,12 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD:-atlas}@postgres:5432/${POSTGRES_DB:-atlas}
       REDIS_URL: redis://redis:6379
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 128
@@ -27,8 +32,6 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
-    networks:
-      - atlas
 
   lab1-worker:
     build:
@@ -51,8 +54,6 @@ services:
     logging:
       options:
         max-size: "10m"
-    networks:
-      - atlas
 
   postgres:
     image: postgres:16-alpine
@@ -77,8 +78,6 @@ services:
       start_period: 5s
     volumes:
       - lab1-pgdata:/var/lib/postgresql/data
-    networks:
-      - atlas
 
   redis:
     image: redis:7-alpine
@@ -98,12 +97,6 @@ services:
       timeout: 3s
       retries: 10
       start_period: 5s
-    networks:
-      - atlas
 
 volumes:
   lab1-pgdata:
-
-networks:
-  atlas:
-    name: atlas
