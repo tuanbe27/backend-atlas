@@ -94,7 +94,7 @@ Gom các câu "vì sao chọn X mà không chọn Y". Mỗi trang: câu hỏi ph
 
 - Repo `backend-atlas` đã tạo, **đang private** (sẽ chuyển public khi có README + lab 1).
 - Đã có: khung monorepo, `apps/api` NestJS 11 (`/health`, `/info` trả commit), Dockerfile multi-stage non-root có healthcheck, `infra/compose.yaml` (giới hạn 256 MB RAM, 0.5 CPU), `ROADMAP.md`.
-- API đã chạy trên VPS, DNS `api.tuanbe27.cv` đã tạo; còn thiếu proxy host trong nginx-proxy-manager (chủ repo tự thêm).
+- API chạy trên VPS, public tại `https://api.tuanbe27.cv` (proxy host trong nginx-proxy-manager, Let's Encrypt, Force SSL). CI kiểm tra `/info` trả đúng commit sau mỗi deploy.
 - Đã có mẫu deploy tự động: push → GitHub Actions → Cloudflare Workers (repo `cf-deploy-demo`).
 - CI/CD cho API: workflow `.github/workflows/api.yml` (build + Docker build; push `main` → deploy qua SSH). Khoá deploy bị khoá vào forced command `infra/deploy/atlas-deploy.sh` (chỉ deploy được, tự rollback nếu `/info` không lên đúng commit).
 - Chưa làm: lab 1, web, nội dung.
