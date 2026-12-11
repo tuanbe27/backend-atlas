@@ -17,7 +17,13 @@ Plan: [ROADMAP.md](ROADMAP.md)
 cd apps/api && npm ci && npm run build && npm start   # http://localhost:3000/health
 ```
 
-## Run on the server
+## Deploy
+
+Push to `main` (changes under `apps/api/` or `infra/`) → GitHub Actions builds and type-checks the API, builds the Docker image, then ships the commit to the VPS over SSH. The deploy key is locked to one forced command ([infra/deploy/atlas-deploy.sh](infra/deploy/atlas-deploy.sh)): unpack, rebuild the `api` service, wait until `/info` reports the new commit, and roll back to the previous image if it doesn't.
+
+Repo secrets: `VPS_HOST`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`.
+
+By hand on the server:
 
 ```sh
 cd infra && COMMIT_SHA=$(git rev-parse HEAD) docker compose up -d --build
