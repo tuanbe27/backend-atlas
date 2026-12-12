@@ -133,8 +133,11 @@ describe('sqs order flow via ElasticMQ (integration)', () => {
         async () => events.some((e) => e.type === 'completed' && e.orderId === 'sqs-ok-1'),
         3000,
       );
-      expect(events.map((e) => e.type)).toEqual([
-        'enqueued',
+      // 'enqueued' is published by the API after SendMessage returns, so the worker
+      // may legitimately emit 'started' first. Only worker events are ordered.
+      const types = events.map((e) => e.type);
+      expect(types.filter((t) => t === 'enqueued')).toHaveLength(1);
+      expect(types.filter((t) => t !== 'enqueued')).toEqual([
         'started',
         'effect_written',
         'completed',
