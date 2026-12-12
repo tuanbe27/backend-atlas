@@ -246,41 +246,39 @@ BullMQ giữ lock và tự gia hạn trong lúc job chạy, nên job chờ I/O l
 
 BullMQ holds a lock on each active job and renews it automatically, so a job that's just waiting on slow I/O is fine. The risk is when the event loop is blocked, or Redis is unreachable, for longer than `lockDuration`: a renewal is missed, the job is marked as stalled, and another worker can pick it up while the first one is still running. The fix is to size `lockDuration` for the worst stall you expect rather than for job duration, move CPU-heavy work to a sandboxed processor, monitor event loop lag, and keep side effects idempotent. This lab uses five seconds so the crash tests run fast, and accepts a higher stall risk in exchange.
 
-### G5. ElasticMQ/SQS chưa làm — không suy ra AWS SQS từ lab BullMQ
+### G5. ElasticMQ là môi trường tương thích cho lab, không chứng minh toàn bộ hành vi AWS SQS
 
 #### 1) Tình huống cụ thể (minh hoạ)
 
-- Người đọc thấy retry (`attempts` + backoff) và DLQ tự viết trong lab rồi giả định SQS cũng retry theo `attempts` và app phải tự đẩy DLQ giống BullMQ.
-- Hoặc bỏ qua `DeleteMessage` khi làm SQS thật vì nghĩ "xử lý xong là tự mất".
-- `t=0 s`: nhận message; `t=30 s`: visibility timeout hết hạn do không `DeleteMessage`.
-- Message xuất hiện lại, `ApproximateReceiveCount` tăng, và có thể vào DLQ theo redrive policy — khác hẳn mô hình lab.
+- Lab 1 đã có adapter SQS qua ElasticMQ (`QUEUE_DRIVER=sqs`, profile `queue-sqs`) với `VisibilityTimeout`, `DeleteMessage`, `ApproximateReceiveCount`, và `RedrivePolicy` → `orders-dlq`.
+- Tuy nhiên, nếu thấy ElasticMQ chạy ổn rồi suy ra 100% hành vi AWS SQS ngoài production (throughput, phân phối FIFO, giới hạn in-flight, IAM, CloudWatch, độ trễ mạng thật) thì vẫn sai.
+- Ngoài ra, vẫn tuyệt đối không trộn thuật ngữ hai mô hình: BullMQ dùng **lock/stalled**, còn SQS dùng **visibility timeout** + `DeleteMessage`.
 
 #### 2) Hậu quả thấy được (DB / queue / UI)
 
-- Thiết kế SQS sai: message bị xử lý lặp, retry không kiểm soát, DLQ đầy.
-- Không có khái niệm `stalled` như BullMQ; UI/lab không mô phỏng được hành vi này.
-- Tài liệu sai thuật ngữ khiến người học trả lời phỏng vấn lẫn giữa hai mô hình.
+- Dùng ElasticMQ để chứng minh scale/latency hay hành vi edge-case của AWS SQS thật sẽ cho kết luận lệch.
+- Nếu quên `DeleteMessage` (mô phỏng qua `failMode: "skip-delete"`), hết `VisibilityTimeout` message quay lại với `ApproximateReceiveCount` tăng, và sẽ vào DLQ khi vượt `maxReceiveCount`.
 
 #### 3) Vì sao lab chấp nhận
 
-- Adapter ElasticMQ nằm ngoài phạm vi Phase 5 (theo ROADMAP: làm sau khi public).
-- Lab 1 ưu tiên BullMQ; ghi rõ khác biệt quan trọng hơn là làm nửa vời cả hai.
+- ElasticMQ chạy local/CI miễn phí không cần tài khoản AWS, đủ để chạy thật và kiểm chứng mô hình **visibility timeout + `DeleteMessage` + `RedrivePolicy` + idempotent consumer**.
+- Các giới hạn phần cứng/managed service của AWS SQS được ghi rõ để người đọc không ngoại suy quá mức.
 
 #### 4) Cách phát hiện trong production
 
 - Với hệ thống SQS thật: metric CloudWatch `ApproximateNumberOfMessagesVisible`, `ApproximateNumberOfMessagesNotVisible`, `ApproximateAgeOfOldestMessage`, và `ApproximateNumberOfMessagesVisible` của queue DLQ; alarm khi DLQ `> 0`. `ApproximateReceiveCount` là **thuộc tính của từng message** (đọc khi `ReceiveMessage`), không phải metric CloudWatch — log nó để thấy message bị nhận lại.
-- Với repo này: review checklist bắt buộc nêu rõ "lab BullMQ" khi so sánh; không gọi lock/stalled là "visibility timeout" (theo ROADMAP).
+- Với repo này: tài liệu và sơ đồ trạng thái của BullMQ và SQS tách riêng; không gọi lock/stalled là "visibility timeout".
 
 #### 5) Cách sửa dứt điểm & trade-off
 
-- **Viết adapter ElasticMQ/SQS riêng** với sơ đồ trạng thái, test `DeleteMessage`, visibility timeout, redrive policy. Trade-off: ElasticMQ không tương thích 100% AWS, vẫn cần test trên SQS thật.
-- **Dùng SQS thật trong integration test** để xác nhận hành vi (LocalStack cũng chỉ là giả lập như ElasticMQ). Trade-off: cần tài khoản AWS, chậm hơn, phải giữ trong free tier.
-- **Giữ tài liệu tách bạch** hai mô hình và không so sánh 1-1. Trade-off: người đọc phải tự nối hai lab.
+- **Tách riêng adapter ElasticMQ/SQS** (`src/sqs/`) với sơ đồ trạng thái và integration test cho `DeleteMessage` (`skip-delete`), `VisibilityTimeout`, và `RedrivePolicy`. Trade-off: giữ thêm adapter và profile compose.
+- **Test bổ sung trên AWS SQS thật** khi cần xác nhận giới hạn throughput, IAM, hoặc FIFO exact behavior (giữ trong free tier). Trade-off: cần tài khoản AWS, chậm hơn.
+- **Giữ tài liệu tách bạch** hai mô hình BullMQ và SQS.
 
 #### 6) Trả lời phỏng vấn (VI)
 
-BullMQ dùng lock/stalled và không có DLQ sẵn (lab tự viết), còn SQS dùng visibility timeout, consumer phải `DeleteMessage`, và redrive policy đẩy message sang DLQ sau `maxReceiveCount` lần nhận. Vì vậy không thể suy hành vi SQS từ lab BullMQ, dù khái niệm retry/DLQ nhìn giống nhau. Muốn kết luận về SQS thì phải làm adapter ElasticMQ/SQS và test trên môi trường tương thích hoặc SQS thật.
+BullMQ dùng lock/stalled và không có DLQ sẵn (lab tự viết), còn SQS dùng visibility timeout, consumer phải gọi `DeleteMessage`, và redrive policy tự đẩy message sang DLQ sau `maxReceiveCount` lần nhận. Trong lab 1, tôi tách riêng hai adapter: BullMQ chạy mặc định, còn SQS chạy qua ElasticMQ (`QUEUE_DRIVER=sqs`) với bài test quên `DeleteMessage` (`skip-delete`) và redrive policy. Tuy nhiên ElasticMQ chỉ là môi trường tương thích cho lab, không chứng minh toàn bộ hành vi AWS SQS ở production như throughput, FIFO hay CloudWatch.
 
 #### 7) Interview answer (EN)
 
-BullMQ relies on job locks and stall detection and has no built-in DLQ; this lab implements its own. SQS uses a visibility timeout instead: the consumer must call `DeleteMessage`, and a redrive policy moves a message to the DLQ after `maxReceiveCount` receives. So you can't infer SQS behavior from a BullMQ lab, even though retries and DLQs look similar on the surface. To make claims about SQS, I'd need a separate ElasticMQ/SQS adapter, and tests against real SQS for anything ElasticMQ doesn't emulate faithfully.
+BullMQ relies on job locks and stall detection with a custom DLQ, whereas SQS uses a visibility timeout, requires explicit `DeleteMessage`, and relies on a redrive policy to move messages to the DLQ after `maxReceiveCount` receives. In this lab I keep both adapters separate—BullMQ by default and an ElasticMQ/SQS adapter (`QUEUE_DRIVER=sqs`) with integration tests for skipped `DeleteMessage`, visibility timeout redelivery, and DLQ redrive. Still, ElasticMQ is only a lab-compatible emulator and doesn't prove full AWS SQS production behavior such as throughput limits, FIFO semantics, or CloudWatch metrics.

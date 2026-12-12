@@ -5,7 +5,7 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 
 | # | Lab | Status |
 |---|---|---|
-| 1 | Queue & Retry (BullMQ, SQS) | done (BullMQ; SQS adapter planned) |
+| 1 | Queue & Retry (BullMQ, SQS) | done (BullMQ + ElasticMQ/SQS) |
 | 2 | Webhook | planned |
 | 3 | RabbitMQ | planned |
 | 4 | Redis concurrency | planned |

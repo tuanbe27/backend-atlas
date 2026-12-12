@@ -11,7 +11,8 @@ export type TraceEventType =
   | 'dead_lettered'
   | 'redriven'
   | 'stalled'
-  | 'worker_crashed';
+  | 'worker_crashed'
+  | 'delete_skipped';
 
 export interface TraceEvent {
   ts: string;
@@ -21,6 +22,7 @@ export interface TraceEvent {
   orderId?: string;
   type: TraceEventType;
   attempt?: number;
+  receiveCount?: number;
   durationMs?: number;
   error?: string;
   delay?: number;

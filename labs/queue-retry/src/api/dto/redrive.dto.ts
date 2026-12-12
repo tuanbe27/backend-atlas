@@ -7,6 +7,6 @@ export class RedriveDto {
   orderId?: string;
 
   @IsOptional()
-  @Matches(/^(none|transient:\d+|permanent|crash-after-write)$/)
+  @Matches(/^(none|transient:\d+|permanent|crash-after-write|skip-delete)$/)
   failMode?: string;
 }

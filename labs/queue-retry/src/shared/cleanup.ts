@@ -23,3 +23,8 @@ export async function cleanupExpiredRuns(
 
   return { runs: rows.length, dlqJobs };
 }
+
+export async function cleanupExpiredSqsRuns(pool: Pool): Promise<{ runs: number }> {
+  const result = await pool.query('DELETE FROM runs WHERE expires_at <= now()');
+  return { runs: result.rowCount ?? 0 };
+}
