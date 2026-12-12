@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scenario.schema.json",
+  "title": "Lesson scenario",
+  "type": "object",
+  "required": ["nodes", "edges", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/node" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/edge" }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/step" }
+    }
+  },
+  "definitions": {
+    "node": {
+      "type": "object",
+      "required": ["id", "label", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "kind": { "type": "string" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "source", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "source": { "type": "string" },
+        "target": { "type": "string" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "title", "narration", "activeNodes", "activeEdge", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "narration": { "type": "string" },
+        "activeNodes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "activeEdge": { "type": ["string", "null"] },
+        "state": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number"] }
+        },
+        "metrics": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/metric" }
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["label", "value", "unit", "illustrative"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "illustrative": { "const": true }
+      }
+    }
+  }
+}

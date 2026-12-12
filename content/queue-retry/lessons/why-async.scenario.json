@@ -1,0 +1,86 @@
+{
+  "nodes": [
+    { "id": "client", "label": "Client", "kind": "actor" },
+    { "id": "api", "label": "API", "kind": "service" },
+    { "id": "queue", "label": "Queue", "kind": "queue" },
+    { "id": "worker", "label": "Worker", "kind": "service" },
+    { "id": "db", "label": "DB", "kind": "store" }
+  ],
+  "edges": [
+    { "id": "client_api", "source": "client", "target": "api" },
+    { "id": "api_client", "source": "api", "target": "client" },
+    { "id": "api_queue", "source": "api", "target": "queue" },
+    { "id": "queue_worker", "source": "queue", "target": "worker" },
+    { "id": "worker_db", "source": "worker", "target": "db" }
+  ],
+  "steps": [
+    {
+      "id": "sync-slow",
+      "title": "Request đồng bộ chậm",
+      "narration": "Client gửi request, API làm luôn việc nặng (ghi nhiều bảng, gửi email) ngay trong request rồi mới trả lời.",
+      "activeNodes": ["client", "api"],
+      "activeEdge": "client_api",
+      "state": { "phase": "sync", "latencyMs": 2000 },
+      "metrics": [
+        { "label": "Độ trễ response", "value": 2000, "unit": "ms", "illustrative": true }
+      ]
+    },
+    {
+      "id": "client-blocked",
+      "title": "Client bị chặn chờ",
+      "narration": "Trong lúc chờ, client không nhận được gì; API giữ connection và luồng xử lý, dễ nghẽn khi nhiều request cùng lúc.",
+      "activeNodes": ["client", "api", "db"],
+      "activeEdge": null,
+      "state": { "client": "waiting", "api": "busy" },
+      "metrics": [
+        { "label": "Request đang chờ", "value": 100, "unit": "req", "illustrative": true }
+      ]
+    },
+    {
+      "id": "enqueue-202",
+      "title": "Tách việc sang queue, trả 202",
+      "narration": "API chỉ ghi nhận yêu cầu, đẩy việc vào queue rồi trả 202 Accepted ngay cho client.",
+      "activeNodes": ["client", "api", "queue"],
+      "activeEdge": "api_queue",
+      "state": { "status": "accepted", "http": 202 },
+      "metrics": [
+        { "label": "Độ trễ response", "value": 30, "unit": "ms", "illustrative": true }
+      ]
+    },
+    {
+      "id": "worker-process",
+      "title": "Worker nhận việc",
+      "narration": "Worker lấy job từ queue và xử lý ngoài luồng request, không ai phải chờ nữa.",
+      "activeNodes": ["queue", "worker"],
+      "activeEdge": "queue_worker",
+      "state": { "job": "processing" }
+    },
+    {
+      "id": "write-db",
+      "title": "Worker ghi DB",
+      "narration": "Worker ghi side effect vào DB trong một transaction, cập nhật trạng thái đơn hàng thành done.",
+      "activeNodes": ["worker", "db"],
+      "activeEdge": "worker_db",
+      "state": { "order": "done" }
+    },
+    {
+      "id": "complete",
+      "title": "Hoàn tất",
+      "narration": "Việc xong, client có thể theo dõi trạng thái qua API/SSE thay vì giữ connection chờ.",
+      "activeNodes": ["client", "api", "worker", "db"],
+      "activeEdge": null,
+      "state": { "order": "done", "client": "notified" }
+    },
+    {
+      "id": "worker-down",
+      "title": "Worker dừng thì sao?",
+      "narration": "Nếu worker tạm dừng, job nằm chờ trong queue (backlog) và được xử lý tiếp khi worker bật lại; client đã nhận 202 từ trước.",
+      "activeNodes": ["queue"],
+      "activeEdge": null,
+      "state": { "queue": "backlog" },
+      "metrics": [
+        { "label": "Job đang chờ", "value": 5, "unit": "job", "illustrative": true }
+      ]
+    }
+  ]
+}
