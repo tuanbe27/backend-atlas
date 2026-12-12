@@ -1,5 +1,16 @@
 import { Module } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
 import { HealthController } from './health.controller';
+import { RunsController } from './runs.controller';
+import { RunsService } from './runs.service';
 
-@Module({ controllers: [HealthController] })
+@Module({
+  imports: [
+    LoggerModule.forRoot({
+      pinoHttp: { level: 'info' },
+    }),
+  ],
+  controllers: [HealthController, RunsController],
+  providers: [RunsService],
+})
 export class AppModule {}
