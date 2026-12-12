@@ -61,8 +61,9 @@ Phần này ghi rõ những chỗ lab **cố ý** làm đơn giản hoặc chưa
 - `t=0 ms`: job `permanent` thử lần cuối và throw; BullMQ chuyển job sang **failed set**.
 - `t=1 ms`: worker bắt đầu chạy handler `failed` nhưng **chưa** kịp gọi `dlq.add`.
 - `t=2 ms`: tiến trình worker bị OOM/kill/`SIGKILL` — handler không có cơ hội chạy xong.
-- `t=5 s`: lock hết hạn; job đã nằm trong failed set nhưng **không** có bản sao trong `orders-dlq`.
-- `t=1 phút`: `orders.status` vẫn là `queued` (hoặc trạng thái cũ), không phải `dead`.
+- Sau đó: job nằm trong failed set nhưng **không** có bản sao trong `orders-dlq`; không có cơ chế nào tự chạy lại handler.
+- `t=1 phút`: `orders.status` vẫn là `queued` (worker chỉ ghi `done` hoặc `dead`), không phải `dead`.
+- Biến thể không cần crash: `dlq.add` hoặc `UPDATE orders` lỗi (Redis/Postgres chập chờn) → `deadLetterJob` throw, handler chỉ log `dead-letter failed` rồi bỏ qua.
 
 #### 2) Hậu quả thấy được (DB / queue / UI)
 
@@ -85,28 +86,31 @@ Phần này ghi rõ những chỗ lab **cố ý** làm đơn giản hoặc chưa
   WHERE status NOT IN ('done', 'dead')
     AND updated_at < now() - interval '5 minutes';
   ```
-- Script đối chiếu failed set với DLQ (chạy định kỳ hoặc làm job reconcile):
+- Script đối chiếu failed set với DLQ (chạy định kỳ hoặc làm job reconcile). Job DLQ có id `dlqJobId(originalId)` = `dlq:<id>:dead` và `data` không chứa id gốc, nên phải tra theo id đó:
   ```js
   const failed = await ordersQueue.getJobs(['failed'], 0, -1, true);
-  const dlqJobs = await dlq.getJobs(['waiting', 'failed', 'delayed'], 0, -1, true);
-  const dlqIds = new Set(dlqJobs.map((j) => j.data.jobId ?? j.id));
-  const missing = failed.filter((j) => !dlqIds.has(j.id));
+  const missing = [];
+  for (const j of failed) {
+    if (j.attemptsMade < (j.opts.attempts ?? 1)) continue; // chưa hết lượt thử
+    if (!(await dlq.getJob(dlqJobId(j.id)))) missing.push(j);
+  }
   ```
+  Lưu ý: `removeOnFail: { count: 100 }` chỉ giữ 100 job failed gần nhất, nên script này bỏ sót khi lỗi nhiều; query DB ở trên mới là nguồn chính.
 - Alert `orders_stuck_total > 0` (đếm query trên) và dashboard độ sâu `orders-dlq` theo thời gian.
 
 #### 5) Cách sửa dứt điểm & trade-off
 
-- **(a) Reconciler định kỳ**: job/cron mỗi 30–60 giây quét failed set + order kẹt rồi gọi lại `deadLetterJob` (idempotent nhờ job id cố định). Trade-off: trễ tối đa một chu kỳ, cần khoá để không chạy trùng; nhưng chữa được mọi kiểu crash.
+- **(a) Reconciler định kỳ**: job/cron mỗi 30–60 giây quét order kẹt (DB) + failed set rồi gọi lại `deadLetterJob` (idempotent nhờ job id cố định). Trade-off: trễ tối đa một chu kỳ, cần khoá để không chạy trùng, phải phân biệt order kẹt vì đang retry/backoff với order đã hết lượt; nhưng chữa được mọi kiểu crash.
 - **(b) Dead-letter ngay trong processor ở lần thử cuối**: processor tự kiểm tra `attemptsMade + 1 >= opts.attempts` rồi `dlq.add` + update DB trước khi throw. Trade-off: phải tự quản `attempts`, không cứu được kill/OOM, và dễ sai nếu BullMQ đổi ngữ nghĩa.
-- **(c) Outbox trong DB**: trong cùng transaction ghi effect, ghi thêm dòng "cần dead-letter"; publisher riêng đọc outbox đẩy DLQ. Trade-off: thêm bảng + publisher, nhưng bền và đúng thứ tự — cách production thường chọn.
+- **(c) Outbox trong DB, kết hợp (b)**: ở lần thử cuối, processor mở transaction riêng ghi `status = 'dead'` + một dòng outbox "cần dead-letter"; publisher riêng đọc outbox đẩy sang DLQ. Không thể ghi chung transaction với effect, vì job fail nghĩa là transaction effect đã rollback. Trade-off: thêm bảng + publisher; vẫn còn cửa sổ crash trước khi transaction này commit, nên vẫn cần (a) làm lưới an toàn.
 
 #### 6) Trả lời phỏng vấn (VI)
 
-Dead-letter trong handler `failed` là side effect in-memory, nên worker chết đúng lúc job chuyển sang failed sẽ để job trong failed set mà không vào DLQ. Cách bền là outbox trong cùng transaction, hoặc reconciler quét failed set và order kẹt rồi dead-letter lại. Lab mình chấp nhận vì cửa sổ hẹp và muốn ví dụ gọn, nhưng production phải có reconcile kèm alert.
+Dead-letter trong handler `failed` là callback best-effort chạy trong tiến trình worker, nên worker chết (hoặc Redis/Postgres lỗi) đúng lúc job chuyển sang failed sẽ để job trong failed set mà không vào DLQ, order vẫn `queued`. Cách bền là reconciler định kỳ quét order kẹt rồi dead-letter lại — an toàn vì job id DLQ cố định; có thể thêm outbox ở lần thử cuối để thu hẹp cửa sổ. Lab mình chấp nhận để ví dụ gọn, nhưng production phải có reconcile kèm alert.
 
 #### 7) Interview answer (EN)
 
-Dead-lettering inside the `failed` handler is an in-memory side effect, so if the worker dies right when the job becomes failed, the job stays in the failed set and never reaches the DLQ. The durable fix is a transactional outbox, or a reconciler that scans the failed set and stuck orders and retries the dead-letter step. I kept it simple in this lab on purpose, but production needs reconciliation plus alerting.
+Dead-lettering in the `failed` event handler is a best-effort, in-process callback. If the worker dies, or Redis or Postgres errors, after BullMQ marks the job as failed but before the handler finishes, the job sits in the failed set, never reaches the DLQ, and the order stays `queued`. The durable fix is a periodic reconciler that finds stuck orders and re-runs the dead-letter step, which is safe because the DLQ job ID is deterministic. An outbox written on the final attempt can narrow the window, but it doesn't replace the reconciler. I kept the handler simple in this lab on purpose; in production I'd add the reconciler plus an alert on stuck orders.
 
 ### G2. Trace event qua Redis pub/sub không bền
 
@@ -122,6 +126,7 @@ Dead-lettering inside the `failed` handler is an in-memory side effect, so if th
 
 - DB vẫn `done` + 1 effect, nhưng UI có thể đứng ở bước giữa hoặc thiếu `enqueued`/`started`.
 - Không có cách replay event đã mất; log API cũng không phát lại được.
+- Trạng thái thật vẫn đọc được từ DB qua `GET /runs/:id` (snapshot `orders`); chỉ dòng thời gian event là mất.
 - Debug từ UI không đáng tin: "không thấy event" không đồng nghĩa "job chưa chạy".
 
 #### 3) Vì sao lab chấp nhận
@@ -137,17 +142,18 @@ Dead-lettering inside the `failed` handler is an in-memory side effect, so if th
 
 #### 5) Cách sửa dứt điểm & trade-off
 
+- **Giảm nhẹ rẻ nhất**: khi SSE reconnect, UI gọi lại snapshot từ DB để đồng bộ trạng thái (không khôi phục timeline). Trade-off: vẫn mất chi tiết từng bước.
 - **Redis Streams**: `XADD` thay cho `PUBLISH`, đọc theo `last_id`, reconnect bằng `Last-Event-ID`, trim theo thời gian/số lượng. Trade-off: thêm logic đọc/trim và giới hạn bộ nhớ.
 - **Bảng event trong Postgres**: lưu event kèm `(run_id, seq)`, API đọc lại khi reconnect. Trade-off: tăng ghi DB, cần TTL dọn.
 - **Kafka/durable log**: bền và replay tốt nhưng quá nặng cho lab 1. Trade-off: vận hành phức tạp.
 
 #### 6) Trả lời phỏng vấn (VI)
 
-Redis pub/sub chỉ đẩy message tới subscriber đang online, nên client ngắt hoặc API restart là event đó mất, UI thiếu bước. Muốn bền thì dùng Redis Streams và reconnect bằng `Last-Event-ID`, hoặc lưu event vào DB rồi replay. Đổi lại phải lo trim/retention và thêm code đọc; với lab mình chấp nhận mất event vì demo ngắn.
+Redis pub/sub chỉ đẩy message tới subscriber đang kết nối, nên client ngắt hoặc API restart là event đó mất, UI thiếu bước — dù DB vẫn đúng. Muốn bền thì dùng Redis Streams và reconnect bằng `Last-Event-ID`, hoặc lưu event vào DB rồi replay. Đổi lại phải lo trim/retention và thêm code đọc; với lab mình chấp nhận mất event vì demo ngắn, và DB vẫn là nguồn sự thật.
 
 #### 7) Interview answer (EN)
 
-Redis pub/sub only delivers to subscribers that are online, so a dropped client or an API restart loses that event and the UI misses a step. To make it durable you use Redis Streams with `Last-Event-ID` on reconnect, or persist events in the database and replay them. The cost is retention/trimming and extra read logic; in this lab I accept event loss because the demo is short and interactive.
+Redis pub/sub only delivers to subscribers that are connected at that moment, so a dropped client or an API restart loses the event and the UI misses a step, even though the database is still correct. To make it durable, you'd use Redis Streams and resume from `Last-Event-ID` on reconnect, or persist events in the database and replay them. The cost is retention, trimming, and extra read logic. In this lab I accept losing events because the demo is short and interactive, and the database remains the source of truth.
 
 ### G3. Idempotency chỉ đúng trong phạm vi DB của lab
 
@@ -172,14 +178,14 @@ Redis pub/sub only delivers to subscribers that are online, so a dropped client 
 
 #### 4) Cách phát hiện trong production
 
-- Bảng/outbox có `external_id` (idempotency key); query trùng:
+- Bảng/outbox có `external_id` (idempotency key); query trùng phía mình (chỉ có ý nghĩa nếu cột này không có `UNIQUE`):
   ```sql
   SELECT external_id, COUNT(*) AS n
   FROM external_effects
   GROUP BY external_id
   HAVING COUNT(*) > 1;
   ```
-- Metric `external_duplicate_total`; alert khi `> 0`.
+- Lặp do provider thì DB mình không thấy: phải đối soát với báo cáo của provider (vd số giao dịch theo `order_id` trong statement/webhook), rồi đẩy kết quả thành metric `external_duplicate_total`; alert khi `> 0`.
 - Theo dõi tỉ lệ `idempotency_key_conflict` / lỗi 409 từ nhà cung cấp thanh toán.
 
 #### 5) Cách sửa dứt điểm & trade-off
@@ -194,17 +200,18 @@ Redis pub/sub only delivers to subscribers that are online, so a dropped client 
 
 #### 7) Interview answer (EN)
 
-`ON CONFLICT` only protects data inside my own database; it does nothing for outbound calls like payments or email. The safe pattern is to send an idempotency key so the receiver can dedupe, or use an outbox and allow at-least-once delivery. This lab models the side effect as a DB insert, so it does not prove the external part; production has to design idempotency on both sides.
+`ON CONFLICT` only protects data inside my own database; it does nothing for outbound calls like payments or emails. The safe pattern is to send an idempotency key so the receiver can dedupe, or to use an outbox with at-least-once delivery and dedupe on the receiving side. This lab models the side effect as a database insert, so it says nothing about external side effects; in production, idempotency has to be designed on both sides.
 
-### G4. `lockDuration` 5 giây quá ngắn cho job thật
+### G4. `lockDuration` 5 giây quá ngắn khi event loop bị chặn
 
 #### 1) Tình huống cụ thể (minh hoạ)
 
-- `t=0 s`: worker nhận job, `lockDuration=5 s`.
-- `t=4 s`: job gọi dịch vụ chậm; event loop bận nên nhịp gia hạn lock không chạy kịp.
-- `t=5 s`: lock hết hạn (theo cấu hình lab).
-- `t=7 s`: BullMQ đánh dấu job **stalled** và đưa về hàng đợi; worker thứ hai nhận cùng job trong khi worker đầu vẫn đang chạy.
-- Hai worker cùng xử lý → side effect ngoài có thể bị gọi hai lần.
+- Lưu ý: BullMQ tự gia hạn lock khoảng mỗi `lockDuration / 2` (2,5 s) trong lúc job chạy, nên job **chờ I/O** lâu (gọi dịch vụ chậm) **không** tự gây stalled. Rủi ro là event loop bị chặn hoặc không tới được Redis.
+- `t=0 s`: worker nhận job, `lockDuration=5 s`, `stalledInterval=2 s`.
+- `t=1 s`: job chạy đoạn CPU nặng/đồng bộ (parse file lớn, hash, GC dài) → event loop bị chặn, nhịp gia hạn ở `t=2,5 s` không chạy.
+- `t=5 s`: lock hết hạn.
+- `t≈6 s`: stalled checker (chạy mỗi 2 s, ở worker khác hoặc chính worker này) thấy job mất lock → đánh dấu **stalled** và đưa về `wait`; worker thứ hai nhận cùng job trong khi worker đầu vẫn chạy.
+- Hai worker cùng xử lý → side effect ngoài có thể bị gọi hai lần; worker đầu chạy xong sẽ lỗi khi move job (mất lock). Với `maxStalledCount` mặc định là 1, lần stalled thứ hai làm job fail luôn.
 
 #### 2) Hậu quả thấy được (DB / queue / UI)
 
@@ -220,29 +227,30 @@ Redis pub/sub only delivers to subscribers that are online, so a dropped client 
 #### 4) Cách phát hiện trong production
 
 - Metric `bull_stalled_total{queue="orders"}`; alert khi `> 0` với job được kỳ vọng chạy lâu.
-- Histogram `job_duration_seconds`; alert khi p99 gần `lockDuration` (vd vượt 80%).
-- Log cảnh báo khi thời gian xử lý vượt nửa `lockDuration`; theo dõi `maxStalledCount`.
+- Đo event loop lag (`perf_hooks.monitorEventLoopDelay`) trên worker; alert khi max lag vượt `lockDuration / 2`. Đây là tín hiệu đúng, không phải thời gian chạy job.
+- Theo dõi lỗi Redis/độ trễ lệnh từ worker, và log `Missing lock for job` khi worker đầu move job thất bại.
 
 #### 5) Cách sửa dứt điểm & trade-off
 
-- **Đặt `lockDuration` lớn hơn p99 thời gian job** và giữ event loop rảnh (không CPU-block); BullMQ có cơ chế gia hạn lock định kỳ, nhưng không cứu được process bị treo.
+- **Đặt `lockDuration` lớn hơn khoảng chặn event loop / mất kết nối Redis dài nhất chấp nhận được** (không phải thời gian job, vì lock được gia hạn). Trade-off: lock dài → worker chết thật thì job lâu được nhận lại.
 - **Tách job dài/CPU-bound sang sandboxed processor** để event loop vẫn gia hạn lock. Trade-off: thêm process, phức tạp debug.
 - **Chia job lớn thành nhiều job nhỏ / checkpoint**. Trade-off: nhiều job hơn, cần thiết kế resume.
+- **Side effect idempotent** (xem G3) để chạy trùng không gây hại. Đây là phòng tuyến cuối, vì stalled không thể loại bỏ hoàn toàn.
 - Đánh đổi chung: lock dài → phục hồi sau crash chậm; lock ngắn → dễ stalled giả.
 
 #### 6) Trả lời phỏng vấn (VI)
 
-BullMQ giữ lock và gia hạn định kỳ, nhưng nếu job chạy lâu hơn `lockDuration` mà nhịp gia hạn không chạy kịp thì job bị coi là stalled và có thể chạy song song. Cách sửa là đặt lock dài hơn p99, tránh block event loop, hoặc đẩy việc nặng sang sandboxed worker. Lab để 5 giây cho nhanh test crash, đổi lại phải chấp nhận rủi ro stalled.
+BullMQ giữ lock và tự gia hạn trong lúc job chạy, nên job chờ I/O lâu không sao. Rủi ro là event loop bị chặn hoặc mất Redis lâu hơn `lockDuration`: lần gia hạn bị lỡ, job bị coi là stalled và worker khác có thể chạy song song. Cách sửa là chọn `lockDuration` theo khoảng chặn tệ nhất chứ không theo thời gian job, đẩy việc CPU sang sandboxed processor, theo dõi event loop lag, và giữ side effect idempotent. Lab để 5 giây cho nhanh test crash, đổi lại chấp nhận rủi ro stalled cao hơn.
 
 #### 7) Interview answer (EN)
 
-BullMQ holds a lock and renews it periodically, but if a job runs longer than `lockDuration` and the renewal cannot keep up, the job is considered stalled and may run in parallel. The fix is to set the lock above your p99, avoid blocking the event loop, or move heavy work to a sandboxed worker. This lab uses five seconds to make crash tests fast, and accepts the stalled risk as a trade-off.
+BullMQ holds a lock on each active job and renews it automatically, so a job that's just waiting on slow I/O is fine. The risk is when the event loop is blocked, or Redis is unreachable, for longer than `lockDuration`: a renewal is missed, the job is marked as stalled, and another worker can pick it up while the first one is still running. The fix is to size `lockDuration` for the worst stall you expect rather than for job duration, move CPU-heavy work to a sandboxed processor, monitor event loop lag, and keep side effects idempotent. This lab uses five seconds so the crash tests run fast, and accepts a higher stall risk in exchange.
 
 ### G5. ElasticMQ/SQS chưa làm — không suy ra AWS SQS từ lab BullMQ
 
 #### 1) Tình huống cụ thể (minh hoạ)
 
-- Người đọc thấy DLQ/retry trong lab rồi giả định SQS cũng có "lock" và tự redrive giống BullMQ.
+- Người đọc thấy retry (`attempts` + backoff) và DLQ tự viết trong lab rồi giả định SQS cũng retry theo `attempts` và app phải tự đẩy DLQ giống BullMQ.
 - Hoặc bỏ qua `DeleteMessage` khi làm SQS thật vì nghĩ "xử lý xong là tự mất".
 - `t=0 s`: nhận message; `t=30 s`: visibility timeout hết hạn do không `DeleteMessage`.
 - Message xuất hiện lại, `ApproximateReceiveCount` tăng, và có thể vào DLQ theo redrive policy — khác hẳn mô hình lab.
@@ -260,19 +268,19 @@ BullMQ holds a lock and renews it periodically, but if a job runs longer than `l
 
 #### 4) Cách phát hiện trong production
 
-- Với hệ thống SQS thật: CloudWatch `ApproximateNumberOfMessagesVisible`, `ApproximateAgeOfOldestMessage`, `ApproximateReceiveCount`, và độ sâu DLQ; alarm khi DLQ `> 0`.
-- Với repo này: thêm bước CI grep chặn thuật ngữ SQS dùng sai trong tài liệu BullMQ; review checklist bắt buộc nêu rõ "lab BullMQ" khi so sánh.
+- Với hệ thống SQS thật: metric CloudWatch `ApproximateNumberOfMessagesVisible`, `ApproximateNumberOfMessagesNotVisible`, `ApproximateAgeOfOldestMessage`, và `ApproximateNumberOfMessagesVisible` của queue DLQ; alarm khi DLQ `> 0`. `ApproximateReceiveCount` là **thuộc tính của từng message** (đọc khi `ReceiveMessage`), không phải metric CloudWatch — log nó để thấy message bị nhận lại.
+- Với repo này: review checklist bắt buộc nêu rõ "lab BullMQ" khi so sánh; không gọi lock/stalled là "visibility timeout" (theo ROADMAP).
 
 #### 5) Cách sửa dứt điểm & trade-off
 
 - **Viết adapter ElasticMQ/SQS riêng** với sơ đồ trạng thái, test `DeleteMessage`, visibility timeout, redrive policy. Trade-off: ElasticMQ không tương thích 100% AWS, vẫn cần test trên SQS thật.
-- **Dùng SQS thật trong integration test** (hoặc LocalStack) để xác nhận hành vi. Trade-off: cần tài khoản/chi phí, chậm hơn.
+- **Dùng SQS thật trong integration test** để xác nhận hành vi (LocalStack cũng chỉ là giả lập như ElasticMQ). Trade-off: cần tài khoản AWS, chậm hơn, phải giữ trong free tier.
 - **Giữ tài liệu tách bạch** hai mô hình và không so sánh 1-1. Trade-off: người đọc phải tự nối hai lab.
 
 #### 6) Trả lời phỏng vấn (VI)
 
-BullMQ dùng lock/stalled và không có DLQ sẵn, còn SQS dùng visibility timeout, phải `DeleteMessage`, và redrive policy mới đẩy sang DLQ. Vì vậy không thể suy hành vi SQS từ lab BullMQ, dù khái niệm retry/DLQ nhìn giống nhau. Muốn kết luận về SQS thì phải làm adapter ElasticMQ/SQS và test trên môi trường tương thích hoặc SQS thật.
+BullMQ dùng lock/stalled và không có DLQ sẵn (lab tự viết), còn SQS dùng visibility timeout, consumer phải `DeleteMessage`, và redrive policy đẩy message sang DLQ sau `maxReceiveCount` lần nhận. Vì vậy không thể suy hành vi SQS từ lab BullMQ, dù khái niệm retry/DLQ nhìn giống nhau. Muốn kết luận về SQS thì phải làm adapter ElasticMQ/SQS và test trên môi trường tương thích hoặc SQS thật.
 
 #### 7) Interview answer (EN)
 
-BullMQ uses locks and stalled jobs and has no built-in DLQ, while SQS uses visibility timeouts, requires `DeleteMessage`, and relies on a redrive policy to reach a DLQ. So you cannot infer SQS behavior from a BullMQ lab even though retry and DLQ look similar. To make claims about SQS you need a separate ElasticMQ/SQS adapter and tests against a compatible environment or real SQS.
+BullMQ relies on job locks and stall detection and has no built-in DLQ; this lab implements its own. SQS uses a visibility timeout instead: the consumer must call `DeleteMessage`, and a redrive policy moves a message to the DLQ after `maxReceiveCount` receives. So you can't infer SQS behavior from a BullMQ lab, even though retries and DLQs look similar on the surface. To make claims about SQS, I'd need a separate ElasticMQ/SQS adapter, and tests against real SQS for anything ElasticMQ doesn't emulate faithfully.

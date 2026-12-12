@@ -39,7 +39,7 @@ flowchart TB
 | 9 | Docker deployment | planned | images, compose, ops |
 | — | Tech Decisions | planned | trade-off notes |
 
-Status is honest: only lab 1 is implemented and tested today.
+Only lab 1 is implemented and tested so far.
 
 ## Public demo
 
@@ -54,7 +54,7 @@ Only the shared `apps/api` (health/info) is deployed. **Lab 1 is not exposed pub
 
 ## Run lab 1 locally
 
-Requirements: Docker, plus Node 24 / npm 11 only if you want to run tests outside Compose.
+Requirements: Docker. Node 24 and npm 11 are needed only to run the tests.
 
 ```bash
 docker compose -f labs/queue-retry/compose.yaml --profile queue up -d --build
@@ -89,13 +89,13 @@ docker compose -f labs/queue-retry/compose.yaml --profile queue down -v
 
 ## Known limitations
 
-This repo is a learning lab, not a production template. Read the honest list of trade-offs and production gaps in [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết): in-memory dead-lettering, non-durable trace events, DB-only idempotency, the short `lockDuration`, and the missing SQS/ElasticMQ adapter.
+This repo is a learning lab, not a production template. Lab 1's trade-offs and production gaps are listed in [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) (written in Vietnamese, with an English interview answer for each item): best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and no SQS/ElasticMQ adapter yet.
 
 ## Demo GIF
 
 ![Lab 1 demo](docs/media/lab1.gif)
 
-Placeholder: `docs/media/lab1.gif` — recorded by the repo owner; the file is added later.
+Placeholder: `docs/media/lab1.gif` hasn't been recorded yet.
 
 ## Repository layout
 
