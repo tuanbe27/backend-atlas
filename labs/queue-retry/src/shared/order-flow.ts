@@ -220,7 +220,8 @@ export function createOrderFlow(deps: OrderFlowDeps) {
           await job.remove();
         } catch (err) {
           deps.log({
-            msg: 'dlq job already removed',
+            // Expected when a concurrent redrive removed it first; also logs real Redis errors.
+            msg: 'dlq job remove failed',
             jobId: job.id,
             err: String(err),
           });
