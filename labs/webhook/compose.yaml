@@ -1,0 +1,114 @@
+# Shopify Webhook Pipeline lab (Lab 2).
+#   docker compose -f labs/webhook/compose.yaml --profile webhook up -d --build
+#
+# Host ports are shifted (Postgres 5433, Redis 6380, API 3002) so this lab can run
+# side by side with Lab 1. Inside the compose network the services keep the
+# standard ports.
+name: backend-atlas-webhook
+
+services:
+  lab2-api:
+    build:
+      context: .
+    profiles: ["webhook"]
+    container_name: lab2-api
+    restart: unless-stopped
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD:-atlas}@postgres:5432/${POSTGRES_DB:-atlas_webhook}
+      REDIS_URL: redis://redis:6379
+      WEBHOOK_SECRET_CURRENT: ${WEBHOOK_SECRET_CURRENT:-lab2-secret-current}
+      WEBHOOK_SECRET_PREVIOUS: ${WEBHOOK_SECRET_PREVIOUS:-}
+    ports:
+      - "127.0.0.1:3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  lab2-worker:
+    build:
+      context: .
+    profiles: ["webhook"]
+    container_name: lab2-worker
+    restart: unless-stopped
+    command: ["node", "dist/worker/main.js"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD:-atlas}@postgres:5432/${POSTGRES_DB:-atlas_webhook}
+      REDIS_URL: redis://redis:6379
+      WEBHOOK_SECRET_CURRENT: ${WEBHOOK_SECRET_CURRENT:-lab2-secret-current}
+      WEBHOOK_SECRET_PREVIOUS: ${WEBHOOK_SECRET_PREVIOUS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["webhook"]
+    container_name: lab2-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-atlas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
+      POSTGRES_DB: ${POSTGRES_DB:-atlas_webhook}
+    ports:
+      - "127.0.0.1:5433:5432"
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-atlas} -d ${POSTGRES_DB:-atlas_webhook}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - lab2-pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["webhook"]
+    container_name: lab2-redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  lab2-pgdata:

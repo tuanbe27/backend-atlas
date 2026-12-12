@@ -1,0 +1,46 @@
+name: lab-webhook
+
+on:
+  push:
+    paths:
+      - 'labs/webhook/**'
+  pull_request:
+    paths:
+      - 'labs/webhook/**'
+      - '.github/workflows/lab-webhook.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/webhook/package-lock.json
+      - name: Install
+        working-directory: labs/webhook
+        run: npm ci
+      - name: Build
+        working-directory: labs/webhook
+        run: npm run build
+      - name: Test
+        working-directory: labs/webhook
+        run: npm test
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compose up
+        run: docker compose -f labs/webhook/compose.yaml --profile webhook up -d --build
+      - name: Smoke test
+        run: bash labs/webhook/scripts/compose-smoke.sh
+      - name: Dump compose logs
+        if: failure()
+        run: docker compose -f labs/webhook/compose.yaml --profile webhook logs --tail=200
+      - name: Compose down
+        if: always()
+        run: docker compose -f labs/webhook/compose.yaml --profile webhook down -v

@@ -6,7 +6,7 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | # | Lab | Status |
 |---|---|---|
 | 1 | Queue & Retry (BullMQ, SQS) | done (BullMQ + ElasticMQ/SQS) |
-| 2 | Webhook | planned |
+| 2 | Webhook | done (raw-body HMAC + rotation, durable inbox, semantic diff, DLQ replay) |
 | 3 | RabbitMQ | planned |
 | 4 | Redis concurrency | planned |
 | 5 | Kafka + Outbox | planned |

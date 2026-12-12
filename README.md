@@ -1,9 +1,10 @@
 # Backend Atlas
 
 [![lab-queue-retry](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml)
+[![lab-webhook](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml)
 [![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
 
-Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. The first lab is a real **Queue & Retry** system (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis) covering retry/backoff, DLQ/redrive, idempotency, and worker crashes; the **Shopify Webhook Pipeline** lab is next.
+Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Two labs are done: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes) and **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces).
 
 ## Overview
 
@@ -25,6 +26,16 @@ flowchart TB
     Redis -->|trace channel| API
     API -->|SSE| Client["Browser / curl"]
   end
+
+  subgraph Lab2["Lab 2 — Shopify Webhook Pipeline (local Docker Compose)"]
+    Shop["Shopify / curl"] -->|POST signed raw body| WAPI["Webhook API :3002"]
+    WAPI -->|verify HMAC, INSERT webhook_inbox| WPG[("PostgreSQL 16<br/>webhook_inbox / orders / effects")]
+    WAPI -->|enqueue jobId runId__webhookId| WRedis[("Redis 7<br/>webhooks / webhooks-dlq")]
+    WRedis -->|retry / DLQ| WWorker["lab2-worker"]
+    WWorker -->|advisory lock, semantic diff| WPG
+    WWorker -->|trace events| WRedis
+    WAPI -->|SSE| Client
+  end
 ```
 
 ## Labs
@@ -32,7 +43,7 @@ flowchart TB
 | # | Lab | Status | Focus |
 |---|---|---|---|
 | 1 | Queue & Retry | ✅ done | BullMQ, retry/backoff, DLQ + redrive, idempotency, crash/stalled |
-| 2 | Webhook | planned | verify, replay, idempotency |
+| 2 | Webhook | ✅ done | raw-body HMAC + rotation, durable inbox, dedup, semantic diff, DLQ replay |
 | 3 | RabbitMQ | planned | routing, ack/nack |
 | 4 | Redis concurrency | planned | locks, rate limits |
 | 5 | Kafka + Outbox | planned | log vs queue, replay |
@@ -42,7 +53,7 @@ flowchart TB
 | 9 | Docker deployment | planned | images, compose, ops |
 | — | Tech Decisions | planned | trade-off notes |
 
-Only lab 1 is implemented and tested so far.
+Only labs 1 and 2 are implemented and tested so far.
 
 ## Public demo
 
@@ -75,24 +86,55 @@ curl -N "http://localhost:3001/runs/$RUN/events"
 
 All failure scenarios (transient retry, permanent → DLQ → redrive, duplicate jobs, crash-after-write) are in [labs/queue-retry/README.md](labs/queue-retry/README.md).
 
-Run the integration tests (real Postgres + Redis via Testcontainers):
+## Run lab 2 locally
+
+Lab 2 uses its own ports (API `3002`, Postgres `5433`, Redis `6380`) so it can run next to lab 1.
 
 ```bash
-cd labs/queue-retry
-npm ci
-npm run build
-npm test
+docker compose -f labs/webhook/compose.yaml --profile webhook up -d --build
+curl -s http://localhost:3002/health   # {"status":"ok"}
+```
+
+Create a run and send a signed webhook, then watch the trace stream:
+
+```bash
+RUN=$(curl -s -X POST http://localhost:3002/runs | sed 's/.*"runId":"\([^"]*\)".*/\1/')
+BODY='{"id":101,"updated_at":"2026-05-01T10:00:00Z","note":"Giao Đống Đa"}'
+SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac lab2-secret-current -binary | base64)
+curl -s -X POST "http://localhost:3002/runs/$RUN/webhooks/shopify" \
+  -H 'Content-Type: application/json' \
+  -H "X-Shopify-Hmac-Sha256: $SIG" \
+  -H 'X-Shopify-Webhook-Id: wh-1' \
+  -H 'X-Shopify-Topic: orders/updated' \
+  -d "$BODY"
+curl -s "http://localhost:3002/runs/$RUN/metrics"
+curl -N "http://localhost:3002/runs/$RUN/events"
+```
+
+HMAC rejection, duplicate deliveries, `skipped_no_change`, `skipped_stale`, enqueue failure → sweeper, and DLQ replay are in [labs/webhook/README.md](labs/webhook/README.md).
+
+Run the integration tests of either lab (real Postgres + Redis via Testcontainers):
+
+```bash
+cd labs/queue-retry && npm ci && npm run build && npm test
+cd labs/webhook     && npm ci && npm run build && npm test
 ```
 
 Stop and wipe lab data:
 
 ```bash
 docker compose -f labs/queue-retry/compose.yaml --profile queue down -v
+docker compose -f labs/webhook/compose.yaml --profile webhook down -v
 ```
 
 ## Known limitations
 
-This repo is a learning lab, not a production template. Lab 1's trade-offs and production gaps are listed in [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) (written in Vietnamese, with an English interview answer for each item): best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and ElasticMQ being only a lab-compatible emulator that does not prove full AWS SQS behavior (an ElasticMQ/SQS adapter is available via `QUEUE_DRIVER=sqs`).
+This repo is a learning lab, not a production template. Trade-offs and production gaps are documented per lab:
+
+- Lab 1: [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) — best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and ElasticMQ being only a lab-compatible emulator (an ElasticMQ/SQS adapter is available via `QUEUE_DRIVER=sqs`).
+- Lab 2: [**Giới hạn đã biết**](labs/webhook/docs/failure-scenarios.md#giới-hạn-đã-biết) — two different changes can share one `updated_at` timestamp, side effects outside Postgres are not protected, `webhook_inbox` grows without retention/partitioning, Shopify gives up after roughly 48 hours so a GraphQL `updated_at_min` reconciliation job is required, and unsigned requests touch Postgres in lab mode so `rejected_hmac` stays queryable per run.
+
+Both sections are written in Vietnamese with an English interview answer for each item.
 
 ## Demo GIF
 
@@ -102,6 +144,7 @@ This repo is a learning lab, not a production template. Lab 1's trade-offs and p
 
 - `apps/api` — shared API (health, info)
 - `labs/queue-retry` — lab 1, runnable on its own (`compose.yaml`, `src/`, `docs/`)
+- `labs/webhook` — lab 2, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `content/` — step-by-step lesson scenarios
 - `infra/` — Compose setup and deploy script for the VPS
 
