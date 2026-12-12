@@ -1,7 +1,8 @@
-import { Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { Queue } from 'bullmq';
 import { Pool } from 'pg';
+import { cleanupExpiredRuns } from '../shared/cleanup';
 import { getConfig } from '../shared/config';
 import { createOrderFlow } from '../shared/order-flow';
 import { createQueueEventsHandler } from '../shared/queue-events';
@@ -25,6 +26,7 @@ export class RunsService implements OnApplicationShutdown {
   private readonly dlq: Queue<OrderJobData>;
   private readonly flow;
   private readonly queueEventsHandler;
+  private readonly cleanupTimer: NodeJS.Timeout;
 
   constructor(
     private readonly logger: PinoLogger,
@@ -56,20 +58,52 @@ export class RunsService implements OnApplicationShutdown {
       publish: (runId, event) => this.trace.publish(runId, event),
       redisUrl: this.config.redisUrl,
     });
+
+    this.cleanupTimer = setInterval(() => {
+      void cleanupExpiredRuns(this.pool, this.dlq)
+        .then((result) => {
+          if (result.runs > 0 || result.dlqJobs > 0) {
+            this.logger.info({ msg: 'cleanup done', ...result });
+          }
+        })
+        .catch((err) => this.logger.error({ msg: 'cleanup failed', err: String(err) }));
+    }, this.config.cleanupIntervalMs);
   }
 
   async onApplicationShutdown() {
+    clearInterval(this.cleanupTimer);
     await this.queueEventsHandler.close();
     await this.dlq.close();
     await this.queue.close();
     await this.pool.end();
   }
 
-  createRun() {
+  private assertLiveEnabled() {
+    if (!this.config.liveLabEnabled) {
+      throw new HttpException('Live lab is disabled', HttpStatus.SERVICE_UNAVAILABLE);
+    }
+  }
+
+  async createRun() {
+    this.assertLiveEnabled();
+    const { rows } = await this.pool.query(
+      'SELECT COUNT(*)::int AS n FROM runs WHERE expires_at > now()',
+    );
+    if (rows[0].n >= this.config.maxActiveRuns) {
+      throw new HttpException('Too many active runs', HttpStatus.TOO_MANY_REQUESTS);
+    }
     return this.flow.createRun();
   }
 
-  createOrder(runId: string, dto: CreateOrderDto) {
+  async createOrder(runId: string, dto: CreateOrderDto) {
+    this.assertLiveEnabled();
+    const { rows } = await this.pool.query(
+      'SELECT COUNT(*)::int AS n FROM orders WHERE run_id = $1',
+      [runId],
+    );
+    if (rows[0].n >= this.config.maxOrdersPerRun) {
+      throw new HttpException('Too many orders in run', HttpStatus.TOO_MANY_REQUESTS);
+    }
     return this.flow.createOrder(runId, dto);
   }
 
@@ -81,7 +115,8 @@ export class RunsService implements OnApplicationShutdown {
     return this.flow.getDlq(runId);
   }
 
-  redrive(runId: string, dto: RedriveDto) {
+  async redrive(runId: string, dto: RedriveDto) {
+    this.assertLiveEnabled();
     return this.flow.redrive(runId, dto);
   }
 }
