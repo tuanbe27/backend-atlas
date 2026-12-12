@@ -95,8 +95,6 @@ This repo is a learning lab, not a production template. Lab 1's trade-offs and p
 
 ![Lab 1 demo](docs/media/lab1.gif)
 
-Placeholder: `docs/media/lab1.gif` hasn't been recorded yet.
-
 ## Repository layout
 
 - `apps/api` — shared API (health, info)
