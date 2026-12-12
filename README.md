@@ -1,6 +1,9 @@
 # Backend Atlas
 
-Hands-on backend labs you can run and watch. Each topic ships with a working system, failure scenarios you can trigger, a step-by-step data-flow lesson, deep-dive notes, and interview Q&A. The first lab is a real **Queue & Retry** system (NestJS + BullMQ + PostgreSQL + Redis) covering retry/backoff, DLQ/redrive, idempotency, and worker crashes; the remaining labs are planned.
+[![lab-queue-retry](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml)
+[![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
+
+Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. The first lab is a real **Queue & Retry** system (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis) covering retry/backoff, DLQ/redrive, idempotency, and worker crashes; the **Shopify Webhook Pipeline** lab is next.
 
 ## Overview
 
@@ -40,10 +43,6 @@ flowchart TB
 | — | Tech Decisions | planned | trade-off notes |
 
 Only lab 1 is implemented and tested so far.
-
-## Interview Q&A (16 topics)
-
-Besides the runnable lab, [`content/interview/`](content/interview/README.md) contains structured interview notes and Q&A across 16 backend topics: **System Design**, **API Design (REST / GraphQL)**, **Database**, **Redis**, **Microservices Patterns**, **Design Patterns**, **Node.js / NestJS / Express / JS-TS**, **Shopify**, **AWS**, **Docker**, **Git & CI/CD**, **Security**, and **Behavioral**.
 
 ## Public demo
 
@@ -103,7 +102,7 @@ This repo is a learning lab, not a production template. Lab 1's trade-offs and p
 
 - `apps/api` — shared API (health, info)
 - `labs/queue-retry` — lab 1, runnable on its own (`compose.yaml`, `src/`, `docs/`)
-- `content/` — step-by-step lesson scenarios and [16-topic interview Q&A](content/interview/README.md)
+- `content/` — step-by-step lesson scenarios
 - `infra/` — Compose setup and deploy script for the VPS
 
 ## Deploy
