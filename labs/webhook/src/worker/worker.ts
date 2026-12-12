@@ -28,7 +28,7 @@ export function createWebhookWorker(
   let sweepTimer: NodeJS.Timeout | undefined;
   if (runtime.config.sweepIntervalMs > 0) {
     sweepTimer = setInterval(() => {
-      void sweep(runtime)
+      void sweep(runtime, undefined, 5000)
         .then((result) => {
           if (result.replayed > 0) {
             logger.info({ msg: 'inbox sweep replayed', ...result });

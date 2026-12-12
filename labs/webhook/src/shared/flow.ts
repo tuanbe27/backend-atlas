@@ -148,10 +148,12 @@ export async function receiveWebhook(
 export async function sweep(
   runtime: WebhookRuntime,
   runId?: string,
+  minAgeMs = 0,
 ): Promise<{ replayed: number }> {
   return sweepPendingEnqueues(
     { pool: runtime.pool, queue: runtime.queue, publish: runtime.publish },
     runId,
+    minAgeMs,
   );
 }
 
@@ -186,6 +188,8 @@ export async function replayDlq(
   await runtime.pool.query(
     `UPDATE webhook_inbox
      SET process_status = 'pending',
+         attempts = 0,
+         last_error = NULL,
          fail_mode = CASE WHEN $3 THEN NULL ELSE fail_mode END
      WHERE run_id = $1 AND webhook_id = $2`,
     [runId, webhookId, clearFailMode],

@@ -5,6 +5,7 @@ import pino from 'pino';
 import request from 'supertest';
 import { GenericContainer, StartedTestContainer, Wait } from 'testcontainers';
 import { createWebhookApp } from './api/app.module';
+import { sweep } from './shared/flow';
 import { signRawBody } from './shared/hmac';
 import { runMigrations } from './shared/migrate';
 import { createRuntime, WebhookRuntime } from './shared/runtime';
@@ -404,6 +405,10 @@ describe('Shopify webhook pipeline (integration)', () => {
       const pending = await inboxRow(runId, 'wh-t6-enqueue-failed');
       expect(pending?.enqueue_status).toBe('pending');
 
+      // Background timer sweeps use a grace window so they do not race in-flight requests.
+      const guardedSweep = await sweep(runtime, runId, 60_000);
+      expect(guardedSweep.replayed).toBe(0);
+
       const tick = await request(server()).post(`/runs/${runId}/sweeper/tick`).expect(200);
       expect(tick.body.replayed).toBe(1);
 
@@ -483,6 +488,7 @@ describe('Shopify webhook pipeline (integration)', () => {
 
       const row = await inboxRow(runId, 'wh-t7-permanent');
       expect(row?.process_status).toBe('processed');
+      expect(row?.attempts).toBe(1);
       expect(await effectsCount(runId, '702')).toBe(1);
 
       const finalMetrics = await getMetrics(runId);

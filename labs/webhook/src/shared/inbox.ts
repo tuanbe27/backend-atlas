@@ -121,16 +121,30 @@ export interface SweepDeps {
 
 // Re-enqueues inbox rows whose first `queue.add` never landed (Redis down,
 // simulated enqueue failure, API killed right after the insert).
+// `minAgeMs` keeps background timer sweeps from racing an in-flight HTTP
+// request that just inserted the inbox row and is still calling `queue.add`.
 export async function sweepPendingEnqueues(
   deps: SweepDeps,
   runId?: string,
+  minAgeMs = 0,
 ): Promise<{ replayed: number }> {
+  const params: Array<string | number> = [];
+  const clauses = [`enqueue_status = 'pending'`];
+  if (runId) {
+    params.push(runId);
+    clauses.push(`run_id = $${params.length}`);
+  }
+  if (minAgeMs > 0) {
+    params.push(minAgeMs);
+    clauses.push(`received_at <= now() - ($${params.length}::bigint * interval '1 millisecond')`);
+  }
+
   const { rows } = await deps.pool.query(
     `UPDATE webhook_inbox
      SET enqueue_status = 'enqueued'
-     WHERE enqueue_status = 'pending'${runId ? ' AND run_id = $1' : ''}
+     WHERE ${clauses.join(' AND ')}
      RETURNING run_id, webhook_id`,
-    runId ? [runId] : [],
+    params,
   );
 
   let replayed = 0;
