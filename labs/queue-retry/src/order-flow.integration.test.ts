@@ -1,0 +1,145 @@
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { GenericContainer, StartedTestContainer, Wait } from 'testcontainers';
+import { Queue } from 'bullmq';
+import { Redis } from 'ioredis';
+import { Pool } from 'pg';
+import pino from 'pino';
+import { runMigrations } from './shared/migrate';
+import { createOrderFlow } from './shared/order-flow';
+import { ORDERS_QUEUE, OrderJobData, redisConnection } from './shared/queue';
+import { publishTraceEvent, TraceEvent, traceChannel } from './shared/trace';
+import { createOrderWorker } from './worker/worker';
+
+async function waitFor(condition: () => Promise<boolean>, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await condition()) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error('condition not met within timeout');
+}
+
+describe('order flow (integration)', () => {
+  let pg: StartedPostgreSqlContainer;
+  let redis: StartedTestContainer;
+  let databaseUrl: string;
+  let redisUrl: string;
+  let pool: Pool;
+  let queue: Queue<OrderJobData>;
+  let pub: Redis;
+  let workerCtx: ReturnType<typeof createOrderWorker>;
+
+  beforeAll(async () => {
+    pg = await new PostgreSqlContainer('postgres:16-alpine').start();
+    redis = await new GenericContainer('redis:7-alpine')
+      .withExposedPorts(6379)
+      .withCommand(['redis-server', '--maxmemory', '64mb', '--maxmemory-policy', 'noeviction'])
+      .withWaitStrategy(Wait.forLogMessage('Ready to accept connections'))
+      .start();
+
+    databaseUrl = pg.getConnectionUri();
+    redisUrl = `redis://${redis.getHost()}:${redis.getMappedPort(6379)}`;
+
+    await runMigrations(databaseUrl);
+
+    pool = new Pool({ connectionString: databaseUrl });
+    queue = new Queue<OrderJobData>(ORDERS_QUEUE, {
+      connection: redisConnection(redisUrl),
+    });
+    pub = new Redis(redisUrl);
+    workerCtx = createOrderWorker(databaseUrl, redisUrl, pino({ level: 'silent' }));
+  }, 120000);
+
+  afterAll(async () => {
+    await workerCtx.close();
+    pub.disconnect();
+    await queue.close();
+    await pool.end();
+    await redis.stop();
+    await pg.stop();
+  });
+
+  function createFlow() {
+    return createOrderFlow({
+      pool,
+      queue,
+      publish: (runId, event) => publishTraceEvent(pub, runId, event),
+      runTtlHours: 1,
+      log: () => undefined,
+    });
+  }
+
+  it('processes an order and emits the success trace sequence', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+
+    const sub = new Redis(redisUrl);
+    const events: TraceEvent[] = [];
+    sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
+    await sub.subscribe(traceChannel(runId));
+
+    try {
+      await flow.createOrder(runId, { orderId: 'order-1' });
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'order-1'",
+          [runId],
+        );
+        return rows[0]?.status === 'done' && events.some((e) => e.type === 'completed');
+      }, 5000);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(1);
+
+      const { rows: orderRows } = await pool.query(
+        "SELECT attempts FROM orders WHERE run_id = $1 AND order_id = 'order-1'",
+        [runId],
+      );
+      expect(orderRows[0].attempts).toBe(1);
+
+      expect(events.map((e) => e.type)).toEqual([
+        'enqueued',
+        'started',
+        'effect_written',
+        'completed',
+      ]);
+    } finally {
+      sub.disconnect();
+    }
+  }, 15000);
+
+  it('keeps exactly one effect when the same order is enqueued twice', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+
+    const sub = new Redis(redisUrl);
+    const events: TraceEvent[] = [];
+    sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
+    await sub.subscribe(traceChannel(runId));
+
+    try {
+      await flow.createOrder(runId, { orderId: 'dup' });
+      await flow.createOrder(runId, { orderId: 'dup' });
+
+      await waitFor(async () => {
+        const completed = events.filter((e) => e.type === 'completed').length;
+        return completed === 2;
+      }, 5000);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(1);
+
+      expect(events.filter((e) => e.type === 'effect_written')).toHaveLength(1);
+      expect(events.filter((e) => e.type === 'effect_duplicate_skipped')).toHaveLength(1);
+    } finally {
+      sub.disconnect();
+    }
+  }, 15000);
+});
