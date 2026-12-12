@@ -338,6 +338,52 @@ describe('order flow (integration)', () => {
     }
   }, 30000);
 
+  it('redriving concurrently creates one job, one effect and empties the DLQ', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await flow.createOrder(runId, { orderId: 'redrive-concurrent', failMode: 'permanent' });
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'redrive-concurrent'",
+          [runId],
+        );
+        return rows[0]?.status === 'dead' && events.some((e) => e.type === 'dead_lettered');
+      }, 10000);
+
+      await Promise.all([
+        flow.redrive(runId, { orderId: 'redrive-concurrent', failMode: 'none' }),
+        flow.redrive(runId, { orderId: 'redrive-concurrent', failMode: 'none' }),
+      ]);
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'redrive-concurrent'",
+          [runId],
+        );
+        return rows[0]?.status === 'done';
+      }, 10000);
+
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      expect(events.filter((e) => e.type === 'completed')).toHaveLength(1);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(1);
+
+      const dlqAfter = await flow.getDlq(runId);
+      expect(dlqAfter.jobs).toHaveLength(0);
+    } finally {
+      sub.disconnect();
+    }
+  }, 30000);
+
   it('keeps one effect across 20 concurrent enqueues of the same order', async () => {
     const flow = createFlow();
     const { runId } = await flow.createRun();

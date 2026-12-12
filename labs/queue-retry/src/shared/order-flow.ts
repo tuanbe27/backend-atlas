@@ -196,9 +196,15 @@ export function createOrderFlow(deps: OrderFlowDeps) {
       for (const job of toRedrive) {
         const { orderId } = job.data;
         const correlationId = randomUUID();
-        const jobId = randomUUID();
+        const jobId = `redrive-${String(job.id).replace(/:/g, '-')}`;
         const failMode = input.failMode ?? 'none';
 
+        await deps.pool.query(
+          `UPDATE orders
+           SET status = 'queued', attempts = 0, last_error = NULL, updated_at = now()
+           WHERE run_id = $1 AND order_id = $2 AND status = 'dead'`,
+          [runId, orderId],
+        );
         await deps.publish(runId, {
           type: 'redriven',
           correlationId,
@@ -210,13 +216,15 @@ export function createOrderFlow(deps: OrderFlowDeps) {
           { runId, orderId, correlationId, failMode },
           { jobId },
         );
-        await deps.pool.query(
-          `UPDATE orders
-           SET status = 'queued', attempts = 0, last_error = NULL, updated_at = now()
-           WHERE run_id = $1 AND order_id = $2 AND status = 'dead'`,
-          [runId, orderId],
-        );
-        await job.remove();
+        try {
+          await job.remove();
+        } catch (err) {
+          deps.log({
+            msg: 'dlq job already removed',
+            jobId: job.id,
+            err: String(err),
+          });
+        }
         redriven.push(orderId);
       }
 
