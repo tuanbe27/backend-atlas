@@ -1,30 +1,109 @@
 # Backend Atlas
 
-Backend labs you can run and watch: each topic has a working system, failure scenarios to trigger, a step-by-step data-flow view, deep-dive notes, and interview Q&A.
+Hands-on backend labs you can run and watch. Each topic ships with a working system, failure scenarios you can trigger, a step-by-step data-flow lesson, deep-dive notes, and interview Q&A. The first lab is a real **Queue & Retry** system (NestJS + BullMQ + PostgreSQL + Redis) covering retry/backoff, DLQ/redrive, idempotency, and worker crashes; the remaining labs are planned.
 
-Built with Node.js / TypeScript (NestJS), Docker Compose, and per-lab infrastructure (BullMQ, SQS, RabbitMQ, Kafka, Redis, PostgreSQL/TimescaleDB, Elasticsearch, BigQuery).
+## Overview
 
-- `apps/api` — shared API (health, info; trace stream later)
-- `labs/` — one folder per lab, runnable on its own
-- `content/` — topic notes, interview Q&A, incident notes
-- `infra/` — Compose setup for the VPS
+```mermaid
+flowchart TB
+  subgraph Public["Public demo (VPS)"]
+    Demo["apps/api<br/>GET /health, /info"]
+  end
 
-Plan: [ROADMAP.md](ROADMAP.md)
-
-## Run locally
-
-```sh
-cd apps/api && npm ci && npm run build && npm start   # http://localhost:3000/health
+  subgraph Lab1["Lab 1 — Queue & Retry (local Docker Compose)"]
+    API["Lab API :3001"]
+    Redis[("Redis 7<br/>orders / orders-dlq")]
+    Worker["lab1-worker"]
+    PG[("PostgreSQL 16<br/>runs / orders / order_effects")]
+    API -->|enqueue job| Redis
+    Redis -->|lock / stalled / retry| Worker
+    Worker -->|effect + status, one transaction| PG
+    Worker -->|trace events| Redis
+    Redis -->|trace channel| API
+    API -->|SSE| Client["Browser / curl"]
+  end
 ```
+
+## Labs
+
+| # | Lab | Status | Focus |
+|---|---|---|---|
+| 1 | Queue & Retry | ✅ done | BullMQ, retry/backoff, DLQ + redrive, idempotency, crash/stalled |
+| 2 | Webhook | planned | verify, replay, idempotency |
+| 3 | RabbitMQ | planned | routing, ack/nack |
+| 4 | Redis concurrency | planned | locks, rate limits |
+| 5 | Kafka + Outbox | planned | log vs queue, replay |
+| 6 | Reporting pipeline | planned | batch/aggregation |
+| 7 | Elasticsearch | planned | indexing, search |
+| 8 | Safe rollout | planned | canary, rollback |
+| 9 | Docker deployment | planned | images, compose, ops |
+| — | Tech Decisions | planned | trade-off notes |
+
+Only lab 1 is implemented and tested so far.
+
+## Public demo
+
+The shared API is live at **https://api.tuanbe27.cv**:
+
+```bash
+curl -s https://api.tuanbe27.cv/health   # {"status":"ok"}
+curl -s https://api.tuanbe27.cv/info     # name, commit, startedAt, node
+```
+
+Only the shared `apps/api` (health/info) is deployed. **Lab 1 is not exposed publicly**; run it locally with Docker Compose (below).
+
+## Run lab 1 locally
+
+Requirements: Docker. Node 24 and npm 11 are needed only to run the tests.
+
+```bash
+docker compose -f labs/queue-retry/compose.yaml --profile queue up -d --build
+curl -s http://localhost:3001/health   # {"status":"ok"}
+```
+
+Create a run and an order, then watch the trace stream:
+
+```bash
+RUN=$(curl -s -X POST http://localhost:3001/runs | sed 's/.*"runId":"\([^"]*\)".*/\1/')
+curl -s -X POST "http://localhost:3001/runs/$RUN/orders" \
+  -H 'Content-Type: application/json' -d '{"orderId":"ok"}'
+curl -N "http://localhost:3001/runs/$RUN/events"
+```
+
+All failure scenarios (transient retry, permanent → DLQ → redrive, duplicate jobs, crash-after-write) are in [labs/queue-retry/README.md](labs/queue-retry/README.md).
+
+Run the integration tests (real Postgres + Redis via Testcontainers):
+
+```bash
+cd labs/queue-retry
+npm ci
+npm run build
+npm test
+```
+
+Stop and wipe lab data:
+
+```bash
+docker compose -f labs/queue-retry/compose.yaml --profile queue down -v
+```
+
+## Known limitations
+
+This repo is a learning lab, not a production template. Lab 1's trade-offs and production gaps are listed in [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) (written in Vietnamese, with an English interview answer for each item): best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and no SQS/ElasticMQ adapter yet.
+
+## Demo GIF
+
+![Lab 1 demo](docs/media/lab1.gif)
+
+Placeholder: `docs/media/lab1.gif` hasn't been recorded yet.
+
+## Repository layout
+
+- `apps/api` — shared API (health, info)
+- `labs/queue-retry` — lab 1, runnable on its own (`compose.yaml`, `src/`, `docs/`)
+- `content/` — step-by-step lesson scenarios
+- `infra/` — Compose setup and deploy script for the VPS
 
 ## Deploy
 
-Push to `main` (changes under `apps/api/` or `infra/`) → GitHub Actions builds and type-checks the API, builds the Docker image, then ships the commit to the VPS over SSH. The deploy key is locked to one forced command ([infra/deploy/atlas-deploy.sh](infra/deploy/atlas-deploy.sh)): unpack, rebuild the `api` service, wait until `/info` reports the new commit, and roll back to the previous image if it doesn't.
-
-Repo secrets: `VPS_HOST`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`.
-
-By hand on the server:
-
-```sh
-cd infra && COMMIT_SHA=$(git rev-parse HEAD) docker compose up -d --build
-```
+Pushes to `main` that change `apps/api/` or `infra/` trigger GitHub Actions: build and type-check, build the Docker image, then deploy over SSH with a forced command (`infra/deploy/atlas-deploy.sh`). The script rebuilds the `api` service, waits for `/info` to report the new commit, and rolls back on failure. Required repo secrets: `VPS_HOST`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`.

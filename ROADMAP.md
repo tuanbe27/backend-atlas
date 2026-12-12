@@ -17,7 +17,7 @@ Mục tiêu: một project vừa **khoe kỹ năng backend** (đúng với CV: N
 | Đề tài nghiệp vụ | **Mini Shopify app backend**: OAuth/install → webhook → queue → worker → report | CV mới nhấn mạnh "5+ năm Shopify apps, end-to-end trên App Store" — demo đúng mảng đó là mạnh nhất |
 | Repo | `tuanbe27/backend-atlas`, public, monorepo `/backend /web /content /infra` | |
 | Domain | `atlas.tuanbe27.cv` (web), `api.tuanbe27.cv` (backend) | |
-| Hosting backend | VPS riêng `my-vps` (8 core, 15 GB RAM) + Docker Compose; domain qua nginx-proxy-manager sẵn có. Lab chạy trong network `atlas` riêng, có `mem_limit` | Kafka/Elastic không chạy được trên Workers; giới hạn RAM để lab lỗi không kéo sập vaultwarden/smart-home cùng máy |
+| Hosting backend | VPS riêng `my-vps` (8 core, 15 GB RAM) + Docker Compose; domain qua nginx-proxy-manager sẵn có. Lab chạy trong network `atlas` riêng, có `mem_limit` | Kafka/Elastic không chạy được trên Workers; giới hạn RAM để lab lỗi không kéo sập các app cá nhân khác chạy chung máy |
 | Chi phí | Chỉ dùng dịch vụ **hết free thì dừng**, không bật gì tự tính tiền | Theo quyết định không bật R2 |
 
 ---
@@ -413,5 +413,5 @@ Tiêu chí chung: mô hình hoạt động · đảm bảo (thứ tự, delivery
 
 ## Ghi chú CV (bản 11/12/2026)
 - Tiêu đề: *Senior Backend Developer | Shopify Apps · Node.js*; 7+ năm Node/TS, **5+ năm Shopify apps end-to-end** (OAuth, install, Billing, webhooks, metafields, storefront API).
-- ABCSoft 04/2020 – **08/2026** (đã nghỉ) → project này là thứ thể hiện mình vẫn đang làm.
+- Công ty cũ 04/2020 – **08/2026** (đã nghỉ) → project này là thứ thể hiện mình vẫn đang làm.
 - Có dòng "dùng Claude Code/Codex/Gemini, review & verify trước khi merge" → repo nên có lịch sử commit sạch, test, PR review rõ ràng để khớp câu này.
