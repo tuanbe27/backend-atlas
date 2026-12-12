@@ -1,12 +1,18 @@
-import { Worker } from 'bullmq';
+import { Queue, QueueEvents, Worker } from 'bullmq';
+import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import pino from 'pino';
 import { getConfig } from '../shared/config';
 import { ORDERS_QUEUE, OrderJobData, redisConnection } from '../shared/queue';
+import { publishTraceEvent } from '../shared/trace';
 
 const config = getConfig();
 const logger = pino({ level: 'info' });
 const pool = new Pool({ connectionString: config.databaseUrl });
+const pub = new Redis(config.redisUrl);
+const queue = new Queue<OrderJobData>(ORDERS_QUEUE, {
+  connection: redisConnection(config.redisUrl),
+});
 
 const worker = new Worker<OrderJobData>(
   ORDERS_QUEUE,
@@ -24,6 +30,13 @@ const worker = new Worker<OrderJobData>(
       jobId: job.id,
       attempt,
       failMode,
+    });
+    await publishTraceEvent(pub, runId, {
+      type: 'started',
+      correlationId,
+      orderId,
+      jobId: job.id,
+      attempt,
     });
 
     const client = await pool.connect();
@@ -54,29 +67,25 @@ const worker = new Worker<OrderJobData>(
       }
 
       const durationMs = Date.now() - startedAt;
-      if (inserted) {
-        logger.info({
-          msg: 'effect written',
-          type: 'effect_written',
-          runId,
-          orderId,
-          correlationId,
-          jobId: job.id,
-          attempt,
-          durationMs,
-        });
-      } else {
-        logger.info({
-          msg: 'effect duplicate skipped',
-          type: 'effect_duplicate_skipped',
-          runId,
-          orderId,
-          correlationId,
-          jobId: job.id,
-          attempt,
-          durationMs,
-        });
-      }
+      const eventType = inserted ? 'effect_written' : 'effect_duplicate_skipped';
+      logger.info({
+        msg: inserted ? 'effect written' : 'effect duplicate skipped',
+        type: eventType,
+        runId,
+        orderId,
+        correlationId,
+        jobId: job.id,
+        attempt,
+        durationMs,
+      });
+      await publishTraceEvent(pub, runId, {
+        type: eventType,
+        correlationId,
+        orderId,
+        jobId: job.id,
+        attempt,
+        durationMs,
+      });
 
       logger.info({
         msg: 'job completed',
@@ -88,6 +97,14 @@ const worker = new Worker<OrderJobData>(
         attempt,
         durationMs,
       });
+      await publishTraceEvent(pub, runId, {
+        type: 'completed',
+        correlationId,
+        orderId,
+        jobId: job.id,
+        attempt,
+        durationMs,
+      });
     } finally {
       client.release();
     }
@@ -95,9 +112,43 @@ const worker = new Worker<OrderJobData>(
   { connection: redisConnection(config.redisUrl) },
 );
 
+const queueEvents = new QueueEvents(ORDERS_QUEUE, {
+  connection: redisConnection(config.redisUrl),
+});
+
+queueEvents.on('stalled', async ({ jobId }) => {
+  const job = await queue.getJob(jobId);
+  if (!job) return;
+  const { runId, orderId, correlationId } = job.data;
+  await publishTraceEvent(pub, runId, {
+    type: 'stalled',
+    correlationId,
+    orderId,
+    jobId,
+    attempt: job.attemptsMade,
+  });
+});
+
+queueEvents.on('failed', async ({ jobId }) => {
+  const job = await queue.getJob(jobId);
+  if (!job) return;
+  const { runId, orderId, correlationId } = job.data;
+  // P4-2 will split a final (attempts-exhausted) failure into `dead_lettered`.
+  await publishTraceEvent(pub, runId, {
+    type: 'retry_scheduled',
+    correlationId,
+    orderId,
+    jobId,
+    attempt: job.attemptsMade,
+  });
+});
+
 async function shutdown(signal: string) {
   logger.info({ msg: 'worker shutting down', signal });
   await worker.close();
+  await queueEvents.close();
+  await queue.close();
+  pub.disconnect();
   await pool.end();
   process.exit(0);
 }
