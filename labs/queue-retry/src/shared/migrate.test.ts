@@ -61,3 +61,33 @@ describe('migrations', () => {
     }
   });
 });
+
+describe('concurrent migrations', () => {
+  let container: StartedPostgreSqlContainer;
+  let databaseUrl: string;
+
+  beforeAll(async () => {
+    container = await new PostgreSqlContainer('postgres:16-alpine').start();
+    databaseUrl = container.getConnectionUri();
+  }, 120000);
+
+  afterAll(async () => {
+    await container.stop();
+  });
+
+  it('serializes concurrent runs via advisory lock', async () => {
+    await Promise.all([runMigrations(databaseUrl), runMigrations(databaseUrl)]);
+
+    const client = new Client({ connectionString: databaseUrl });
+    await client.connect();
+    try {
+      const { rows } = await client.query(
+        'SELECT version FROM schema_migrations ORDER BY version',
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0].version).toBe('001_init.sql');
+    } finally {
+      await client.end();
+    }
+  }, 120000);
+});
