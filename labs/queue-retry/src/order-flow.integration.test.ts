@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { GenericContainer, StartedTestContainer, Wait } from 'testcontainers';
 import { Queue } from 'bullmq';
@@ -287,4 +288,80 @@ describe('order flow (integration)', () => {
       sub.disconnect();
     }
   }, 30000);
+
+  it('keeps one effect across 20 concurrent enqueues of the same order', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await Promise.all(
+        Array.from({ length: 20 }, () => flow.createOrder(runId, { orderId: 'dup20' })),
+      );
+
+      await waitFor(async () => {
+        const completed = events.filter((e) => e.type === 'completed').length;
+        return completed === 20;
+      }, 15000);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(1);
+
+      expect(events.filter((e) => e.type === 'effect_written')).toHaveLength(1);
+      expect(events.filter((e) => e.type === 'effect_duplicate_skipped')).toHaveLength(19);
+
+      const { rows: orderRows } = await pool.query(
+        "SELECT attempts FROM orders WHERE run_id = $1 AND order_id = 'dup20'",
+        [runId],
+      );
+      expect(orderRows[0].attempts).toBe(1);
+    } finally {
+      sub.disconnect();
+    }
+  }, 30000);
+
+  it('does not overwrite attempts when a duplicate job retries after success', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await flow.createOrder(runId, { orderId: 'keep-attempts' });
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'keep-attempts'",
+          [runId],
+        );
+        return rows[0]?.status === 'done';
+      }, 5000);
+
+      await queue.add(
+        'process-order',
+        {
+          runId,
+          orderId: 'keep-attempts',
+          correlationId: randomUUID(),
+          failMode: 'transient:2',
+        },
+        { jobId: randomUUID() },
+      );
+
+      await waitFor(async () => {
+        const completed = events.filter((e) => e.type === 'completed').length;
+        return completed >= 2;
+      }, 10000);
+
+      const { rows } = await pool.query(
+        "SELECT status, attempts FROM orders WHERE run_id = $1 AND order_id = 'keep-attempts'",
+        [runId],
+      );
+      expect(rows[0].status).toBe('done');
+      expect(rows[0].attempts).toBe(1);
+    } finally {
+      sub.disconnect();
+    }
+  }, 20000);
 });

@@ -146,7 +146,7 @@ export function createOrderWorker(
         client.release();
       }
     },
-    { connection: redisConnection(redisUrl) },
+    { connection: redisConnection(redisUrl), concurrency: 4 },
   );
 
   return {
