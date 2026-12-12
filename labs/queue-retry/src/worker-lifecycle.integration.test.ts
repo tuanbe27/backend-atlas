@@ -177,6 +177,13 @@ describe('worker lifecycle (integration)', () => {
         new Promise((resolve) => setTimeout(resolve, 15000)),
       ]);
 
+      // The worker must crash after COMMIT but before publishing 'completed'.
+      await waitFor(async () => events.some((e) => e.type === 'worker_crashed'), 5000);
+      const crashIndex = events.findIndex((e) => e.type === 'worker_crashed');
+      const completedIndex = events.findIndex((e) => e.type === 'completed');
+      expect(crashIndex).toBeGreaterThanOrEqual(0);
+      expect(completedIndex === -1 || completedIndex > crashIndex).toBe(true);
+
       const { rows: afterCrash } = await pool.query(
         'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
         [runId],
