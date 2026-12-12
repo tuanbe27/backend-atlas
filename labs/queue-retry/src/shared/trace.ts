@@ -23,6 +23,7 @@ export interface TraceEvent {
   attempt?: number;
   durationMs?: number;
   error?: string;
+  delay?: number;
 }
 
 export function traceChannel(runId: string): string {

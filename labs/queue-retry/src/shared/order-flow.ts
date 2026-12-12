@@ -7,6 +7,7 @@ import { TraceEvent } from './trace';
 export interface OrderFlowDeps {
   pool: Pool;
   queue: Queue<OrderJobData>;
+  dlq: Queue<OrderJobData>;
   publish: (runId: string, event: Omit<TraceEvent, 'ts' | 'runId'>) => Promise<void>;
   runTtlHours: number;
   log: (obj: object) => void;
@@ -14,6 +15,11 @@ export interface OrderFlowDeps {
 
 export interface CreateOrderInput {
   orderId: string;
+  failMode?: string;
+}
+
+export interface RedriveInput {
+  orderId?: string;
   failMode?: string;
 }
 
@@ -85,6 +91,52 @@ export function createOrderFlow(deps: OrderFlowDeps) {
           effectCount: row.effect_count,
         })),
       };
+    },
+
+    async getDlq(runId: string) {
+      const jobs = await deps.dlq.getJobs(['waiting', 'failed', 'delayed'], 0, -1, true);
+      const mine = jobs.filter((job) => job.data.runId === runId);
+
+      return {
+        runId,
+        jobs: mine.map((job) => ({
+          jobId: job.id,
+          orderId: job.data.orderId,
+          correlationId: job.data.correlationId,
+          failMode: job.data.failMode,
+          error: job.data.error,
+        })),
+      };
+    },
+
+    async redrive(runId: string, input: RedriveInput = {}) {
+      const jobs = await deps.dlq.getJobs(['waiting', 'failed', 'delayed'], 0, -1, true);
+      const toRedrive = jobs.filter(
+        (job) =>
+          job.data.runId === runId && (!input.orderId || job.data.orderId === input.orderId),
+      );
+
+      const redriven: string[] = [];
+      for (const job of toRedrive) {
+        const correlationId = randomUUID();
+        const jobId = randomUUID();
+        const failMode = input.failMode ?? 'none';
+
+        await deps.publish(runId, {
+          type: 'redriven',
+          correlationId,
+          orderId: job.data.orderId,
+          jobId,
+        });
+        await deps.queue.add(
+          'process-order',
+          { runId, orderId: job.data.orderId, correlationId, failMode },
+          { jobId },
+        );
+        redriven.push(job.data.orderId);
+      }
+
+      return { redriven };
     },
   };
 }

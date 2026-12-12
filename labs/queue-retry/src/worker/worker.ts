@@ -1,8 +1,8 @@
-import { Queue, QueueEvents, Worker } from 'bullmq';
+import { Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import pino from 'pino';
-import { ORDERS_QUEUE, OrderJobData, redisConnection } from '../shared/queue';
+import { ORDERS_QUEUE, OrderJobData, parseFailMode, redisConnection } from '../shared/queue';
 import { publishTraceEvent } from '../shared/trace';
 
 export interface OrderWorkerContext {
@@ -17,9 +17,6 @@ export function createOrderWorker(
 ): OrderWorkerContext {
   const pool = new Pool({ connectionString: databaseUrl });
   const pub = new Redis(redisUrl);
-  const queue = new Queue<OrderJobData>(ORDERS_QUEUE, {
-    connection: redisConnection(redisUrl),
-  });
 
   const worker = new Worker<OrderJobData>(
     ORDERS_QUEUE,
@@ -27,6 +24,7 @@ export function createOrderWorker(
       const startedAt = Date.now();
       const { runId, orderId, correlationId, failMode } = job.data;
       const attempt = job.attemptsMade + 1;
+      const parsed = parseFailMode(failMode);
 
       logger.info({
         msg: 'job started',
@@ -46,6 +44,14 @@ export function createOrderWorker(
         attempt,
       });
 
+      // Fail before touching the DB.
+      if (parsed.kind === 'permanent') {
+        throw new Error('simulated permanent failure');
+      }
+      if (parsed.kind === 'transient' && job.attemptsMade < (parsed.n ?? 0)) {
+        throw new Error(`simulated transient failure (attempt ${attempt} of ${parsed.n})`);
+      }
+
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -60,9 +66,16 @@ export function createOrderWorker(
           );
           inserted = (insertResult.rowCount ?? 0) > 0;
 
+          if (parsed.kind === 'throw-after-insert') {
+            throw new Error('simulated failure after insert (test)');
+          }
+
           await client.query(
             `UPDATE orders
-             SET status = 'done', attempts = $3, last_error = NULL, updated_at = now()
+             SET status = 'done',
+                 attempts = CASE WHEN status = 'done' THEN attempts ELSE $3 END,
+                 last_error = NULL,
+                 updated_at = now()
              WHERE run_id = $1 AND order_id = $2`,
             [runId, orderId, attempt],
           );
@@ -112,50 +125,39 @@ export function createOrderWorker(
           attempt,
           durationMs,
         });
+
+        if (parsed.kind === 'crash-after-write') {
+          const crashKey = `crash-once:${job.id}`;
+          const alreadyCrashed = await pub.get(crashKey);
+          if (alreadyCrashed !== '1') {
+            await pub.set(crashKey, '1');
+            await publishTraceEvent(pub, runId, {
+              type: 'worker_crashed',
+              correlationId,
+              orderId,
+              jobId: job.id,
+              attempt,
+            });
+            logger.info({ msg: 'worker crashing after write', runId, orderId, jobId: job.id });
+            process.exit(1);
+          }
+        }
       } finally {
         client.release();
       }
     },
-    { connection: redisConnection(redisUrl) },
+    {
+      connection: redisConnection(redisUrl),
+      concurrency: 4,
+      lockDuration: 5000,
+      stalledInterval: 2000,
+    },
   );
-
-  const queueEvents = new QueueEvents(ORDERS_QUEUE, {
-    connection: redisConnection(redisUrl),
-  });
-
-  queueEvents.on('stalled', async ({ jobId }) => {
-    const job = await queue.getJob(jobId);
-    if (!job) return;
-    const { runId, orderId, correlationId } = job.data;
-    await publishTraceEvent(pub, runId, {
-      type: 'stalled',
-      correlationId,
-      orderId,
-      jobId,
-      attempt: job.attemptsMade,
-    });
-  });
-
-  queueEvents.on('failed', async ({ jobId }) => {
-    const job = await queue.getJob(jobId);
-    if (!job) return;
-    const { runId, orderId, correlationId } = job.data;
-    // P4-2 will split a final (attempts-exhausted) failure into `dead_lettered`.
-    await publishTraceEvent(pub, runId, {
-      type: 'retry_scheduled',
-      correlationId,
-      orderId,
-      jobId,
-      attempt: job.attemptsMade,
-    });
-  });
 
   return {
     worker,
     async close() {
       await worker.close();
-      await queueEvents.close();
-      await queue.close();
       pub.disconnect();
       await pool.end();
     },

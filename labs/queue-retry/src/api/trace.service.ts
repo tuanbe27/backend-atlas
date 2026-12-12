@@ -11,6 +11,8 @@ export interface TraceSubscription {
 export class TraceService implements OnApplicationShutdown {
   private readonly config = getConfig();
   private readonly pub: Redis;
+  private sseTotal = 0;
+  private readonly ssePerIp = new Map<string, number>();
 
   constructor() {
     this.pub = new Redis(this.config.redisUrl);
@@ -22,6 +24,26 @@ export class TraceService implements OnApplicationShutdown {
 
   publish(runId: string, event: Omit<TraceEvent, 'ts' | 'runId'>): Promise<void> {
     return publishTraceEvent(this.pub, runId, event);
+  }
+
+  tryAcquireSse(ip: string): boolean {
+    const perIp = this.ssePerIp.get(ip) ?? 0;
+    if (this.sseTotal >= this.config.sseMaxTotal || perIp >= this.config.sseMaxPerIp) {
+      return false;
+    }
+    this.sseTotal += 1;
+    this.ssePerIp.set(ip, perIp + 1);
+    return true;
+  }
+
+  releaseSse(ip: string): void {
+    const perIp = this.ssePerIp.get(ip) ?? 0;
+    this.sseTotal = Math.max(0, this.sseTotal - 1);
+    if (perIp <= 1) {
+      this.ssePerIp.delete(ip);
+    } else {
+      this.ssePerIp.set(ip, perIp - 1);
+    }
   }
 
   async subscribe(
