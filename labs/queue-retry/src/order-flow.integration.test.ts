@@ -273,17 +273,66 @@ describe('order flow (integration)', () => {
       );
       expect(effectRows2[0].n).toBe(1);
 
-      await flow.redrive(runId, { orderId: 'perm', failMode: 'none' });
+      const dlqAfter = await flow.getDlq(runId);
+      expect(dlqAfter.jobs).toHaveLength(0);
+    } finally {
+      sub.disconnect();
+    }
+  }, 30000);
+
+  it('redriving twice processes the order once, empties the DLQ and keeps one effect', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await flow.createOrder(runId, { orderId: 'redrive-twice', failMode: 'permanent' });
+
       await waitFor(async () => {
-        const completed = events.filter((e) => e.type === 'completed').length;
-        return completed >= 2;
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'redrive-twice'",
+          [runId],
+        );
+        return rows[0]?.status === 'dead' && events.some((e) => e.type === 'dead_lettered');
       }, 10000);
 
-      const { rows: effectRows3 } = await pool.query(
+      const first = await flow.redrive(runId, { orderId: 'redrive-twice', failMode: 'none' });
+      expect(first.redriven).toEqual(['redrive-twice']);
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'redrive-twice'",
+          [runId],
+        );
+        return rows[0]?.status === 'done';
+      }, 10000);
+
+      const firstDlq = await flow.getDlq(runId);
+      expect(firstDlq.jobs).toHaveLength(0);
+
+      const second = await flow.redrive(runId, { orderId: 'redrive-twice', failMode: 'none' });
+      expect(second.redriven).toEqual([]);
+
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const { rows } = await pool.query(
+        "SELECT status, attempts FROM orders WHERE run_id = $1 AND order_id = 'redrive-twice'",
+        [runId],
+      );
+      expect(rows[0].status).toBe('done');
+      expect(rows[0].attempts).toBe(1);
+
+      const { rows: effectRows } = await pool.query(
         'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
         [runId],
       );
-      expect(effectRows3[0].n).toBe(1);
+      expect(effectRows[0].n).toBe(1);
+
+      const dlqAfter = await flow.getDlq(runId);
+      expect(dlqAfter.jobs).toHaveLength(0);
+
+      expect(events.filter((e) => e.type === 'completed')).toHaveLength(1);
+      expect(events.filter((e) => e.type === 'effect_written')).toHaveLength(1);
     } finally {
       sub.disconnect();
     }

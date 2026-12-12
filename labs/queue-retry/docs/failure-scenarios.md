@@ -19,9 +19,9 @@ Mỗi kịch bản gồm: cách gây, điều quan sát, invariant, test chứng
 ## 3. Lỗi liên tục → DLQ → redrive
 
 - **Cách gây**: `POST /runs/:id/orders` với `failMode=permanent`.
-- **Quan sát**: `orders.status='dead'`, 0 effect, 1 job trong `orders-dlq`; `GET /runs/:id/dlq` thấy job. `POST /runs/:id/dlq/redrive` với `failMode=none` → `done` + 1 effect; redrive lần 2 vẫn 1 effect.
+- **Quan sát**: `orders.status='dead'`, 0 effect, 1 job trong `orders-dlq`; `GET /runs/:id/dlq` thấy job. `POST /runs/:id/dlq/redrive` với `failMode=none` → job mới được enqueue, `orders` về `queued`/`attempts=0`, job DLQ bị xoá nên `done` + 1 effect; redrive lần 2 không enqueue lại và DLQ rỗng.
 - **Invariant**: không side effect lặp khi redrive.
-- **Test**: `src/order-flow.integration.test.ts` → "dead-letters a permanent failure and redrives safely".
+- **Test**: `src/order-flow.integration.test.ts` → "dead-letters a permanent failure and redrives safely" và "redriving twice processes the order once, empties the DLQ and keeps one effect".
 
 ## 4. Job trùng
 
