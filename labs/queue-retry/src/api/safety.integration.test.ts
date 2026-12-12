@@ -102,6 +102,55 @@ describe('demo safety (integration)', () => {
     }
   });
 
+  it('caps a run at the order limit when 30 orders are sent concurrently', async () => {
+    const app = await makeApp({ MAX_ORDERS_PER_RUN: '20' });
+    try {
+      const runId = randomUUID();
+      await pool.query(
+        "INSERT INTO runs (id, expires_at) VALUES ($1, now() + interval '1 hour')",
+        [runId],
+      );
+
+      const responses = await Promise.all(
+        Array.from({ length: 30 }, (_, i) =>
+          request(app.getHttpServer())
+            .post(`/runs/${runId}/orders`)
+            .send({ orderId: `concurrent-${i}` }),
+        ),
+      );
+
+      expect(responses.filter((r) => r.status === 201)).toHaveLength(20);
+      expect(responses.filter((r) => r.status === 429)).toHaveLength(10);
+
+      const { rows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM orders WHERE run_id = $1',
+        [runId],
+      );
+      expect(rows[0].n).toBe(20);
+    } finally {
+      await app.close();
+    }
+  }, 30000);
+
+  it('caps active runs when 30 runs are created concurrently', async () => {
+    const app = await makeApp({ MAX_ACTIVE_RUNS: '10' });
+    try {
+      const responses = await Promise.all(
+        Array.from({ length: 30 }, () => request(app.getHttpServer()).post('/runs')),
+      );
+
+      expect(responses.filter((r) => r.status === 201)).toHaveLength(10);
+      expect(responses.filter((r) => r.status === 429)).toHaveLength(20);
+
+      const { rows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM runs WHERE expires_at > now()',
+      );
+      expect(rows[0].n).toBe(10);
+    } finally {
+      await app.close();
+    }
+  }, 30000);
+
   it('returns 503 on write endpoints when the kill switch is on', async () => {
     const app = await makeApp({ LIVE_LAB_ENABLED: 'false' });
     try {

@@ -4,7 +4,7 @@ import { Queue } from 'bullmq';
 import { Pool } from 'pg';
 import { cleanupExpiredRuns } from '../shared/cleanup';
 import { getConfig } from '../shared/config';
-import { createOrderFlow } from '../shared/order-flow';
+import { createOrderFlow, LimitReachedError } from '../shared/order-flow';
 import { createQueueEventsHandler } from '../shared/queue-events';
 import {
   ORDERS_DLQ,
@@ -86,25 +86,28 @@ export class RunsService implements OnApplicationShutdown {
 
   async createRun() {
     this.assertLiveEnabled();
-    const { rows } = await this.pool.query(
-      'SELECT COUNT(*)::int AS n FROM runs WHERE expires_at > now()',
-    );
-    if (rows[0].n >= this.config.maxActiveRuns) {
-      throw new HttpException('Too many active runs', HttpStatus.TOO_MANY_REQUESTS);
+    try {
+      return await this.flow.createRun({ maxActiveRuns: this.config.maxActiveRuns });
+    } catch (err) {
+      if (err instanceof LimitReachedError) {
+        throw new HttpException(err.message, HttpStatus.TOO_MANY_REQUESTS);
+      }
+      throw err;
     }
-    return this.flow.createRun();
   }
 
   async createOrder(runId: string, dto: CreateOrderDto) {
     this.assertLiveEnabled();
-    const { rows } = await this.pool.query(
-      'SELECT COUNT(*)::int AS n FROM orders WHERE run_id = $1',
-      [runId],
-    );
-    if (rows[0].n >= this.config.maxOrdersPerRun) {
-      throw new HttpException('Too many orders in run', HttpStatus.TOO_MANY_REQUESTS);
+    try {
+      return await this.flow.createOrder(runId, dto, {
+        maxOrdersPerRun: this.config.maxOrdersPerRun,
+      });
+    } catch (err) {
+      if (err instanceof LimitReachedError) {
+        throw new HttpException(err.message, HttpStatus.TOO_MANY_REQUESTS);
+      }
+      throw err;
     }
-    return this.flow.createOrder(runId, dto);
   }
 
   getRun(runId: string) {

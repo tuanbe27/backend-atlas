@@ -42,7 +42,7 @@ Ghi chú trạng thái:
 
 - **waiting → active**: worker lấy job và giữ **lock** (`lockDuration`).
 - **active → delayed**: job throw lỗi nhưng còn `attempts`; BullMQ lùi theo `backoff`.
-- **active → failed**: hết `attempts`; QueueEvents phát `failed` → lab đẩy vào `orders-dlq` và đặt `orders.status='dead'`.
+- **active → failed**: hết `attempts`; chính worker đẩy job vào `orders-dlq` và đặt `orders.status='dead'` (API chỉ phát trace event từ QueueEvents).
 - **active → waiting (stalled)**: worker chết không gia hạn lock; hết `lockDuration`, BullMQ đánh dấu **stalled** và đưa về `wait`.
 
 ## Trace events

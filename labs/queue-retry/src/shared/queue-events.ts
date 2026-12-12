@@ -63,26 +63,21 @@ export function createQueueEventsHandler(
     }
   });
 
+  // The API only mirrors BullMQ state as trace events; moving a job to the DLQ
+  // and marking the order as dead is the worker's responsibility (P4-7).
   queueEvents.on('failed', async ({ jobId, failedReason }) => {
     try {
       const job = await deps.queue.getJob(jobId);
       if (!job) return;
       const { runId, orderId, correlationId } = job.data;
       await deps.publish(runId, {
-        type: 'dead_lettered',
+        type: 'failed',
         correlationId,
         orderId,
         jobId,
         attempt: job.attemptsMade,
         error: failedReason,
       });
-      await deps.dlq.add('dead-letter', { ...job.data, error: failedReason });
-      await deps.pool.query(
-        `UPDATE orders
-         SET status = 'dead', attempts = $3, last_error = $4, updated_at = now()
-         WHERE run_id = $1 AND order_id = $2`,
-        [runId, orderId, job.attemptsMade, failedReason],
-      );
     } catch (err) {
       logger.error({ msg: 'failed handler failed', err: String(err), jobId });
     }
