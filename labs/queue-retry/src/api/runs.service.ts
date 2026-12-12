@@ -4,7 +4,14 @@ import { Queue } from 'bullmq';
 import { Pool } from 'pg';
 import { getConfig } from '../shared/config';
 import { createOrderFlow } from '../shared/order-flow';
-import { ORDERS_QUEUE, OrderJobData, redisConnection } from '../shared/queue';
+import { createQueueEventsHandler } from '../shared/queue-events';
+import {
+  ORDERS_DLQ,
+  ORDERS_QUEUE,
+  ORDERS_QUEUE_DEFAULT_JOB_OPTIONS,
+  OrderJobData,
+  redisConnection,
+} from '../shared/queue';
 import { TraceEvent } from '../shared/trace';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { TraceService } from './trace.service';
@@ -14,7 +21,9 @@ export class RunsService implements OnApplicationShutdown {
   private readonly config = getConfig();
   private readonly pool: Pool;
   private readonly queue: Queue<OrderJobData>;
+  private readonly dlq: Queue<OrderJobData>;
   private readonly flow;
+  private readonly queueEventsHandler;
 
   constructor(
     private readonly logger: PinoLogger,
@@ -23,13 +32,12 @@ export class RunsService implements OnApplicationShutdown {
     this.pool = new Pool({ connectionString: this.config.databaseUrl });
     this.queue = new Queue<OrderJobData>(ORDERS_QUEUE, {
       connection: redisConnection(this.config.redisUrl),
-      defaultJobOptions: {
-        attempts: 4,
-        backoff: { type: 'exponential', delay: 500 },
-        removeOnComplete: { count: 100 },
-        removeOnFail: { count: 100 },
-      },
+      defaultJobOptions: ORDERS_QUEUE_DEFAULT_JOB_OPTIONS,
     });
+    this.dlq = new Queue<OrderJobData>(ORDERS_DLQ, {
+      connection: redisConnection(this.config.redisUrl),
+    });
+
     this.flow = createOrderFlow({
       pool: this.pool,
       queue: this.queue,
@@ -38,9 +46,19 @@ export class RunsService implements OnApplicationShutdown {
       runTtlHours: this.config.runTtlHours,
       log: (obj) => this.logger.info(obj),
     });
+
+    this.queueEventsHandler = createQueueEventsHandler({
+      pool: this.pool,
+      queue: this.queue,
+      dlq: this.dlq,
+      publish: (runId, event) => this.trace.publish(runId, event),
+      redisUrl: this.config.redisUrl,
+    });
   }
 
   async onApplicationShutdown() {
+    await this.queueEventsHandler.close();
+    await this.dlq.close();
     await this.queue.close();
     await this.pool.end();
   }

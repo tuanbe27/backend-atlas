@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class CreateOrderDto {
   @IsString()
@@ -7,6 +7,6 @@ export class CreateOrderDto {
   orderId!: string;
 
   @IsOptional()
-  @IsString()
+  @Matches(/^(none|transient:\d+|permanent|crash-after-write)$/)
   failMode?: string;
 }

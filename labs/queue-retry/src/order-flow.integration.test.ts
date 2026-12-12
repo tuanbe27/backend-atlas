@@ -6,7 +6,14 @@ import { Pool } from 'pg';
 import pino from 'pino';
 import { runMigrations } from './shared/migrate';
 import { createOrderFlow } from './shared/order-flow';
-import { ORDERS_QUEUE, OrderJobData, redisConnection } from './shared/queue';
+import { createQueueEventsHandler } from './shared/queue-events';
+import {
+  ORDERS_DLQ,
+  ORDERS_QUEUE,
+  ORDERS_QUEUE_DEFAULT_JOB_OPTIONS,
+  OrderJobData,
+  redisConnection,
+} from './shared/queue';
 import { publishTraceEvent, TraceEvent, traceChannel } from './shared/trace';
 import { createOrderWorker } from './worker/worker';
 
@@ -26,8 +33,10 @@ describe('order flow (integration)', () => {
   let redisUrl: string;
   let pool: Pool;
   let queue: Queue<OrderJobData>;
+  let dlq: Queue<OrderJobData>;
   let pub: Redis;
   let workerCtx: ReturnType<typeof createOrderWorker>;
+  let queueEventsCtx: ReturnType<typeof createQueueEventsHandler>;
 
   beforeAll(async () => {
     pg = await new PostgreSqlContainer('postgres:16-alpine').start();
@@ -45,14 +54,31 @@ describe('order flow (integration)', () => {
     pool = new Pool({ connectionString: databaseUrl });
     queue = new Queue<OrderJobData>(ORDERS_QUEUE, {
       connection: redisConnection(redisUrl),
+      defaultJobOptions: ORDERS_QUEUE_DEFAULT_JOB_OPTIONS,
+    });
+    dlq = new Queue<OrderJobData>(ORDERS_DLQ, {
+      connection: redisConnection(redisUrl),
     });
     pub = new Redis(redisUrl);
+
     workerCtx = createOrderWorker(databaseUrl, redisUrl, pino({ level: 'silent' }));
+    queueEventsCtx = createQueueEventsHandler(
+      {
+        pool,
+        queue,
+        dlq,
+        publish: (runId, event) => publishTraceEvent(pub, runId, event),
+        redisUrl,
+      },
+      pino({ level: 'silent' }),
+    );
   }, 120000);
 
   afterAll(async () => {
+    await queueEventsCtx.close();
     await workerCtx.close();
     pub.disconnect();
+    await dlq.close();
     await queue.close();
     await pool.end();
     await redis.stop();
@@ -69,14 +95,18 @@ describe('order flow (integration)', () => {
     });
   }
 
-  it('processes an order and emits the success trace sequence', async () => {
-    const flow = createFlow();
-    const { runId } = await flow.createRun();
-
+  async function subscribe(runId: string) {
     const sub = new Redis(redisUrl);
     const events: TraceEvent[] = [];
     sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
     await sub.subscribe(traceChannel(runId));
+    return { sub, events };
+  }
+
+  it('processes an order and emits the success trace sequence', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
 
     try {
       await flow.createOrder(runId, { orderId: 'order-1' });
@@ -115,11 +145,7 @@ describe('order flow (integration)', () => {
   it('keeps exactly one effect when the same order is enqueued twice', async () => {
     const flow = createFlow();
     const { runId } = await flow.createRun();
-
-    const sub = new Redis(redisUrl);
-    const events: TraceEvent[] = [];
-    sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
-    await sub.subscribe(traceChannel(runId));
+    const { sub, events } = await subscribe(runId);
 
     try {
       await flow.createOrder(runId, { orderId: 'dup' });
@@ -138,6 +164,65 @@ describe('order flow (integration)', () => {
 
       expect(events.filter((e) => e.type === 'effect_written')).toHaveLength(1);
       expect(events.filter((e) => e.type === 'effect_duplicate_skipped')).toHaveLength(1);
+    } finally {
+      sub.disconnect();
+    }
+  }, 15000);
+
+  it('retries transient failures and succeeds on the final attempt', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await flow.createOrder(runId, { orderId: 'transient', failMode: 'transient:2' });
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'transient'",
+          [runId],
+        );
+        return rows[0]?.status === 'done' && events.some((e) => e.type === 'completed');
+      }, 10000);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(1);
+
+      const { rows: orderRows } = await pool.query(
+        "SELECT attempts FROM orders WHERE run_id = $1 AND order_id = 'transient'",
+        [runId],
+      );
+      expect(orderRows[0].attempts).toBe(3);
+
+      const retries = events.filter((e) => e.type === 'retry_scheduled');
+      expect(retries).toHaveLength(2);
+      expect(retries[0].attempt).toBe(2);
+      expect(retries[0].delay).toBe(500);
+      expect(retries[1].attempt).toBe(3);
+      expect(retries[1].delay).toBe(1000);
+    } finally {
+      sub.disconnect();
+    }
+  }, 15000);
+
+  it('rolls back the effect when the worker throws after insert', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await flow.createOrder(runId, { orderId: 'tx', failMode: 'throw-after-insert' });
+
+      await waitFor(async () => events.some((e) => e.type === 'retry_scheduled'), 5000);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(0);
     } finally {
       sub.disconnect();
     }
