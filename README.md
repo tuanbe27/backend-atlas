@@ -89,7 +89,7 @@ docker compose -f labs/queue-retry/compose.yaml --profile queue down -v
 
 ## Known limitations
 
-This repo is a learning lab, not a production template. Lab 1's trade-offs and production gaps are listed in [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) (written in Vietnamese, with an English interview answer for each item): best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and no SQS/ElasticMQ adapter yet.
+This repo is a learning lab, not a production template. Lab 1's trade-offs and production gaps are listed in [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) (written in Vietnamese, with an English interview answer for each item): best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and ElasticMQ being only a lab-compatible emulator that does not prove full AWS SQS behavior (an ElasticMQ/SQS adapter is available via `QUEUE_DRIVER=sqs`).
 
 ## Demo GIF
 
