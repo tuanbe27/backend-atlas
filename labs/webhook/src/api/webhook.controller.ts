@@ -2,7 +2,7 @@ import { Controller, HttpCode, Inject, Param, ParseUUIDPipe, Post, RawBodyReques
 import type { Request } from 'express';
 import { receiveWebhook } from '../shared/flow';
 import { WebhookRuntime } from '../shared/runtime';
-import { WEBHOOK_RUNTIME } from './app.module';
+import { WEBHOOK_RUNTIME } from './runtime.token';
 import { handleWebhookErrors } from './http';
 
 @Controller('runs')

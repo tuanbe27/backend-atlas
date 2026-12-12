@@ -21,7 +21,7 @@ import {
 } from '../shared/flow';
 import { WebhookRuntime } from '../shared/runtime';
 import { traceChannel } from '../shared/trace';
-import { WEBHOOK_RUNTIME } from './app.module';
+import { WEBHOOK_RUNTIME } from './runtime.token';
 import { ReplayDto } from './dto/replay.dto';
 import { handleWebhookErrors } from './http';
 
