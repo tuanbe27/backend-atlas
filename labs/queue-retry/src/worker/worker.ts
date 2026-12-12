@@ -146,7 +146,12 @@ export function createOrderWorker(
         client.release();
       }
     },
-    { connection: redisConnection(redisUrl), concurrency: 4 },
+    {
+      connection: redisConnection(redisUrl),
+      concurrency: 4,
+      lockDuration: 5000,
+      stalledInterval: 2000,
+    },
   );
 
   return {
