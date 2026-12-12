@@ -14,6 +14,7 @@ import {
 } from '../shared/queue';
 import { TraceEvent } from '../shared/trace';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { RedriveDto } from './dto/redrive.dto';
 import { TraceService } from './trace.service';
 
 @Injectable()
@@ -41,6 +42,7 @@ export class RunsService implements OnApplicationShutdown {
     this.flow = createOrderFlow({
       pool: this.pool,
       queue: this.queue,
+      dlq: this.dlq,
       publish: (runId, event: Omit<TraceEvent, 'ts' | 'runId'>) =>
         this.trace.publish(runId, event),
       runTtlHours: this.config.runTtlHours,
@@ -73,5 +75,13 @@ export class RunsService implements OnApplicationShutdown {
 
   getRun(runId: string) {
     return this.flow.getRun(runId);
+  }
+
+  getDlq(runId: string) {
+    return this.flow.getDlq(runId);
+  }
+
+  redrive(runId: string, dto: RedriveDto) {
+    return this.flow.redrive(runId, dto);
   }
 }

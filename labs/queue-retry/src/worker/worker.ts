@@ -73,7 +73,7 @@ export function createOrderWorker(
           await client.query(
             `UPDATE orders
              SET status = 'done',
-                 attempts = CASE WHEN status = 'queued' THEN $3 ELSE attempts END,
+                 attempts = CASE WHEN status = 'done' THEN attempts ELSE $3 END,
                  last_error = NULL,
                  updated_at = now()
              WHERE run_id = $1 AND order_id = $2`,

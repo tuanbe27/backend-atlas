@@ -89,6 +89,7 @@ describe('order flow (integration)', () => {
     return createOrderFlow({
       pool,
       queue,
+      dlq,
       publish: (runId, event) => publishTraceEvent(pub, runId, event),
       runTtlHours: 1,
       log: () => undefined,
@@ -227,4 +228,63 @@ describe('order flow (integration)', () => {
       sub.disconnect();
     }
   }, 15000);
+
+  it('dead-letters a permanent failure and redrives safely', async () => {
+    const flow = createFlow();
+    const { runId } = await flow.createRun();
+    const { sub, events } = await subscribe(runId);
+
+    try {
+      await flow.createOrder(runId, { orderId: 'perm', failMode: 'permanent' });
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'perm'",
+          [runId],
+        );
+        return rows[0]?.status === 'dead' && events.some((e) => e.type === 'dead_lettered');
+      }, 10000);
+
+      const { rows: effectRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows[0].n).toBe(0);
+
+      const dlq = await flow.getDlq(runId);
+      expect(dlq.jobs).toHaveLength(1);
+      expect(dlq.jobs[0].orderId).toBe('perm');
+
+      const { redriven } = await flow.redrive(runId, { orderId: 'perm', failMode: 'none' });
+      expect(redriven).toEqual(['perm']);
+
+      await waitFor(async () => {
+        const { rows } = await pool.query(
+          "SELECT status FROM orders WHERE run_id = $1 AND order_id = 'perm'",
+          [runId],
+        );
+        return rows[0]?.status === 'done' && events.some((e) => e.type === 'completed');
+      }, 10000);
+
+      const { rows: effectRows2 } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows2[0].n).toBe(1);
+
+      await flow.redrive(runId, { orderId: 'perm', failMode: 'none' });
+      await waitFor(async () => {
+        const completed = events.filter((e) => e.type === 'completed').length;
+        return completed >= 2;
+      }, 10000);
+
+      const { rows: effectRows3 } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM order_effects WHERE run_id = $1',
+        [runId],
+      );
+      expect(effectRows3[0].n).toBe(1);
+    } finally {
+      sub.disconnect();
+    }
+  }, 30000);
 });

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { RedriveDto } from './dto/redrive.dto';
 import { RunsService } from './runs.service';
 import { TraceService } from './trace.service';
 
@@ -27,6 +28,19 @@ export class RunsController {
   @Get(':runId')
   getRun(@Param('runId', ParseUUIDPipe) runId: string) {
     return this.runsService.getRun(runId);
+  }
+
+  @Get(':runId/dlq')
+  getDlq(@Param('runId', ParseUUIDPipe) runId: string) {
+    return this.runsService.getDlq(runId);
+  }
+
+  @Post(':runId/dlq/redrive')
+  redrive(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Body() dto: RedriveDto,
+  ) {
+    return this.runsService.redrive(runId, dto);
   }
 
   @Get(':runId/events')
