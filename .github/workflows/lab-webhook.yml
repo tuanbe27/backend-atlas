@@ -1,0 +1,29 @@
+name: lab-webhook
+
+on:
+  push:
+    paths:
+      - 'labs/webhook/**'
+  pull_request:
+    paths:
+      - 'labs/webhook/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/webhook/package-lock.json
+      - name: Install
+        working-directory: labs/webhook
+        run: npm ci
+      - name: Build
+        working-directory: labs/webhook
+        run: npm run build
+      - name: Test
+        working-directory: labs/webhook
+        run: npm test
