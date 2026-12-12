@@ -41,6 +41,10 @@ flowchart TB
 
 Only lab 1 is implemented and tested so far.
 
+## Interview Q&A (16 topics)
+
+Besides the runnable lab, [`content/interview/`](content/interview/README.md) contains structured interview notes and Q&A across 16 backend topics: **System Design**, **API Design (REST / GraphQL)**, **Database**, **Redis**, **Microservices Patterns**, **Design Patterns**, **Node.js / NestJS / Express / JS-TS**, **Shopify**, **AWS**, **Docker**, **Git & CI/CD**, **Security**, and **Behavioral**.
+
 ## Public demo
 
 The shared API is live at **https://api.tuanbe27.cv**:
@@ -99,7 +103,7 @@ This repo is a learning lab, not a production template. Lab 1's trade-offs and p
 
 - `apps/api` — shared API (health, info)
 - `labs/queue-retry` — lab 1, runnable on its own (`compose.yaml`, `src/`, `docs/`)
-- `content/` — step-by-step lesson scenarios
+- `content/` — step-by-step lesson scenarios and [16-topic interview Q&A](content/interview/README.md)
 - `infra/` — Compose setup and deploy script for the VPS
 
 ## Deploy
