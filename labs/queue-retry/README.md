@@ -12,8 +12,20 @@ Cơ chế: `UNIQUE(run_id, order_id)` + `INSERT ... ON CONFLICT DO NOTHING` + tr
 
 Từ thư mục gốc repo:
 
+**Bản BullMQ (mặc định):**
+
 ```bash
 docker compose -f labs/queue-retry/compose.yaml --profile queue up -d --build
+curl -s http://localhost:3001/health
+# {"status":"ok"}
+```
+
+**Bản SQS qua ElasticMQ (`QUEUE_DRIVER=sqs`):**
+
+> Lưu ý: ElasticMQ là **môi trường tương thích cho lab, không chứng minh toàn bộ hành vi AWS SQS**.
+
+```bash
+docker compose -f labs/queue-retry/compose.yaml --profile queue-sqs up -d --build
 curl -s http://localhost:3001/health
 # {"status":"ok"}
 ```
@@ -34,8 +46,11 @@ curl -s -X POST "http://localhost:3001/runs/$RUN/orders" -H 'Content-Type: appli
 curl -s "http://localhost:3001/runs/$RUN/dlq"
 curl -s -X POST "http://localhost:3001/runs/$RUN/dlq/redrive" -H 'Content-Type: application/json' -d '{"orderId":"p","failMode":"none"}'
 
-# 6. Worker chết sau khi ghi (crash-after-write)
+# 6. BullMQ: Worker chết sau khi ghi (crash-after-write)
 curl -s -X POST "http://localhost:3001/runs/$RUN/orders" -H 'Content-Type: application/json' -d '{"orderId":"c","failMode":"crash-after-write"}'
+
+# 6b. SQS (ElasticMQ): Không gọi DeleteMessage sau khi ghi DB -> hết visibility timeout -> nhận lại
+curl -s -X POST "http://localhost:3001/runs/$RUN/orders" -H 'Content-Type: application/json' -d '{"orderId":"sd","failMode":"skip-delete"}'
 
 # Theo dõi event
 curl -N "http://localhost:3001/runs/$RUN/events"
@@ -66,6 +81,8 @@ Yêu cầu: Node 24, npm 11.
 
 ```bash
 docker compose -f labs/queue-retry/compose.yaml --profile queue down -v
+# Hoặc nếu đang chạy bản SQS:
+docker compose -f labs/queue-retry/compose.yaml --profile queue-sqs down -v
 ```
 
 `-v` xoá cả volume Postgres (toàn bộ dữ liệu lab).

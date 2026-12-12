@@ -45,12 +45,33 @@ Ghi chú trạng thái:
 - **active → failed**: hết `attempts`; chính worker đẩy job vào `orders-dlq` và đặt `orders.status='dead'` (API chỉ phát trace event từ QueueEvents).
 - **active → waiting (stalled)**: worker chết không gia hạn lock; hết `lockDuration`, BullMQ đánh dấu **stalled** và đưa về `wait`.
 
+## Sơ đồ trạng thái message trong SQS (ElasticMQ, `QUEUE_DRIVER=sqs`)
+
+BullMQ và SQS là **hai mô hình khác nhau**: BullMQ dùng lock/stalled, còn SQS dùng **visibility timeout** + `DeleteMessage` + `RedrivePolicy`. ElasticMQ là **môi trường tương thích cho lab, không chứng minh toàn bộ hành vi AWS SQS**.
+
+```mermaid
+stateDiagram-v2
+    [*] --> visible: SendMessage
+    visible --> in_flight: ReceiveMessage (ẩn trong VisibilityTimeout)
+    in_flight --> deleted: DeleteMessage (xử lý xong)
+    in_flight --> visible: hết VisibilityTimeout mà chưa DeleteMessage
+    in_flight --> dlq: hết VisibilityTimeout khi ApproximateReceiveCount >= maxReceiveCount
+    dlq --> visible: redrive (SendMessage về queue gốc + DeleteMessage khỏi DLQ)
+```
+
+Ghi chú trạng thái SQS:
+
+- **visible → in_flight**: worker gọi `ReceiveMessage`; message tạm ẩn trong khoảng `VisibilityTimeout` (5 s trong lab).
+- **in_flight → deleted**: worker ghi DB xong phải chủ động gọi `DeleteMessage`.
+- **in_flight → visible**: không gọi `DeleteMessage` (ví dụ fail hoặc kịch bản `skip-delete`) → hết `VisibilityTimeout`, message hiện lại và `ApproximateReceiveCount` tăng.
+- **in_flight → dlq**: vượt `maxReceiveCount` (3 trong lab), ElasticMQ tự chuyển sang `orders-dlq` theo `RedrivePolicy` (không cần app tự đẩy DLQ như BullMQ).
+
 ## Trace events
 
 Worker/API publish `TraceEvent` lên kênh Redis `trace:<runId>`; API stream qua SSE (`GET /runs/:runId/events`).
 
 Danh sách event (xem `src/shared/trace.ts`):
-`enqueued`, `started`, `retry_scheduled`, `effect_written`, `effect_duplicate_skipped`, `completed`, `failed`, `dead_lettered`, `redriven`, `stalled`, `worker_crashed`.
+`enqueued`, `started`, `retry_scheduled`, `effect_written`, `effect_duplicate_skipped`, `completed`, `failed`, `dead_lettered`, `redriven`, `stalled`, `worker_crashed`, `delete_skipped`.
 
 ## Bảo vệ demo public
 

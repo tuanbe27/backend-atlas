@@ -1,5 +1,8 @@
-# Queue & Retry lab (BullMQ). Runs on its own via:
+# Queue & Retry lab (BullMQ or SQS/ElasticMQ).
+# BullMQ:
 #   docker compose -f labs/queue-retry/compose.yaml --profile queue up -d --build
+# SQS (ElasticMQ):
+#   docker compose -f labs/queue-retry/compose.yaml --profile queue-sqs up -d --build
 name: backend-atlas-labs
 
 services:
@@ -57,7 +60,7 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    profiles: ["queue"]
+    profiles: ["queue", "queue-sqs"]
     container_name: lab1-postgres
     restart: unless-stopped
     environment:
@@ -81,7 +84,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    profiles: ["queue"]
+    profiles: ["queue", "queue-sqs"]
     container_name: lab1-redis
     restart: unless-stopped
     command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
@@ -97,6 +100,92 @@ services:
       timeout: 3s
       retries: 10
       start_period: 5s
+
+  elasticmq:
+    image: softwaremill/elasticmq-native:latest
+    profiles: ["queue-sqs"]
+    container_name: lab1-elasticmq
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9324:9324"
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9324/ >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  lab1-sqs-api:
+    build:
+      context: .
+    profiles: ["queue-sqs"]
+    container_name: lab1-sqs-api
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      QUEUE_DRIVER: sqs
+      SQS_ENDPOINT: http://elasticmq:9324
+      SQS_REGION: elasticmq
+      SQS_VISIBILITY_TIMEOUT_SECONDS: 5
+      SQS_MAX_RECEIVE_COUNT: 3
+      DATABASE_URL: postgres://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD:-atlas}@postgres:5432/${POSTGRES_DB:-atlas}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticmq:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  lab1-sqs-worker:
+    build:
+      context: .
+    profiles: ["queue-sqs"]
+    container_name: lab1-sqs-worker
+    restart: unless-stopped
+    command: ["node", "dist/worker/main.js"]
+    environment:
+      QUEUE_DRIVER: sqs
+      SQS_ENDPOINT: http://elasticmq:9324
+      SQS_REGION: elasticmq
+      SQS_VISIBILITY_TIMEOUT_SECONDS: 5
+      SQS_MAX_RECEIVE_COUNT: 3
+      DATABASE_URL: postgres://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD:-atlas}@postgres:5432/${POSTGRES_DB:-atlas}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticmq:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
 
 volumes:
   lab1-pgdata:

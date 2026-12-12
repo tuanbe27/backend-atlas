@@ -34,6 +34,7 @@ export type FailModeKind =
   | 'transient'
   | 'permanent'
   | 'crash-after-write'
+  | 'skip-delete'
   | 'throw-after-insert';
 
 export interface ParsedFailMode {
@@ -51,6 +52,8 @@ export function parseFailMode(failMode: string | undefined): ParsedFailMode {
       return { kind: 'permanent' };
     case 'crash-after-write':
       return { kind: 'crash-after-write' };
+    case 'skip-delete':
+      return { kind: 'skip-delete' };
     case 'throw-after-insert':
       return { kind: 'throw-after-insert' };
   }
