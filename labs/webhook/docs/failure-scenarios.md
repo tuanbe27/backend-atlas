@@ -203,3 +203,35 @@ Webhook là best-effort: Shopify chỉ retry trong khoảng 48 giờ rồi bỏ.
 #### 7) Interview answer (EN)
 
 Webhooks are best-effort: Shopify retries for roughly 48 hours and then gives up, so if my system is down longer than that the event is gone and nothing errors. That's why production needs a scheduled reconciliation job that queries the GraphQL Admin API with `updated_at_min` and feeds the same idempotent pipeline, plus an alert when inbox rows stay `pending` for too long.
+
+### G5. Request không có chữ ký vẫn chạm Postgres trước khi bị từ chối
+
+#### 1) Tình huống cụ thể (minh hoạ)
+
+- Lab ghi `received` / `rejected_hmac` vào bảng `run_metrics` theo `runId` để integration test và `GET /runs/:runId/metrics` kiểm chứng được.
+- Vì vậy mỗi request — kể cả request rác không có chữ ký — đều đi qua Postgres: một `SELECT` kiểm tra `runs`, một `UPDATE run_metrics` cho `received`, rồi mới verify HMAC và trả `401` kèm `UPDATE` cho `rejected_hmac`.
+
+#### 2) Hậu quả thấy được
+
+- Người gửi không cần secret vẫn bắt API lấy connection từ pool và ghi DB. Traffic rác lớn có thể làm cạn pool, khiến webhook hợp lệ bị chậm hoặc `503` dù chữ ký đúng.
+
+#### 3) Vì sao lab chấp nhận
+
+- Counter nằm trong Postgres là lựa chọn có chủ đích để API và worker ở hai container cùng tăng một dòng và test đọc lại được. Lab chạy local, không có traffic rác.
+
+#### 4) Cách phát hiện trong production
+
+- Theo dõi tỉ lệ `rejected_hmac / received`, p99 độ trễ endpoint webhook và số connection đang chờ trong pool; alert khi reject tăng bất thường.
+
+#### 5) Cách sửa dứt điểm & trade-off
+
+- Verify HMAC **hoàn toàn trên RAM** trước mọi truy vấn Postgres; đếm reject bằng counter in-memory (Prometheus/StatsD) thay vì `run_metrics`.
+- Chỉ sau khi verify thành công mới mở transaction/connection để ghi inbox. Trade-off: counter reject không còn truy vấn được bằng SQL trong test, phải đọc qua metrics endpoint.
+
+#### 6) Trả lời phỏng vấn (VI)
+
+Trong lab tôi ghi `rejected_hmac` vào Postgres để test và endpoint metrics kiểm chứng được, nhưng làm vậy nghĩa là request không có chữ ký vẫn tiêu tốn một connection và một lượt ghi DB trước khi bị từ chối. Production phải verify HMAC hoàn toàn trên RAM trước bất kỳ truy vấn nào, chỉ mở DB sau khi chữ ký hợp lệ; counter reject đẩy sang hệ metrics in-memory để traffic rác không thể làm cạn connection pool.
+
+#### 7) Interview answer (EN)
+
+This lab records `rejected_hmac` in Postgres so integration tests and the metrics endpoint can verify it, which means an unsigned request still consumes a database connection and a write before the `401`. In production I'd verify the HMAC entirely in memory first and only touch the database after the signature is valid, emitting the rejection counter to an in-memory metrics system so junk traffic cannot exhaust the connection pool.

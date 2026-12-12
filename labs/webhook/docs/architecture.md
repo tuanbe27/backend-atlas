@@ -60,6 +60,8 @@ stateDiagram-v2
 
 `received`, `duplicate_delivery`, `enqueued`, `enqueue_failed`, `replayed_from_inbox`, `processing`, `processed`, `skipped_no_change`, `skipped_stale`, `ignored_topic`, `retried`, `dlq`, `dlq_replayed`.
 
+Thứ tự giữa `enqueued` và `processing` **không được đảm bảo**: `queue.add()` ở phía API chỉ resolve sau khi job đã nằm trong Redis, nên worker (đặc biệt khi đang rảnh) có thể nhận job và publish `processing` trước khi API kịp publish `enqueued`. Client không nên suy ra trạng thái từ thứ tự hai event này; `processed` / `skipped_*` / `dlq` mới là mốc kết thúc.
+
 ## Metrics
 
 10 counter lưu trong bảng `run_metrics` (Postgres, không phải Redis) để **API và Worker ở hai container khác nhau vẫn tăng đúng cùng một dòng**, và tăng trong cùng transaction với thay đổi trạng thái:

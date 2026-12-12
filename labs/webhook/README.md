@@ -56,6 +56,8 @@ curl -s -X POST "http://localhost:3002/runs/$RUN/sweeper/tick"
 curl -s -X POST "http://localhost:3002/runs/$RUN/dlq/wh-1/replay" -H 'Content-Type: application/json' -d '{}'
 
 # Theo dõi event
+# Lưu ý: thứ tự enqueued/processing không đảm bảo — worker có thể nhận job
+# trước khi queue.add() phía API resolve.
 curl -N "http://localhost:3002/runs/$RUN/events"
 ```
 

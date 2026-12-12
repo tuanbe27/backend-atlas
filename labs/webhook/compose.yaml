@@ -4,7 +4,7 @@
 # Host ports are shifted (Postgres 5433, Redis 6380, API 3002) so this lab can run
 # side by side with Lab 1. Inside the compose network the services keep the
 # standard ports.
-name: backend-atlas-labs
+name: backend-atlas-webhook
 
 services:
   lab2-api:
