@@ -20,7 +20,7 @@ Format mỗi câu: **trả lời ngắn → bấm kịch bản nào để thấy
 4. **Redrive an toàn là gì?**
    - Ngắn: tạo job mới từ DLQ về queue chính, cho phép đổi `failMode` (giả lập "đã sửa bug").
    - Bấm: `POST /runs/:id/dlq/redrive` với `failMode=none` (kịch bản 3).
-   - Trade-off: phải đảm bảo idempotency để redrive nhiều lần không ghi side effect lặp.
+   - Trade-off: phải đảm bảo idempotency để redrive nhiều lần không ghi side effect lặp, và redrive phải xoá job khỏi DLQ (xem câu 12).
 
 5. **Vì sao job phải idempotent?**
    - Ngắn: vì at-least-once delivery — job có thể chạy nhiều lần (retry/stalled/trùng/redrive).
@@ -30,7 +30,7 @@ Format mỗi câu: **trả lời ngắn → bấm kịch bản nào để thấy
 6. **Lock và stalled job trong BullMQ là gì?**
    - Ngắn: worker giữ lock khi xử lý; nếu không gia hạn (worker chết), hết `lockDuration` job bị đánh dấu stalled và về lại queue.
    - Bấm: `failMode=crash-after-write` để thấy worker ghi rồi chết → stalled → xử lý lại (kịch bản 6).
-   - Trade-off: `lockDuration` ngắn thì phát hiện stall nhanh nhưng job lâu có thể bị coi là stalled nhầm.
+   - Trade-off: lock được tự gia hạn trong lúc job chạy, nên job chờ I/O lâu không bị stalled; `lockDuration` ngắn chỉ nguy hiểm khi event loop bị chặn (CPU, code đồng bộ, GC dài) hoặc mất Redis lâu hơn `lockDuration`. Lock dài thì job của worker chết thật lâu được nhận lại.
 
 7. **Transaction quanh side effect + cập nhật trạng thái để làm gì?**
    - Ngắn: đảm bảo "ghi side effect" và "cập nhật trạng thái" cùng thành công hoặc cùng rollback.
@@ -56,3 +56,12 @@ Format mỗi câu: **trả lời ngắn → bấm kịch bản nào để thấy
     - Ngắn: BullMQ dùng lock/stalled; SQS dùng visibility timeout + `DeleteMessage`.
     - Bấm: kịch bản 6 cho thấy lock/stalled (không phải "visibility timeout").
     - Trade-off: BullMQ tự quản (Redis), SQS là dịch vụ quản lý sẵn; chọn theo hạ tầng và nhu cầu.
+
+12. **Redrive bị gọi hai lần, hoặc hai request cùng lúc, thì sao?** (bug thật đã gặp trong lab, PR P5-2)
+    - Ngắn: bản đầu redrive tạo job mới với `jobId` ngẫu nhiên và không xoá job khỏi DLQ, nên redrive lần hai (hoặc hai request đồng thời) chạy lại cùng order. `ON CONFLICT` giữ DB đúng 1 effect nên test cũ không bắt được — nhưng order vẫn bị xử lý hai lần, và nếu side effect là gọi ra ngoài thì đã lặp thật. Sửa bằng 3 việc:
+      1. `jobId` cố định suy ra từ id job DLQ (`redrive-<dlqJobId>`, thay `:` vì BullMQ 6 giới hạn dấu `:` trong custom id) — BullMQ bỏ qua `add` trùng `jobId`, nên gọi lại bao nhiêu lần cũng chỉ có 1 job.
+      2. Thứ tự `UPDATE orders → 'queued'` (chỉ khi còn `dead`) → `queue.add` → `job.remove()`: lỗi ở bước nào thì job vẫn còn trong DLQ để redrive lại, và job mới chết nhanh cũng không bị `UPDATE` đè trạng thái `dead`.
+      3. `job.remove()` lỗi (request kia đã xoá trước) thì log rồi đi tiếp, không fail cả lượt.
+    - Bấm: redrive cùng một order 2 lần liên tiếp, hoặc 2 request song song → 1 event `completed`, 1 effect, DLQ rỗng. Test: "redriving twice processes the order once…" và "redriving concurrently creates one job…" trong `src/order-flow.integration.test.ts`.
+    - Trade-off: `jobId` cố định chỉ chặn trùng khi job cũ còn trong Redis (`removeOnComplete: { count: 100 }`); hai request đồng thời vẫn cùng phát event `redriven` và cùng trả `redriven: [orderId]` dù chỉ có 1 job. Bài học chung: **"DB chỉ có 1 effect" không chứng minh "chỉ xử lý 1 lần"** — phải assert cả số job/số event, không chỉ trạng thái cuối trong DB.
+    - Interview answer (EN): My first redrive used a random job ID and never removed the DLQ entry, so redriving twice, or two concurrent redrive requests, processed the same order again. The database still showed one effect thanks to `ON CONFLICT`, which is exactly why the existing test missed it. I fixed it with a deterministic job ID derived from the DLQ job, so BullMQ ignores duplicate adds; I reset the order and enqueue before removing the DLQ entry, so a failure at any step leaves it safe to retry. The lesson I took away: one row in the database doesn't prove the work ran once, so tests should also assert how many jobs actually ran.

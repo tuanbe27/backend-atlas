@@ -194,22 +194,39 @@ export function createOrderFlow(deps: OrderFlowDeps) {
 
       const redriven: string[] = [];
       for (const job of toRedrive) {
+        const { orderId } = job.data;
         const correlationId = randomUUID();
-        const jobId = randomUUID();
+        const jobId = `redrive-${String(job.id).replace(/:/g, '-')}`;
         const failMode = input.failMode ?? 'none';
 
+        await deps.pool.query(
+          `UPDATE orders
+           SET status = 'queued', attempts = 0, last_error = NULL, updated_at = now()
+           WHERE run_id = $1 AND order_id = $2 AND status = 'dead'`,
+          [runId, orderId],
+        );
         await deps.publish(runId, {
           type: 'redriven',
           correlationId,
-          orderId: job.data.orderId,
+          orderId,
           jobId,
         });
         await deps.queue.add(
           'process-order',
-          { runId, orderId: job.data.orderId, correlationId, failMode },
+          { runId, orderId, correlationId, failMode },
           { jobId },
         );
-        redriven.push(job.data.orderId);
+        try {
+          await job.remove();
+        } catch (err) {
+          deps.log({
+            // Expected when a concurrent redrive removed it first; also logs real Redis errors.
+            msg: 'dlq job remove failed',
+            jobId: job.id,
+            err: String(err),
+          });
+        }
+        redriven.push(orderId);
       }
 
       return { redriven };
