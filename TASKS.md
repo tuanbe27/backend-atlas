@@ -42,7 +42,7 @@
 
 ### P2-1 Khung package + Compose
 - `labs/queue-retry/`: `package.json` (scripts `build`, `start:api`, `start:worker`, `test`, `migrate`), `tsconfig.json`, `src/api/main.ts`, `src/worker/main.ts`, `src/shared/`.
-- `labs/queue-retry/compose.yaml`, profile `queue`: `lab1-api` (port 3001), `lab1-worker` (`restart: unless-stopped`), `postgres:16-alpine`, `redis:7-alpine` (`--maxmemory 64mb --maxmemory-policy noeviction`). Network `atlas`. Có healthcheck cho postgres/redis/api; worker `depends_on` healthy.
+- `labs/queue-retry/compose.yaml`, profile `queue`: `lab1-api` (port 3001), `lab1-worker` (`restart: unless-stopped`), `postgres:16-alpine`, `redis:7-alpine` (`--maxmemory 64mb --maxmemory-policy noeviction`). Dùng network mặc định của project (không đặt tên cố định); nối vào network proxy để ở phiếu deploy. Có healthcheck cho postgres/redis/api; worker `depends_on` healthy.
 - Một `Dockerfile` multi-stage non-root dùng chung cho api và worker (khác `CMD`).
 - `.env.example`, `README.md` ngắn (cách chạy, cách xoá dữ liệu: `docker compose --profile queue down -v`).
 - **Acceptance:** `docker compose -f labs/queue-retry/compose.yaml --profile queue up -d --build` lên đủ 4 service healthy; `GET :3001/health` → `{status:'ok'}`; limits có ở mọi service.

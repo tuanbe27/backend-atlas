@@ -1,0 +1,29 @@
+name: lab-queue-retry
+
+on:
+  push:
+    paths:
+      - 'labs/queue-retry/**'
+  pull_request:
+    paths:
+      - 'labs/queue-retry/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/queue-retry/package-lock.json
+      - name: Install
+        working-directory: labs/queue-retry
+        run: npm ci
+      - name: Build
+        working-directory: labs/queue-retry
+        run: npm run build
+      - name: Test
+        working-directory: labs/queue-retry
+        run: npm test
