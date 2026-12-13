@@ -5,14 +5,18 @@ import { resolve } from 'node:path';
 import type { Pool } from 'pg';
 import { assertSafe, traceChannel, type TraceEvent } from '../shared/trace';
 import { snapshot } from '../shared/snapshot';
-import { type Admin, snapshotKafka } from '../shared/kafka';
+import { kafka, snapshotKafka } from '../shared/kafka';
 
-export async function startRecorder(pool: Pool, admin:Admin, runId: string, fixtureId: string, file: string, name: string) {
+export async function startRecorder(pool: Pool, broker:string, runId: string, fixtureId: string, file: string, name: string) {
   const dir = process.env.TRACE_EXPORT_DIR;
   if (!dir) return undefined;
   if (!/^ko-[a-z0-9-]+$/.test(fixtureId) || !/^src\/[a-z-]+\.integration\.test\.ts$/.test(file)) {
     throw new Error('Invalid fixture metadata');
   }
+  // Isolate long-running snapshots from the harness's own admin operations.
+  // Finish disconnecting this native client before the suite disposes Kafka.
+  const admin = kafka(broker).admin();
+  await admin.connect();
   const subscriber = await pool.connect();
   const mark = JSON.stringify({ barrier: randomUUID() });
   const steps: Array<{event:TraceEvent} & Awaited<ReturnType<typeof snapshot>> & {kafka: Awaited<ReturnType<typeof snapshotKafka>>}> = [];
@@ -41,6 +45,7 @@ export async function startRecorder(pool: Pool, admin:Admin, runId: string, fixt
     await pending;
     try { await subscriber.query('UNLISTEN ' + traceChannel); subscriber.release(); }
     catch { subscriber.release(true); }
+    await admin.disconnect();
   }
   return {
     close,

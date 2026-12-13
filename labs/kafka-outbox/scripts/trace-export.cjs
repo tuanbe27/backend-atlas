@@ -6,9 +6,14 @@ const { assertSafe } = require('../dist/shared/trace');
 
 const dir = resolve(process.env.TRACE_EXPORT_DIR || 'trace-fixtures');
 const ids = ['outbox','relay-duplicate','key-ordering','rebalance','poison','compaction'].map(n=>'ko-'+n);
-const result = spawnSync(process.execPath,[require.resolve('jest/bin/jest'),'--runInBand'],{
+// Only these cases own a recorder. The normal npm test invocation still runs
+// all integration cases, including the full (not shortened) workloads.
+const cases = '^(fixture ko-outbox:|T3:|T4 fixture:|T6 fixture:|T8:|T9:)';
+const result = spawnSync(process.execPath,[require.resolve('jest/bin/jest'),'--runInBand','-t',cases],{
   env:{...process.env,TRACE_EXPORT_DIR:dir},stdio:'inherit',
 });
+if (result.error) throw result.error;
+if (result.signal) throw new Error('Jest export terminated by '+result.signal);
 if (result.status !== 0) process.exit(result.status || 1);
 const expected=ids.map(id=>id+'.json').sort();
 if (JSON.stringify(readdirSync(dir).filter(f=>f.endsWith('.json')).sort()) !== JSON.stringify(expected)) {

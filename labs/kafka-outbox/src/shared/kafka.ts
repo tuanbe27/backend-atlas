@@ -57,11 +57,18 @@ async function readKafka(admin: Admin, runId: string) {
   const t = topics(runId);
   const {groups,errors} = await admin.listGroups();
   if (errors.length) throw errors[0];
-  const known = groups.some(g=>g.groupId===t.group);
+  const overview = groups.find(g=>g.groupId===t.group);
+  // Member assignments are not settled while a classic group is rebalancing.
+  // Ask for the description only once the coordinator reports a stable group.
+  const { STABLE, EMPTY } = KafkaJS.ConsumerGroupStates;
+  if (overview && overview.state !== STABLE && overview.state !== EMPTY) {
+    throw new Error('Group assignment in transition');
+  }
+  const known = !!overview;
   const offsets = known ? await admin.fetchOffsets({groupId:t.group,topics:[{topic:t.orders,partitions:[0,1,2]}]}) : [];
   const group = known ? (await admin.describeGroups([t.group])).groups[0] : undefined;
   if (group?.error) throw group.error;
-  if (known && (!group || !group.members || offsets[0]?.partitions.length !== 3)) {
+  if (known && (!group || group.state !== overview.state || !group.members || offsets[0]?.partitions.length !== 3)) {
     throw new Error('Incomplete Kafka group description');
   }
   const members = (group ? group.members : []).map(m => ({
@@ -90,14 +97,14 @@ async function readKafka(admin: Admin, runId: string) {
 export async function snapshotKafka(admin: Admin, runId: string) {
   // Retry the entire read, not just the failed piece. Never reuse old results
   // or emit placeholder data on a failed admin request.
-  const deadline = Date.now()+5000;
+  const deadline = Date.now()+12000;
   for (let attempt=1; ; attempt++) {
     try {
       return await readKafka(admin,runId);
     } catch (error) {
       const {name,code} = error as {name?:string;code?:number};
       log.warn({runId,attempt,name,code}, 'Kafka admin snapshot unavailable');
-      if (Date.now() >= deadline || attempt >= 10) throw error;
+      if (Date.now() >= deadline || attempt >= 26) throw error;
       await delay(Math.min(500,100*attempt));
     }
   }

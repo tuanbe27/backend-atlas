@@ -91,7 +91,7 @@ export async function startHarness(extra: NodeJS.ProcessEnv = {}) {
       remove: (orderId:string) => request(root+'/orders/'+orderId,'DELETE'),
       read: (topic=topics(id).orders) => readTopic(broker,admin,topic),
       async capture(fixtureId:string, file:string) {
-        const recorder = await startRecorder(db,admin,id,fixtureId,'src/'+file,expect.getState().currentTestName!);
+        const recorder = await startRecorder(db,broker,id,fixtureId,'src/'+file,expect.getState().currentTestName!);
         if (recorder) recorders.push(recorder.close);
         return async () => { if (recorder) await recorder.finish(); };
       },
