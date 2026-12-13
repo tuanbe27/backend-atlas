@@ -1,7 +1,7 @@
 name: lab-reporting
 on:
   push:
-    branches: [main, phase-24-lab-reporting]
+    branches: [main]
     paths: ['labs/reporting/**', '.github/workflows/lab-reporting.yml']
   pull_request:
     paths: ['labs/reporting/**', '.github/workflows/lab-reporting.yml']
@@ -50,7 +50,6 @@ jobs:
       - name: Prove eight independent mutations against real containers
         run: node scripts/check-mutations.cjs
   timing-consecutive:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

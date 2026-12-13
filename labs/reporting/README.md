@@ -40,6 +40,8 @@ POST xác nhận Kafka đã nhận, không chờ projection. Report lọc theo g
 
 Node 24, Docker: `npm ci && npm run build && npm test`. Jest tự khởi động hai container dùng cổng ngẫu nhiên và chạy các tiến trình riêng. `TRACE_EXPORT_DIR=/tmp/rp-traces npm run trace:export` để ghi lại năm kịch bản (thư mục riêng, không ghi đè bằng chứng trong Git). Không có biến này trong npm test thì không ghi fixture.
 
+Để kiểm độ nhạy của test, chạy `npm run build && node scripts/check-mutations.cjs` trên Linux. Mỗi lần chỉ đổi một cơ chế trong bản build tạm, chạy ca liên quan rồi hoàn nguyên. Lỗi hạ tầng không tính là bằng chứng cơ chế bị tắt.
+
 - [Kiến trúc và hợp đồng](docs/architecture.md)
 - [Lựa chọn, nguồn tài liệu và license](docs/adr/0001-reporting.md)
 - [Lỗi có thể thử và giới hạn](docs/failure-scenarios.md)
