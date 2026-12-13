@@ -7,6 +7,14 @@
 
 Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); and **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket).
 
+## Interactive replay
+
+**https://atlas.tuanbe27.cv** walks through 11 failure scenarios from labs 1, 2 and 4, step by step. Every step replays a trace recorded by this repo's integration tests in CI: the trace event plus the PostgreSQL rows, run counters and, for lab 4, the Redis keys read right after it. Each step links to the exact test and commit that produced it. The explanations are written by hand; the data is not.
+
+[![Lab 4 replay: Postgres rejects a write from an expired lock holder](docs/media/atlas-web.png)](https://atlas.tuanbe27.cv/labs/redis-concurrency/#l4-fencing/4)
+
+The fixtures live in each lab's `trace-fixtures/` folder (for example [labs/redis-concurrency/trace-fixtures](labs/redis-concurrency/trace-fixtures/README.md)).
+
 ## Overview
 
 ```mermaid
@@ -36,6 +44,15 @@ flowchart TB
     WWorker -->|advisory lock, semantic diff| WPG
     WWorker -->|trace events| WRedis
     WAPI -->|SSE| Client
+  end
+
+  subgraph Lab4["Lab 4 — Redis concurrency (local Docker Compose)"]
+    RAPI["Two API processes :3003"]
+    RRedis[("Redis 7<br/>cache / lease / fence / bucket")]
+    RPG[("PostgreSQL 16<br/>shop_orders / shop_sync_state")]
+    RAPI -->|SET NX PX, Lua| RRedis
+    RAPI -->|aggregate, fenced UPDATE| RPG
+    RAPI -->|SSE| Client
   end
 ```
 
@@ -114,11 +131,23 @@ curl -N "http://localhost:3002/runs/$RUN/events"
 
 HMAC rejection, duplicate deliveries, `skipped_no_change`, `skipped_stale`, enqueue failure → sweeper, and DLQ replay are in [labs/webhook/README.md](labs/webhook/README.md).
 
-Run the integration tests of either lab (real Postgres + Redis via Testcontainers):
+## Run lab 4 locally
+
+Lab 4 uses API `3003`, Postgres `5434` and Redis `6381`. Set `LAB_MODE=true` to enable the slow query and the crash/pause headers.
+
+```bash
+LAB_MODE=true docker compose -f labs/redis-concurrency/compose.yaml --profile redis up -d --build
+bash labs/redis-concurrency/scripts/compose-smoke.sh
+```
+
+`curl` commands for cache-aside, stampede, fencing and the token bucket are in [labs/redis-concurrency/docs/failure-scenarios.md](labs/redis-concurrency/docs/failure-scenarios.md).
+
+Run the integration tests of a lab (real Postgres + Redis via Testcontainers):
 
 ```bash
 cd labs/queue-retry && npm ci && npm run build && npm test
 cd labs/webhook     && npm ci && npm run build && npm test
+cd labs/redis-concurrency && npm ci && npm run build && npm test
 ```
 
 Stop and wipe lab data:
@@ -126,6 +155,7 @@ Stop and wipe lab data:
 ```bash
 docker compose -f labs/queue-retry/compose.yaml --profile queue down -v
 docker compose -f labs/webhook/compose.yaml --profile webhook down -v
+docker compose -f labs/redis-concurrency/compose.yaml --profile redis down -v
 ```
 
 ## Known limitations
@@ -147,6 +177,7 @@ The Lab 1 and Lab 2 sections are written in Vietnamese with an English interview
 - `apps/api` — shared API (health, info)
 - `labs/queue-retry` — lab 1, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `labs/webhook` — lab 2, runnable on its own (`compose.yaml`, `src/`, `docs/`)
+- `labs/redis-concurrency` — lab 4, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `content/` — step-by-step lesson scenarios
 - `infra/` — Compose setup and deploy script for the VPS
 
