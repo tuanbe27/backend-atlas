@@ -12,6 +12,6 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | 5 | Kafka + Outbox | planned |
 | 6 | Reporting pipeline | planned |
 | 7 | Elasticsearch | planned |
-| 8 | Safe rollout | planned |
+| 8 | [Safe rollout](safe-rollout/README.md) | done (stable flags, HMAC provider, single-flight refresh, canary/rollback) |
 | 9 | Docker deployment | planned |
 | — | Tech Decisions | planned |

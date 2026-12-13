@@ -1,0 +1,60 @@
+name: lab-safe-rollout
+on:
+  push:
+    branches: [main]
+    paths: ['labs/safe-rollout/**', '.github/workflows/lab-safe-rollout.yml']
+  pull_request:
+    paths: ['labs/safe-rollout/**', '.github/workflows/lab-safe-rollout.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: labs/safe-rollout
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/safe-rollout/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Export six recorded traces
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-safe-rollout
+        run: npm run trace:export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-safe-rollout
+          path: ${{ runner.temp }}/trace-fixtures-safe-rollout/*.json
+          if-no-files-found: error
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Generate ephemeral lab-only keys
+        run: |
+          for name in TOKEN_ENC_KEY PROVIDER_HMAC_SECRET; do
+            value="$(openssl rand -base64 32)"
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+          done
+      - name: Compose up
+        run: docker compose -f labs/safe-rollout/compose.yaml --profile rollout up -d --build
+      - name: Smoke test A–D
+        run: bash labs/safe-rollout/scripts/compose-smoke.sh
+      - name: Dump lab logs
+        if: failure()
+        run: docker compose -f labs/safe-rollout/compose.yaml --profile rollout logs --tail=100
+      - name: Compose down
+        if: always()
+        run: docker compose -f labs/safe-rollout/compose.yaml --profile rollout down -v

@@ -1,0 +1,72 @@
+x-limits: &limits
+  mem_limit: 256m
+  cpus: 1.0
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: "2"}
+  profiles: [rollout]
+x-credentials: &credentials
+  SHOPIFY_CLIENT_ID: ${SHOPIFY_CLIENT_ID:-local-synthetic-client}
+  SHOPIFY_CLIENT_SECRET: ${SHOPIFY_CLIENT_SECRET:-local-synthetic-secret-not-for-shopify}
+  LAB_MODE: ${LAB_MODE:-false}
+services:
+  postgres:
+    <<: *limits
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: rollout, POSTGRES_USER: rollout, POSTGRES_PASSWORD: rollout_local_only}
+    ports: ["127.0.0.1:5438:5432"]
+    volumes: [pg_rollout:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rollout -d rollout"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  lab8-fake-shopify:
+    <<: *limits
+    image: atlas/safe-rollout:local
+    build: .
+    command: ["node","dist/fake-shopify/main.js"]
+    environment:
+      <<: *credentials
+      HOST: 0.0.0.0
+      FAKE_PORT: "3009"
+      ACCESS_TTL_S: ${ACCESS_TTL_S:-120}
+      REFRESH_TTL_S: ${REFRESH_TTL_S:-900}
+      RECOVERY_WINDOW_MS: ${RECOVERY_WINDOW_MS:-60000}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3009/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  lab8-api:
+    <<: *limits
+    image: atlas/safe-rollout:local
+    build: .
+    environment:
+      <<: *credentials
+      HOST: 0.0.0.0
+      PORT: "3008"
+      PROVIDER_PORT: "3108"
+      DATABASE_URL: postgresql://rollout:rollout_local_only@postgres:5432/rollout
+      SHOPIFY_BASE_URL: http://lab8-fake-shopify:3009
+      TOKEN_ENC_KEY: ${TOKEN_ENC_KEY:?generate TOKEN_ENC_KEY with openssl rand -base64 32}
+      PROVIDER_HMAC_SECRET: ${PROVIDER_HMAC_SECRET:?generate PROVIDER_HMAC_SECRET with openssl rand -base64 32}
+      LAB_BUG: ${LAB_BUG:-}
+      RUN_TTL_MINUTES: ${RUN_TTL_MINUTES:-30}
+      FLAG_CACHE_MS: ${FLAG_CACHE_MS:-2000}
+      LEGACY_RETAIN_MS: ${LEGACY_RETAIN_MS:-30000}
+      REFRESH_SKEW_MS: ${REFRESH_SKEW_MS:-60000}
+      ROLLBACK_MIN_FAILURES: ${ROLLBACK_MIN_FAILURES:-3}
+      ROLLBACK_FAIL_RATIO: ${ROLLBACK_FAIL_RATIO:-0.2}
+    ports: ["127.0.0.1:3008:3008"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      lab8-fake-shopify: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3008/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  pg_rollout:
