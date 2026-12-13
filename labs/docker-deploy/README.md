@@ -65,6 +65,10 @@ trên Linux. Script chỉ đổi bản sao tạm, kiểm đúng dấu hiệu l�
 xoá bản sao; không đổi app gốc. Lệnh này dùng lại cache để tiết kiệm thời gian.
 
 Kết quả cục bộ trong `measurements/`. CI xuất artifact `docker-deploy-measurements`.
-Không tạo trace fixture: bằng chứng là [benchmark](docs/benchmark.md).
+Không tạo trace fixture: bằng chứng là [benchmark](docs/benchmark.md) của
+[CI 49176791367, lần 1](https://github.com/tuanbe27/backend-atlas/actions/runs/49176791367/attempts/1)
+ở commit `abea1d0`. Để tái tạo cả link nguồn khi render từ JSON, đặt
+`GITHUB_SERVER_URL=https://github.com`, `GITHUB_REPOSITORY=tuanbe27/backend-atlas`
+và `GITHUB_RUN_ID=49176791367`. Số đo lần khác có thể khác.
 Xem [kiến trúc](docs/architecture.md), [quyết định và nguồn](docs/adr/0001-image-and-lifecycle.md),
 [các tình huống lỗi](docs/failure-scenarios.md).
