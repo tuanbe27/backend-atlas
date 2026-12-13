@@ -25,7 +25,7 @@ export async function startRecorder(pool: Pool, admin:Admin, runId: string, fixt
     const event = JSON.parse(payload) as TraceEvent;
     if (event.runId !== runId) return;
     pending = pending.then(async () => {
-      if (failed) return;
+      if (failed || closed) return;
       steps.push({ event, ...await snapshot(pool, runId), kafka: await snapshotKafka(admin, runId) });
     }).catch((e:Error) => { failed = e; });
   };
@@ -36,6 +36,9 @@ export async function startRecorder(pool: Pool, admin:Admin, runId: string, fixt
     if (closed) return;
     closed = true;
     subscriber.off('notification', onEvent);
+    // A failed assertion may abort a recording mid-read. Drain it before the
+    // harness disconnects the native admin client.
+    await pending;
     try { await subscriber.query('UNLISTEN ' + traceChannel); subscriber.release(); }
     catch { subscriber.release(true); }
   }

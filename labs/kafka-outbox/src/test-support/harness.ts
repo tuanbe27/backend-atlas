@@ -65,7 +65,10 @@ export async function startHarness(extra: NodeJS.ProcessEnv = {}) {
     const response = await fetch(base+path,{ method, headers:{'content-type':'application/json'},
       body:body === undefined ? undefined : JSON.stringify(body), signal:AbortSignal.timeout(20000) });
     const text = await response.text();
-    if (response.status !== expected) throw new Error(method+' '+path+': '+response.status+' '+text.slice(0,180));
+    if (response.status !== expected) {
+      const snapshotWarnings = logs.filter(line=>line.includes('Kafka admin snapshot unavailable')).slice(-2);
+      throw new Error(method+' '+path+': '+response.status+' '+text.slice(0,180)+' '+snapshotWarnings.join(''));
+    }
     return text ? JSON.parse(text) : undefined;
   }
   async function run() {

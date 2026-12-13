@@ -1,5 +1,5 @@
 import { CODES, KafkaJS } from '@confluentinc/kafka-javascript';
-import { config, delay } from './config';
+import { config, delay, log } from './config';
 import { takeFault } from './faults';
 import { topics } from './topics';
 export { topics };
@@ -51,28 +51,54 @@ export async function createTopics(admin: Admin, runId: string) {
   }
   throw new Error('Topic leaders not ready');
 }
-export async function snapshotKafka(admin: Admin, runId: string) {
+// Native admin calls span several coordinator/metadata requests, not a broker
+// transaction. A group may be joining or changing generation between requests.
+async function readKafka(admin: Admin, runId: string) {
   const t = topics(runId);
-  // On a fresh single broker the group coordinator need not exist yet.
-  // Do not describe a nonexistent group while __consumer_offsets initializes.
-  const all = await Promise.all([t.orders,t.dlt,t.state].map(async name => ({
-    name, partitions:(await admin.fetchTopicOffsets(name)).map(p =>
-      ({partition:p.partition, highWatermark:Number(p.high)})).sort((a,b)=>a.partition-b.partition),
-  })));
   const {groups,errors} = await admin.listGroups();
-  if (errors.length) throw new Error('Cannot inspect groups');
+  if (errors.length) throw errors[0];
   const known = groups.some(g=>g.groupId===t.group);
   const offsets = known ? await admin.fetchOffsets({groupId:t.group,topics:[{topic:t.orders,partitions:[0,1,2]}]}) : [];
   const group = known ? (await admin.describeGroups([t.group])).groups[0] : undefined;
-  if (group?.error) throw new Error('Cannot describe group');
-  const members = (group?.members ?? []).map(m => ({
+  if (group?.error) throw group.error;
+  if (known && (!group || !group.members || offsets[0]?.partitions.length !== 3)) {
+    throw new Error('Incomplete Kafka group description');
+  }
+  const members = (group ? group.members : []).map(m => ({
     instanceId:m.clientId, partitions:m.assignment.topicPartitions.map(p => p.partition).sort(),
   }));
+  // Read the high watermarks last so offsets committed during the query cannot
+  // be newer than the broker end offsets used to calculate lag.
+  const all = [];
+  for (const name of [t.orders,t.dlt,t.state]) {
+    const values = await admin.fetchTopicOffsets(name);
+    if (values.length !== (name===t.dlt ? 1 : 3)) throw new Error('Incomplete topic offsets');
+    all.push({name, partitions:values.map(p=>({partition:p.partition,highWatermark:Number(p.high)}))
+      .sort((a,b)=>a.partition-b.partition)});
+  }
   const committed = all[0].partitions.map(({partition,highWatermark}) => {
     const raw = offsets[0]?.partitions.find(p=>p.partition===partition);
-    if (raw?.error) throw new Error('Group offset unavailable');
+    if (raw?.error) throw raw.error;
+    if (known && !raw) throw new Error('Missing partition offset');
+    // A missing group or broker's negative OFFSET_INVALID means never committed.
     const offset = raw && Number(raw.offset)>=0 ? Number(raw.offset) : null;
     return { partition, offset, lag:highWatermark-(offset ?? 0) };
   });
   return {topics:all, group:{id:t.group,members,committed}};
+}
+
+export async function snapshotKafka(admin: Admin, runId: string) {
+  // Retry the entire read, not just the failed piece. Never reuse old results
+  // or emit placeholder data on a failed admin request.
+  const deadline = Date.now()+5000;
+  for (let attempt=1; ; attempt++) {
+    try {
+      return await readKafka(admin,runId);
+    } catch (error) {
+      const {name,code} = error as {name?:string;code?:number};
+      log.warn({runId,attempt,name,code}, 'Kafka admin snapshot unavailable');
+      if (Date.now() >= deadline || attempt >= 10) throw error;
+      await delay(Math.min(500,100*attempt));
+    }
+  }
 }
