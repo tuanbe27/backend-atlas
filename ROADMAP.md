@@ -19,6 +19,7 @@ Mục tiêu: một project vừa **khoe kỹ năng backend** (đúng với CV: N
 | Domain | `atlas.tuanbe27.cv` (web), `api.tuanbe27.cv` (backend) | |
 | Hosting backend | VPS riêng `my-vps` (8 core, 15 GB RAM) + Docker Compose; domain qua nginx-proxy-manager sẵn có. Lab chạy trong network `atlas` riêng, có `mem_limit` | Kafka/Elastic không chạy được trên Workers; giới hạn RAM để lab lỗi không kéo sập các app cá nhân khác chạy chung máy |
 | Chi phí | Chỉ dùng dịch vụ **hết free thì dừng**, không bật gì tự tính tiền | Theo quyết định không bật R2 |
+| Public và phần khoá | Phần **khớp CV** public đầy đủ (code, replay, ADR, bài thiết kế mẫu); phần **luyện phỏng vấn** khoá trên web. Xem mục 5e | Nhà tuyển dụng chỉ lướt README; luyện phỏng vấn để dành cho khu riêng, sau này có thể thành khoá học (chốt 14/12/2026) |
 
 ---
 
@@ -394,6 +395,26 @@ Tiêu chí chung: mô hình hoạt động · đảm bảo (thứ tự, delivery
 
 ---
 
+## 5e. Phần public và phần luyện phỏng vấn (khoá)
+
+Chốt ngày 14/12/2026. Bản chi tiết (nguồn đã kiểm, checklist trước beta và trước khi thu tiền) nằm trong repo web.
+
+**Nguyên tắc:** thiết kế và bằng chứng của chính mình thì **public**, đó là lời giải mẫu. **Bài luyện** dựa trên lời giải đó thì **khoá**: đề bài, gợi ý từng bước, câu hỏi đào sâu, câu trả lời mẫu, tiêu chí chấm. Mỗi chủ đề có một ví dụ public. Link trong CV và README không bao giờ dẫn vào chỗ khoá.
+
+| Loại lab | Lab | Public | Khoá |
+|---|---|---|---|
+| Khớp CV | 1, 2, 4, 6, 8 | Code, test, ADR, replay đầy đủ, bài thiết kế mẫu (`docs/designs/`). Lên README mục "What this proves" | Bài tập biến thể, câu hỏi đào sâu, câu trả lời mẫu |
+| Học thêm | 3, 5, 7 | Code (gắn nhãn "Học thêm"), một trang "cách hoạt động", có thể kèm 1 scenario replay mẫu | Các scenario còn lại, bài thiết kế, bài luyện |
+| Nền tảng | 9 | Code. Chỉ lên "Khớp CV" khi có việc làm thật kèm bằng chứng | – |
+
+- **Bộ luyện mẫu miễn phí:** Lab 1 (dự đoán → replay → trả lời → tự chấm).
+- **Bài khoá phải khác bài public ở ít nhất một ràng buộc làm đổi quyết định thiết kế**, không chỉ đổi con số. Quy mô trong bài thiết kế ghi là giả định, không phải kết quả đo.
+- **Nội dung khoá không bao giờ commit vào repo public này.** Nó nằm ở repo web private và chỉ được Worker trả về sau khi xác thực. Thứ gì đã public coi như không thu hồi được (fork, cache).
+
+**Thứ tự:** bộ kiểm giao diện của web → ngừng phát đáp án ra trang tĩnh (trừ Lab 1) → README sắp lại theo hướng nhà tuyển dụng (song song) → bài thiết kế mẫu webhook pipeline cho 10k shop → khu khoá và beta theo lời mời.
+
+---
+
 ## 6. Thứ tự làm
 
 Đi theo lát cắt dọc (vertical slice): sớm có một luồng chạy thật + một bài học trên web để kiểm chứng format, rồi mới đào sâu.
@@ -404,7 +425,7 @@ Tiêu chí chung: mô hình hoạt động · đảm bảo (thứ tự, delivery
 4. ⭐ Một bài "Học từng bước" rất nhỏ trên web (mô phỏng, có bước dự đoán) cho luồng đó.
 5. ⭐ Hoàn thiện lab 1: kịch bản lỗi, test có assertion DB, ADR, load test, bảo vệ demo (5d), docs.
 6. ⭐ README (sơ đồ, GIF, link demo) → **public repo** → đưa vào CV.
-7. ⭐ Chuyển Q&A của `basic-known-ledge` sang chế độ **Ôn phỏng vấn** (rà thông tin nội bộ trước) + sự cố bot Telegram + bảng nguyên tắc.
+7. ⭐ Chuyển Q&A của `basic-known-ledge` sang chế độ **Ôn phỏng vấn** (rà thông tin nội bộ trước) + sự cố bot Telegram + bảng nguyên tắc. Q&A dạng luyện tập thuộc phần khoá (mục 5e), không đưa vào repo public.
 8. Adapter ElasticMQ cho lab 1; pattern ⭐ sang trang Patterns.
 9. Lab 2 → 4 → 8 (khớp CV) rồi 5 → 6 → 7 → 3, song song Tech Decisions.
 10. Dashboard theo dõi deploy + tiến độ (đọc từ GitHub Issues).
