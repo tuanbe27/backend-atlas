@@ -62,6 +62,7 @@ Burst đủ lớn nhận cả 200 và 429; mỗi 429 có Retry-After làm tròn 
 
 ## Giới hạn đã biết
 
+- Bộ đếm là công cụ quan sát của lab. Ngay cả request đọc trúng cache cũng cập nhật `run_metrics` trong Postgres; các request đồng thời phải chờ nhau khi cập nhật cùng một dòng của run. Production nên dùng bộ đếm metrics trong process hoặc `INCR` trên Redis. `db_queries` chỉ đếm truy vấn tổng hợp đơn hàng, không đếm các lệnh ghi bộ đếm.
 - Cache-aside còn race: một reader có thể đọc bản cũ trước commit rồi SET sau khi writer đã DEL. TTL là giới hạn cuối cho giá trị cũ.
 - DEL sau commit có thể lỗi. Order vẫn đã ghi thành công; cache cũ tồn tại đến TTL. Production cần chính sách retry/invalidation đáng tin cậy.
 - Lease hết hạn trước khi rebuild xong có thể cho phép nhiều rebuild. Lab không gia hạn lease hay dùng stale-while-revalidate; cấu hình mặc định giả định DB trả về trước lease.

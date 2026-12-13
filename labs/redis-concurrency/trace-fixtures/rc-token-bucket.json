@@ -1,0 +1,916 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "rc-token-bucket",
+  "lab": "redis-concurrency",
+  "test": {
+    "file": "labs/redis-concurrency/src/rate-limit.integration.test.ts",
+    "name": "T8 shares a capped token bucket and refills five tokens per second"
+  },
+  "gitSha": "15d45c9a77acc7b7995d6440cbcfa2fe900b5288",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49138900441",
+  "recordedAt": "2026-12-13T17:13:41.500Z",
+  "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 4.01,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.426Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 2,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 2,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799940,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 7.005,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.426Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799937,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 5.01,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.430Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799925,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 9,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.433Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799923,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 8,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.435Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799921,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 6.005,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.436Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799920,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 3.11,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.442Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799919,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 2.145,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.452Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799917,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 0.175,
+        "retryAfterSeconds": 1,
+        "ts": "2026-12-13T17:13:41.453Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_limited"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799916,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 1.15,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.453Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799915,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 0.175,
+        "retryAfterSeconds": 0,
+        "ts": "2026-12-13T17:13:41.455Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_allowed"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799913,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 0.19,
+        "retryAfterSeconds": 1,
+        "ts": "2026-12-13T17:13:41.457Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_limited"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799912,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 0.18,
+        "retryAfterSeconds": 1,
+        "ts": "2026-12-13T17:13:41.461Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_limited"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799911,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 0.22,
+        "retryAfterSeconds": 1,
+        "ts": "2026-12-13T17:13:41.462Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_limited"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799909,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "test-shop",
+        "tokens": 0.22,
+        "retryAfterSeconds": 1,
+        "ts": "2026-12-13T17:13:41.463Z",
+        "runId": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "type": "rate_limited"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 10,
+            "rate_limited": 5,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "942cf966-02a1-41b7-8438-c067961f3ee1",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 10,
+        "rate_limited": 5,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{942cf966-02a1-41b7-8438-c067961f3ee1}:bucket:test-shop",
+          "type": "hash",
+          "pttl": 1799908,
+          "value": {
+            "tokens": "0.22",
+            "ts": "1797182021461"
+          }
+        }
+      ]
+    }
+  ]
+}

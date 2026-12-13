@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "rc-lock-fencing",
+  "lab": "redis-concurrency",
+  "test": {
+    "file": "labs/redis-concurrency/src/lock.integration.test.ts",
+    "name": "T7: rejects a paused writer after a newer fencing token was applied"
+  },
+  "gitSha": "15d45c9a77acc7b7995d6440cbcfa2fe900b5288",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49138900441",
+  "recordedAt": "2026-12-13T17:13:51.638Z",
+  "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "shop": "inventory",
+        "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+        "fence": "1",
+        "ts": "2026-12-13T17:13:48.861Z",
+        "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "type": "lock_acquired"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [
+          {
+            "id": 11,
+            "shop": "inventory",
+            "fence": 1,
+            "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "running",
+            "started_at": "2026-12-13T17:13:48.860728+00:00",
+            "finished_at": null
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 1,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 1,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:fence:inventory",
+          "type": "string",
+          "pttl": 1799990,
+          "value": "1"
+        },
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:lock:sync:inventory",
+          "type": "string",
+          "pttl": 1194,
+          "value": "08cc3520-f8e7-405d-9d8a-7e108f51a240:1"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "inventory",
+        "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+        "fence": "2",
+        "ts": "2026-12-13T17:13:50.075Z",
+        "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "type": "lock_acquired"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [
+          {
+            "id": 11,
+            "shop": "inventory",
+            "fence": 1,
+            "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "running",
+            "started_at": "2026-12-13T17:13:48.860728+00:00",
+            "finished_at": null
+          },
+          {
+            "id": 12,
+            "shop": "inventory",
+            "fence": 2,
+            "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "running",
+            "started_at": "2026-12-13T17:13:50.073457+00:00",
+            "finished_at": null
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 2,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 2,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:fence:inventory",
+          "type": "string",
+          "pttl": 1798778,
+          "value": "2"
+        },
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:lock:sync:inventory",
+          "type": "string",
+          "pttl": 1195,
+          "value": "52836d06-3a3a-485e-8da8-1e91031d1040:2"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "inventory",
+        "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+        "fence": "2",
+        "ts": "2026-12-13T17:13:50.429Z",
+        "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "type": "sync_applied"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [
+          {
+            "shop": "inventory",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "synced_by": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "last_fence": 2,
+            "updated_at": "2026-12-13T17:13:50.427023+00:00",
+            "inventory_version": 1
+          }
+        ],
+        "sync_runs": [
+          {
+            "id": 11,
+            "shop": "inventory",
+            "fence": 1,
+            "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "running",
+            "started_at": "2026-12-13T17:13:48.860728+00:00",
+            "finished_at": null
+          },
+          {
+            "id": 12,
+            "shop": "inventory",
+            "fence": 2,
+            "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "applied",
+            "started_at": "2026-12-13T17:13:50.073457+00:00",
+            "finished_at": "2026-12-13T17:13:50.427023+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 2,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 2,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:fence:inventory",
+          "type": "string",
+          "pttl": 1798423,
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "inventory",
+        "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+        "fence": "1",
+        "ts": "2026-12-13T17:13:51.614Z",
+        "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "type": "lock_expired_during_work"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [
+          {
+            "shop": "inventory",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "synced_by": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "last_fence": 2,
+            "updated_at": "2026-12-13T17:13:50.427023+00:00",
+            "inventory_version": 1
+          }
+        ],
+        "sync_runs": [
+          {
+            "id": 11,
+            "shop": "inventory",
+            "fence": 1,
+            "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "running",
+            "started_at": "2026-12-13T17:13:48.860728+00:00",
+            "finished_at": null
+          },
+          {
+            "id": 12,
+            "shop": "inventory",
+            "fence": 2,
+            "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "applied",
+            "started_at": "2026-12-13T17:13:50.073457+00:00",
+            "finished_at": "2026-12-13T17:13:50.427023+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 2,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 2,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:fence:inventory",
+          "type": "string",
+          "pttl": 1797239,
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "inventory",
+        "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+        "fence": "1",
+        "ts": "2026-12-13T17:13:51.617Z",
+        "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "type": "fence_rejected"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [
+          {
+            "shop": "inventory",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "synced_by": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "last_fence": 2,
+            "updated_at": "2026-12-13T17:13:50.427023+00:00",
+            "inventory_version": 1
+          }
+        ],
+        "sync_runs": [
+          {
+            "id": 11,
+            "shop": "inventory",
+            "fence": 1,
+            "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "rejected_stale_fence",
+            "started_at": "2026-12-13T17:13:48.860728+00:00",
+            "finished_at": "2026-12-13T17:13:51.614681+00:00"
+          },
+          {
+            "id": 12,
+            "shop": "inventory",
+            "fence": 2,
+            "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "applied",
+            "started_at": "2026-12-13T17:13:50.073457+00:00",
+            "finished_at": "2026-12-13T17:13:50.427023+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 2,
+            "fence_rejected": 1,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 2,
+        "fence_rejected": 1,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:fence:inventory",
+          "type": "string",
+          "pttl": 1797236,
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "inventory",
+        "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+        "fence": "1",
+        "ts": "2026-12-13T17:13:51.618Z",
+        "runId": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "type": "release_not_owner"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [
+          {
+            "shop": "inventory",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "synced_by": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "last_fence": 2,
+            "updated_at": "2026-12-13T17:13:50.427023+00:00",
+            "inventory_version": 1
+          }
+        ],
+        "sync_runs": [
+          {
+            "id": 11,
+            "shop": "inventory",
+            "fence": 1,
+            "owner": "08cc3520-f8e7-405d-9d8a-7e108f51a240",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "rejected_stale_fence",
+            "started_at": "2026-12-13T17:13:48.860728+00:00",
+            "finished_at": "2026-12-13T17:13:51.614681+00:00"
+          },
+          {
+            "id": 12,
+            "shop": "inventory",
+            "fence": 2,
+            "owner": "52836d06-3a3a-485e-8da8-1e91031d1040",
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "status": "applied",
+            "started_at": "2026-12-13T17:13:50.073457+00:00",
+            "finished_at": "2026-12-13T17:13:50.427023+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 0,
+            "db_queries": 0,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 2,
+            "fence_rejected": 1,
+            "release_not_owner": 1,
+            "rebuild_lock_acquired": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "1b6d8c13-cbb4-425c-83c7-d961d00a1c47",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 0,
+        "db_queries": 0,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 2,
+        "fence_rejected": 1,
+        "release_not_owner": 1,
+        "rebuild_lock_acquired": 0
+      },
+      "redis": [
+        {
+          "key": "rc:{1b6d8c13-cbb4-425c-83c7-d961d00a1c47}:fence:inventory",
+          "type": "string",
+          "pttl": 1797233,
+          "value": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -167,6 +167,12 @@ it('times out with Retry-After without stealing an active rebuild lease', async 
 it('rejects invalid mode and malformed or unsafe orders before touching shop state', async () => {
   const runId = await lab.makeRun();
   expect((await lab.request(0, `${base(runId)}/summary?mode=unknown`)).status).toBe(400);
+  for (const failMode of ['', 'pause-past-ttl', 'unknown']) {
+    const response = await lab.request(0, `${base(runId)}/summary`, {
+      headers: { 'X-Lab-Fail-Mode': failMode },
+    });
+    expect(response.status).toBe(400);
+  }
   for (const totalCents of [0, -1, 1.2, '10', Number.MAX_SAFE_INTEGER + 1, undefined]) {
     const response = await lab.request(1, `${base(runId)}/orders`, {
       method: 'POST', body: JSON.stringify({ totalCents }),
@@ -176,4 +182,22 @@ it('rejects invalid mode and malformed or unsafe orders before touching shop sta
   expect((await lab.db.query('SELECT 1 FROM shop_orders WHERE run_id = $1', [runId])).rowCount).toBe(0);
   expect(await lab.redis.exists(key(runId))).toBe(0);
   expect(await metrics(runId)).toMatchObject({ db_queries: 0, invalidated: 0 });
+});
+
+it('rejects crash-rebuild with HTTP 400 when lab mode is disabled', async () => {
+  const disabled = await startLab({ labMode: false });
+  try {
+    const runId = await disabled.makeRun();
+    const response = await disabled.request(1, `${base(runId)}/summary`, {
+      headers: { 'X-Lab-Fail-Mode': 'crash-rebuild' },
+    });
+    expect(response.status).toBe(400);
+    expect(await disabled.redis.exists(key(runId), lock(runId))).toBe(0);
+    const counters = await disabled.request(0, `/runs/${runId}/metrics`);
+    expect(counters.status).toBe(200);
+    expect(await counters.json()).toMatchObject({ db_queries: 0, cache_miss: 0, rebuild_lock_acquired: 0 });
+    await disabled.assertKeys();
+  } finally {
+    await disabled.close();
+  }
 });
