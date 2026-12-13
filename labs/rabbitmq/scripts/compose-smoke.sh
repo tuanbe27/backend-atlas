@@ -3,15 +3,20 @@ set -euo pipefail
 base="${RABBIT_LAB_URL:-http://127.0.0.1:3003}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 compose=(docker compose -f "$root/compose.yaml" --profile rabbitmq)
-if "${compose[@]}" port rabbit 5672 2>/dev/null | grep -q '[0-9]'; then
-  echo 'AMQP port unexpectedly published' >&2; exit 1
-fi
-if "${compose[@]}" port rabbit 15672 2>/dev/null | grep -q '[0-9]'; then
-  echo 'Management port unexpectedly published' >&2; exit 1
-fi
-if "${compose[@]}" port postgres 5432 2>/dev/null | grep -q '[0-9]'; then
-  echo 'Postgres port unexpectedly published' >&2; exit 1
-fi
+# An image may EXPOSE ports without publishing any. Check real host bindings,
+# not the text returned by "compose port" (some versions report ":0").
+for service in rabbit postgres; do
+  cid=$("${compose[@]}" ps -q "$service")
+  test -n "$cid"
+  bindings=$(docker inspect --format '{{json .NetworkSettings.Ports}}' "$cid")
+  BINDINGS="$bindings" SERVICE="$service" node -e '
+    const ports = JSON.parse(process.env.BINDINGS);
+    if (!ports || Object.values(ports).some(entries => entries?.length)) {
+      throw Error(process.env.SERVICE + ": unexpected host port bindings: " + process.env.BINDINGS);
+    }
+    console.log(process.env.SERVICE + ": no host bindings");
+  '
+done
 BASE="$base" node <<'NODE'
 const assert=require('node:assert/strict');
 const { setTimeout: wait }=require('node:timers/promises');

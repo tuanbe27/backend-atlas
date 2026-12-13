@@ -173,10 +173,20 @@ async function main() {
   if (!labMode && process.env.LAB_BUG) log.warn('Lab fault ignored outside LAB_MODE');
   await pool.query(await readFile(join(process.cwd(),'migrations/001_init.sql'),'utf8'));
   rabbit = await connectRabbit(config.rabbit);
-  const ch = await rabbit.createConfirmChannel();
-  ch.once('close',()=>{brokerReady=false;});
+  if (labMode && process.env.LAB_BUG === 'without-confirm') {
+    // Negative control: resolve on local write and miss the asynchronous return.
+    const ch = await rabbit.createChannel();
+    ch.on('error',()=>{brokerReady=false;});
+    ch.once('close',()=>{brokerReady=false;});
+    publisher=async(exchange,key,id,content)=>{
+      ch.publish(exchange,key,content,{messageId:id,mandatory:true,deliveryMode:2});
+    };
+  } else {
+    const ch = await rabbit.createConfirmChannel();
+    ch.once('close',()=>{brokerReady=false;});
+    publisher=makePublisher(ch,5000,!(labMode&&process.env.LAB_BUG==='without-mandatory'));
+  }
   rabbit.once('close',()=>{brokerReady=false;});
-  publisher=makePublisher(ch,5000,!(labMode&&process.env.LAB_BUG==='without-mandatory'));
   brokerReady=true;
 
   const listener=await pool.connect();

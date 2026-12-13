@@ -84,7 +84,12 @@ it(redeliveryName, async () => {
     expect((await exited)[0]).toBe(23);
     const {rows:onceSent} = await lab.pool.query('SELECT * FROM notifications_sent WHERE run_id=$1 AND message_id=$2',[run,id]);
     expect(onceSent).toHaveLength(1);
-    await eventually(async()=> (await queue.checkQueue(t.queue('email'))).messageCount===1, 5000);
+    // Broker channel cleanup may lag behind the child process exiting.
+    await eventually(async()=> (await queue.checkQueue(t.queue('email'))).messageCount===1, 5000)
+      .catch(async error => {
+        const pending = await queue.checkQueue(t.queue('email'));
+        throw Error('After crash: ready=' + pending.messageCount + ', sent=' + onceSent.length, {cause:error});
+      });
 
     const two = lab.spawn('consumer',{ CONSUMER_QUEUE:'email', INSTANCE_ID:'consumer-b' });
     workers.push(two.child);
@@ -198,22 +203,25 @@ it(retryName,async()=>{
     await arm(run,'consumer-fail:'+parked+':'+maxAttempts);
     expect((await publish(base,run,'order.created.email',ok)).status).toBe(201);
     expect((await publish(base,run,'order.created.email',parked)).status).toBe(201);
-    await eventually(async()=> (await stats(run)).parked===1 &&
-      capture.observed.some(e=>e.messageId===ok && e.type==='acked'));
+    await eventually(async()=> capture.observed.some(e=>e.messageId===ok && e.type==='acked') &&
+      capture.observed.some(e=>e.messageId===parked && (e.type==='acked' || e.type==='parked')));
+    const counters=await stats(run);
+    expect(counters.parked).toBe(1);
+    expect(counters.retry_scheduled).toBe(maxAttempts);
     await capture.finish();
     for(const [id,expected] of [[ok,2],[parked,maxAttempts]] as const) {
       const attempts=capture.observed.filter(e=>e.messageId===id && e.type==='delivered');
       expect(attempts.map(e=>e.attempt)).toEqual(Array.from({length:expected},(_,i)=>i+1));
       for(let i=1;i<attempts.length;i++) {
         expect(Date.parse(attempts[i].ts)-Date.parse(attempts[i-1].ts)).toBeGreaterThanOrEqual(retryDelays[i-1]);
-        expect(attempts[i].xDeath).toEqual(expect.arrayContaining([expect.objectContaining({reason:'expired',count:1})]));
+        expect(attempts[i].xDeath).toEqual(expect.arrayContaining([expect.objectContaining({queue:topology(run).retry(i),reason:'expired',count:1})]));
       }
     }
     const sent=await lab.pool.query('SELECT message_id FROM notifications_sent WHERE run_id=$1',[run]);
     expect(sent.rows).toEqual([{message_id:ok}]);
     const entry=capture.observed.find(e=>e.type==='parked'&&e.messageId===parked);
     console.log('T4 attempts',capture.observed.filter(e=>e.type==='delivered'&&e.messageId===parked).map(e=>[e.attempt,e.ts,e.xDeath]),'parking',entry?.xDeath);
-    expect(entry?.xDeath).toEqual(expect.arrayContaining([expect.objectContaining({reason:'rejected',count:1})]));
+    expect(entry?.xDeath).toEqual(expect.arrayContaining([expect.objectContaining({queue:topology(run).queue('email'),reason:'rejected',count:1})]));
   } finally {await capture.close();await stop(worker.child);}
 });
 
@@ -228,8 +236,9 @@ it('T5 quorum delivery limit eventually dead-letters a repeatedly nacked notific
     await eventually(async()=>capture.observed.find(e=>e.type==='parked'&&e.messageId===id));
     const delivery=capture.observed.filter(e=>e.type==='delivered'&&e.messageId===id);
     console.log('T5 delivery-count', delivery.map(e=>e.deliveryCount));
-    expect(Math.max(...delivery.map(e=>Number(e.deliveryCount)))).toBeGreaterThanOrEqual(deliveryLimit-1);
-    expect(delivery.length).toBeLessThanOrEqual(deliveryLimit+2);
+    expect(delivery.map(e=>e.deliveryCount)).toEqual(Array.from({length:deliveryLimit+1},(_,i)=>i));
+    const sent=await lab.pool.query('SELECT * FROM notifications_sent WHERE run_id=$1',[run]);
+    expect(sent.rows).toHaveLength(0);
     const entry=capture.observed.find(e=>e.type==='parked'&&e.messageId===id);
     expect(entry?.xDeath).toEqual(expect.arrayContaining([expect.objectContaining({reason:'delivery_limit'})]));
   } finally {await capture.close();await stop(worker.child);}
