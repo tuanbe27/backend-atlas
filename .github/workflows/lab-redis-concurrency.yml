@@ -1,0 +1,61 @@
+name: lab-redis-concurrency
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'labs/redis-concurrency/**'
+      - '.github/workflows/lab-redis-concurrency.yml'
+  pull_request:
+    paths:
+      - 'labs/redis-concurrency/**'
+      - '.github/workflows/lab-redis-concurrency.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: labs/redis-concurrency
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/redis-concurrency/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Export recorded traces
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures
+        run: |
+          npm run trace:export
+          for id in cache-aside stampede-naive stampede-lock rebuild-crash lock-fencing token-bucket; do
+            test -s "$TRACE_EXPORT_DIR/rc-$id.json"
+          done
+          test "$(find "$TRACE_EXPORT_DIR" -maxdepth 1 -name '*.json' | wc -l)" -eq 6
+      - name: Upload recorded traces
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-redis-concurrency
+          path: ${{ runner.temp }}/trace-fixtures/*.json
+          if-no-files-found: error
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compose up
+        run: docker compose -f labs/redis-concurrency/compose.yaml --profile redis up -d --build
+      - name: Smoke test
+        run: bash labs/redis-concurrency/scripts/compose-smoke.sh
+      - name: Dump compose logs
+        if: failure()
+        run: docker compose -f labs/redis-concurrency/compose.yaml --profile redis logs --tail=150
+      - name: Compose down
+        if: always()
+        run: docker compose -f labs/redis-concurrency/compose.yaml --profile redis down -v

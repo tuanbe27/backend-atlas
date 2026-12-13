@@ -2,9 +2,10 @@
 
 [![lab-queue-retry](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml)
 [![lab-webhook](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml)
+[![lab-redis-concurrency](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml)
 [![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
 
-Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Two labs are done: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes) and **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces).
+Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); and **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket).
 
 ## Overview
 
@@ -45,7 +46,7 @@ flowchart TB
 | 1 | Queue & Retry | ✅ done | BullMQ, retry/backoff, DLQ + redrive, idempotency, crash/stalled |
 | 2 | Webhook | ✅ done | raw-body HMAC + rotation, durable inbox, dedup, semantic diff, DLQ replay |
 | 3 | RabbitMQ | planned | routing, ack/nack |
-| 4 | Redis concurrency | planned | locks, rate limits |
+| 4 | [Redis concurrency](labs/redis-concurrency/README.md) | ✅ done | cache-aside, stampede, fencing, token bucket |
 | 5 | Kafka + Outbox | planned | log vs queue, replay |
 | 6 | Reporting pipeline | planned | batch/aggregation |
 | 7 | Elasticsearch | planned | indexing, search |
@@ -53,7 +54,7 @@ flowchart TB
 | 9 | Docker deployment | planned | images, compose, ops |
 | — | Tech Decisions | planned | trade-off notes |
 
-Only labs 1 and 2 are implemented and tested so far.
+Labs 1, 2 and 4 are implemented and tested. See the Redis lab’s [Giới hạn đã biết](labs/redis-concurrency/docs/failure-scenarios.md#giới-hạn-đã-biết).
 
 ## Public demo
 
