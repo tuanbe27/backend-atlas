@@ -56,3 +56,15 @@ jobs:
         run: docker compose logs --tail=50
       - if: always()
         run: docker compose down -v
+
+  mutation-proof:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/phase-27-lab-docker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: bash scripts/check-mutations.sh
