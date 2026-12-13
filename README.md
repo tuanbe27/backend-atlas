@@ -3,9 +3,10 @@
 [![lab-queue-retry](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml)
 [![lab-webhook](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml)
 [![lab-redis-concurrency](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml)
+[![lab-safe-rollout](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml)
 [![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
 
-Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); and **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket).
+Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); and **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket); and **Safe rollout** (stable feature flags, internal token provider, single-flight refresh, canary migration and rollback).
 
 ## Interactive replay
 
@@ -54,6 +55,15 @@ flowchart TB
     RAPI -->|aggregate, fenced UPDATE| RPG
     RAPI -->|SSE| Client
   end
+
+  subgraph Lab8["Lab 8 — Safe rollout (local simulation)"]
+    SAPI["API :3008 / internal provider :3108"]
+    SPG[("PostgreSQL 16: encrypted token state")]
+    SFAKE["Fake Shopify (internal only)"]
+    SAPI -->|flag audit / row lock / version| SPG
+    SAPI -->|exchange / verify / refresh| SFAKE
+    SAPI -->|SSE| Client
+  end
 ```
 
 ## Labs
@@ -67,11 +77,11 @@ flowchart TB
 | 5 | Kafka + Outbox | planned | log vs queue, replay |
 | 6 | Reporting pipeline | planned | batch/aggregation |
 | 7 | Elasticsearch | planned | indexing, search |
-| 8 | Safe rollout | planned | canary, rollback |
+| 8 | [Safe rollout](labs/safe-rollout/README.md) | ✅ done | stable flags, HMAC provider, single-flight refresh, canary and rollback |
 | 9 | Docker deployment | planned | images, compose, ops |
 | — | Tech Decisions | planned | trade-off notes |
 
-Labs 1, 2 and 4 are implemented and tested. See the Redis lab’s [Giới hạn đã biết](labs/redis-concurrency/docs/failure-scenarios.md#giới-hạn-đã-biết).
+Labs 1, 2, 4 and 8 are implemented and tested. See the Redis lab’s [Giới hạn đã biết](labs/redis-concurrency/docs/failure-scenarios.md#giới-hạn-đã-biết).
 
 ## Public demo
 
@@ -158,6 +168,20 @@ docker compose -f labs/webhook/compose.yaml --profile webhook down -v
 docker compose -f labs/redis-concurrency/compose.yaml --profile redis down -v
 ```
 
+## Run lab 8 locally
+
+Lab 8 is a simulation with no connection to real stores. It binds API 3008 and Postgres 5438 to host loopback; the HMAC provider and fake Shopify are internal only.
+
+```bash
+export TOKEN_ENC_KEY="$(openssl rand -base64 32)"
+export PROVIDER_HMAC_SECRET="$(openssl rand -base64 32)"
+docker compose -f labs/safe-rollout/compose.yaml --profile rollout up -d --build
+bash labs/safe-rollout/scripts/compose-smoke.sh
+docker compose -f labs/safe-rollout/compose.yaml --profile rollout down -v
+```
+
+With Docker available: `cd labs/safe-rollout && npm ci && npm run build && npm test`. See the [Safe rollout README](labs/safe-rollout/README.md) for the rollback runbook, tests and six trace fixtures in CI. Lab 8 is not in the web replay yet.
+
 ## Known limitations
 
 This repo is a learning lab, not a production template. Trade-offs and production gaps are documented per lab:
@@ -165,6 +189,8 @@ This repo is a learning lab, not a production template. Trade-offs and productio
 - Lab 1: [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) — best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and ElasticMQ being only a lab-compatible emulator (an ElasticMQ/SQS adapter is available via `QUEUE_DRIVER=sqs`).
 - Lab 2: [**Giới hạn đã biết**](labs/webhook/docs/failure-scenarios.md#giới-hạn-đã-biết) — two different changes can share one `updated_at` timestamp, side effects outside Postgres are not protected, `webhook_inbox` grows without retention/partitioning, Shopify gives up after roughly 48 hours so a GraphQL `updated_at_min` reconciliation job is required, and unsigned requests touch Postgres in lab mode so `rejected_hmac` stays queryable per run.
 - Lab 4: [**Giới hạn đã biết**](labs/redis-concurrency/docs/failure-scenarios.md#giới-hạn-đã-biết) — cache can remain stale until TTL, single-node Redis leases can be lost, fencing only protects writes that check the token, and lab counters still write to Postgres on cache hits.
+
+- Lab 8: [**Giới hạn đã biết**](labs/safe-rollout/docs/failure-scenarios.md#giới-hạn-đã-biết) — fake Shopify, cache propagation delay, a row lock held over HTTP, no key rotation, and rollback that stops rather than reverses token conversion.
 
 The Lab 1 and Lab 2 sections are written in Vietnamese with an English interview answer for each item.
 
@@ -178,7 +204,7 @@ The Lab 1 and Lab 2 sections are written in Vietnamese with an English interview
 - `labs/queue-retry` — lab 1, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `labs/webhook` — lab 2, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `labs/redis-concurrency` — lab 4, runnable on its own (`compose.yaml`, `src/`, `docs/`)
-- `content/` — step-by-step lesson scenarios
+- `labs/safe-rollout` — lab 8, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `infra/` — Compose setup and deploy script for the VPS
 
 ## Deploy
