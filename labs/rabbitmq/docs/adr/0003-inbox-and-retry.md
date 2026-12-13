@@ -17,4 +17,4 @@ Inbox có khoá `run_id, queue_name, message_id` và cùng transaction với sid
 
 ## Hệ quả
 
-Có thể xuất hiện hai lần phát do crash giữa confirm retry và ack message cũ. Inbox bảo vệ bản ghi side effect trong Postgres của lab, không tự làm email/SMS bên ngoài idempotent. Khi đích thật có side effect riêng cần key idempotency/HĐ xử lý trùng tại đích.
+Có thể xuất hiện hai lần phát do crash giữa confirm retry và ack message cũ. Inbox bảo vệ bản ghi side effect trong Postgres của lab, không tự làm email/SMS bên ngoài idempotent. Khi đích thật có side effect riêng cần khóa idempotency hoặc thỏa thuận xử lý trùng với đích. Xem [schema](../../migrations/001_init.sql) và [consumer](../../src/consumer/main.ts).

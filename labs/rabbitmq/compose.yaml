@@ -46,9 +46,12 @@ services:
       RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
     volumes: [rabbit-data:/var/lib/rabbitmq]
     healthcheck:
-      test: [CMD, rabbitmq-diagnostics, -q, check_running]
-      interval: 4s
-      timeout: 3s
+      # Let the broker create its cookie first. A CLI check started as root
+      # before a slow first boot can leave a cookie unreadable by the server.
+      test: [CMD-SHELL, "test -s /var/lib/rabbitmq/.erlang.cookie && rabbitmq-diagnostics -q check_running"]
+      interval: 5s
+      timeout: 10s
+      start_period: 30s
       retries: 20
 
   lab3-api:

@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['labs/rabbitmq/**', '.github/workflows/lab-rabbitmq.yml']
   push:
-    branches: [main, phase-26-lab-rabbitmq]
+    branches: [main]
     paths: ['labs/rabbitmq/**', '.github/workflows/lab-rabbitmq.yml']
   workflow_dispatch:
 

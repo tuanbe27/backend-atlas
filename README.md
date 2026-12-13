@@ -2,6 +2,7 @@
 
 [![lab-queue-retry](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-queue-retry.yml)
 [![lab-webhook](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml)
+[![lab-rabbitmq](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-rabbitmq.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-rabbitmq.yml)
 [![lab-redis-concurrency](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml)
 [![lab-kafka-outbox](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-kafka-outbox.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-kafka-outbox.yml)
 [![lab-safe-rollout](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml)
@@ -82,7 +83,7 @@ flowchart TB
 |---|---|---|---|
 | 1 | Queue & Retry | ✅ done | BullMQ, retry/backoff, DLQ + redrive, idempotency, crash/stalled |
 | 2 | Webhook | ✅ done | raw-body HMAC + rotation, durable inbox, dedup, semantic diff, DLQ replay |
-| 3 | RabbitMQ | planned | routing, ack/nack |
+| 3 | [RabbitMQ](labs/rabbitmq/README.md) | **Learning lab** (Học thêm) | Simulated notifications: routing, redelivery and DLX. Not production RabbitMQ experience. |
 | 4 | [Redis concurrency](labs/redis-concurrency/README.md) | ✅ done | cache-aside, stampede, fencing, token bucket |
 | 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | ✅ done | dual-write, key order, consumer groups, DLT, compaction |
 | 6 | Reporting pipeline | planned | batch/aggregation |
@@ -150,6 +151,18 @@ curl -N "http://localhost:3002/runs/$RUN/events"
 ```
 
 HMAC rejection, duplicate deliveries, `skipped_no_change`, `skipped_stale`, enqueue failure → sweeper, and DLQ replay are in [labs/webhook/README.md](labs/webhook/README.md).
+
+## Run lab 3 locally
+
+Lab 3 simulates notification delivery in PostgreSQL. Only the API binds to `127.0.0.1:3003`, so stop Lab 4 first if it is using that port.
+
+```sh
+docker compose -f labs/rabbitmq/compose.yaml --profile rabbitmq up -d --build --wait
+bash labs/rabbitmq/scripts/compose-smoke.sh
+docker compose -f labs/rabbitmq/compose.yaml --profile rabbitmq down
+```
+
+See the [RabbitMQ runbook](labs/rabbitmq/README.md) for fault injection, tests and cleanup.
 
 ## Run lab 4 locally
 

@@ -7,7 +7,7 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 |---|---|---|
 | 1 | Queue & Retry (BullMQ, SQS) | done (BullMQ + ElasticMQ/SQS) |
 | 2 | Webhook | done (raw-body HMAC + rotation, durable inbox, semantic diff, DLQ replay) |
-| 3 | RabbitMQ | planned |
+| 3 | [RabbitMQ](rabbitmq/README.md) | done (learning lab: routing, prefetch, DLX, publisher confirms) |
 | 4 | [Redis concurrency](redis-concurrency/README.md) | done (cache-aside, stampede, fencing, token bucket) |
 | 5 | [Kafka + Outbox](kafka-outbox/README.md) | done (outbox, key order, groups, DLT, compaction) |
 | 6 | Reporting pipeline | planned |
