@@ -123,6 +123,7 @@ it('T5 retries only a rejected item in a 50-item bulk before committing', async 
   expect(s.metrics).toMatchObject({ bulk_partial_failure: 1, indexer_retry: 1, product_indexed: 50, offset_committed: 1 });
   expect(trace.events.filter(e => e.type === 'product_indexed' && e.attempt === 1)).toHaveLength(49);
   expect(trace.events.find(e => e.type === 'bulk_partial_failure')).toMatchObject({ productId: 'p17', size: 50 });
+  expect(trace.events.find(e => e.type === 'indexer_retry')).toMatchObject({ active: 49, lag: 50 });
   expect(trace.events.at(-2)).toMatchObject({ type: 'product_indexed', productId: 'p17', attempt: 2 });
   expect(trace.events.at(-1)).toMatchObject({ type: 'offset_committed', size: 50 });
 });
@@ -175,7 +176,7 @@ it('T7 replays Kafka into v2 and atomically swaps both aliases under reads and w
   const swapped = trace.events.findIndex(e => e.type === 'alias_swapped');
   const during = trace.events.slice(started + 1, swapped);
   expect(during.some(e => e.type === 'product_indexed' && e.index === n.write && e.productId === 'new')).toBe(true);
-  expect(during.at(-1)).toMatchObject({ type: 'reindex_caught_up', lag: 0 });
+  expect(during.filter(e => e.type !== 'search_executed').at(-1)).toMatchObject({ type: 'reindex_caught_up', lag: 0 });
   expect((await status()).lag).toBe(0);
   const expected = new Map<string, number>();
   for (const e of [...original, ...delta]) {

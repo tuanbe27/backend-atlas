@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { CODES } from '@confluentinc/kafka-javascript';
 import { admin, names } from './core';
 
 export async function createTopics(id: string) {
@@ -8,9 +9,15 @@ export async function createTopics(id: string) {
     { topic: dlt, numPartitions: 1, replicationFactor: 1 },
   ] });
   for (let i = 0; i < 100; i++) {
-    const m = await admin.fetchTopicMetadata({ topics: [topic, dlt] });
-    if (m.length === 2 && m.every(t => t.partitions.length === (t.name === topic ? 3 : 1) &&
-        t.partitions.every(p => p.leader >= 0))) return;
+    try {
+      const m = await admin.fetchTopicMetadata({ topics: [topic, dlt] });
+      if (m.length === 2 && m.every(t => t.partitions.length === (t.name === topic ? 3 : 1) &&
+          t.partitions.every(p => p.leader >= 0))) return;
+    } catch (error) {
+      // A topic can be acknowledged before the broker exposes its leader.
+      const transient = [CODES.ERRORS.ERR_UNKNOWN_TOPIC_OR_PART, CODES.ERRORS.ERR_LEADER_NOT_AVAILABLE];
+      if (!transient.includes((error as { code: number }).code)) throw error;
+    }
     await delay(100);
   }
   throw new Error('Kafka leaders not ready');

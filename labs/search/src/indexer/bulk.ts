@@ -1,5 +1,6 @@
 import type { Message } from '@confluentinc/kafka-javascript';
 import type { estypes } from '@elastic/elasticsearch';
+import { offsets } from '../shared/stream';
 import { Doc, emit, Envelope, es, limit, names, pool, producer, takeFault } from '../shared/core';
 
 async function deadLetter(id: string, change: Envelope, partition: number, offset: number,
@@ -55,6 +56,13 @@ export async function bulk(id: string, index: string, records: Message[], replay
       }
     }
     pending = retry;
-    if (pending.length) await emit(id, 'indexer_retry', { index, size: pending.length, attempt: attempt + 1 });
+    if (pending.length) {
+      const n = names(id);
+      const active = await es.count({ index, query: { term: { status: 'active' } } });
+      const positions = await offsets(n.topic, replay ? n.replay : n.group);
+      await emit(id, 'indexer_retry', {
+        index, size: pending.length, attempt: attempt + 1, active: active.count, lag: positions.lag,
+      });
+    }
   }
 }
