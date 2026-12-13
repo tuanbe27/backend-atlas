@@ -7,6 +7,7 @@
     "start:api": "node dist/api/main.js",
     "start:worker": "node dist/worker/main.js",
     "test": "jest --passWithNoTests",
+    "trace:export": "TRACE_EXPORT_DIR=${TRACE_EXPORT_DIR:-trace-fixtures} jest --runInBand --runTestsByPath src/order-flow.integration.test.ts src/worker-lifecycle.integration.test.ts src/sqs/sqs-order-flow.integration.test.ts",
     "migrate": "node dist/shared/migrate.js"
   },
   "dependencies": {

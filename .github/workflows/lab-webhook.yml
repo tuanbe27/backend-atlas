@@ -28,6 +28,17 @@ jobs:
       - name: Test
         working-directory: labs/webhook
         run: npm test
+      - name: Export recorded traces
+        working-directory: labs/webhook
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures
+        run: npm run trace:export
+      - name: Upload recorded traces
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-webhook
+          path: ${{ runner.temp }}/trace-fixtures/*.json
+          if-no-files-found: error
 
   compose-smoke:
     runs-on: ubuntu-latest

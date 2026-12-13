@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - 'labs/queue-retry/**'
+      - '.github/workflows/lab-queue-retry.yml'
   pull_request:
     paths:
       - 'labs/queue-retry/**'
+      - '.github/workflows/lab-queue-retry.yml'
 
 jobs:
   test:
@@ -27,3 +29,14 @@ jobs:
       - name: Test
         working-directory: labs/queue-retry
         run: npm test
+      - name: Export recorded traces
+        working-directory: labs/queue-retry
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures
+        run: npm run trace:export
+      - name: Upload recorded traces
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-queue-retry
+          path: ${{ runner.temp }}/trace-fixtures/*.json
+          if-no-files-found: error
