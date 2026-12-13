@@ -1,0 +1,893 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "l2-dedup",
+  "lab": "webhook",
+  "test": {
+    "file": "labs/webhook/src/webhook-pipeline.integration.test.ts",
+    "name": "stores one inbox row and one effect for 10 concurrent identical deliveries"
+  },
+  "gitSha": "594bd7999576f153f0206f945793ac864b521ad2",
+  "ciRunUrl": null,
+  "recordedAt": "2026-12-13T11:39:33.956Z",
+  "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.838Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "received",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 8,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.848Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.863Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.866Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "processing",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create",
+        "jobId": "ed819ae7-42af-4181-a180-bd616d5aae75__wh-t3-race",
+        "attempt": 1
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.878Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.879Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.887Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "processed",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create",
+        "orderId": "301",
+        "jobId": "ed819ae7-42af-4181-a180-bd616d5aae75__wh-t3-race",
+        "attempt": 1,
+        "durationMs": 38
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.903Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "enqueued",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.909Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.914Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.917Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.919Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:33.921Z",
+        "runId": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "type": "duplicate_delivery",
+        "webhookId": "wh-t3-race",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "4",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "webhook_id": "wh-t3-race",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": null,
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:33.833Z",
+            "processed_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:33.870Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "3",
+            "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+            "order_id": "301",
+            "webhook_id": "wh-t3-race",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:33.870Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "ed819ae7-42af-4181-a180-bd616d5aae75",
+        "received": 10,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 9,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    }
+  ]
+}
