@@ -188,7 +188,9 @@ it('T6: five missing messages are backfilled through the very same inbox',async(
 
 it('T7: missing offsets beyond Kafka retention mark the affected report incomplete',async()=>{
   const r=await h.run('topic-retention-ms:2000'),id=randomUUID();
-  r.consumer({GAP_TIMEOUT:'8000'});
+  // Ensure the consumer cannot repair a gap while Kafka still has the record.
+  // Retention is asynchronous, so its completion must precede recovery.
+  const live=r.consumer({GAP_TIMEOUT:'300000'});
   // Do not start the short retention clock while the consumer is still joining.
   await until(async()=>(await r.kafka()).group.members.some(m=>m.partitions.length===3),'T7 assignment');
   await r.send(event(id));
@@ -202,8 +204,14 @@ it('T7: missing offsets beyond Kafka retention mark the affected report incomple
   await until(()=>Date.now()>gap.from_ts.getTime()+300,'segment roll time');
   await r.send(event(id,3,200,20));
   await seen(r,'event_pending');
+  await seen(r,'offset_committed',3);
+  live.kill('SIGTERM');
+  await until(()=>live.exitCode!==null,'consumer drains before retention');
+  expect(live.exitCode).toBe(0);
   await until(async()=>(await h.admin.fetchTopicOffsets(r.topics.orders))
-    .some(e=>e.partition===gap.partition && Number(e.low)>Number(gap.first_offset)),'Kafka removed missing record');
+    .some(e=>e.partition===gap.partition && Number(e.low)>Number(gap.first_offset)),'Kafka removed missing record',90000,300);
+  expect(r.trace().some(e=>e.type==='backfill_completed')).toBe(false);
+  r.consumer();
   await seen(r,'gap_unrecoverable');
   const err=r.trace().find(e=>e.type==='gap_unrecoverable')!;
   expect(Date.parse(String(err.to))).toBeGreaterThan(Date.parse(String(err.from)));

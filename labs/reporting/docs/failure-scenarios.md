@@ -9,7 +9,7 @@ Chỉ dùng trên máy thử. Đặt LAB_MODE=true khi khởi động Compose; m
 | T3–4 | cập nhật đơn ở phút 69, đơn khác ở phút 70, rồi sửa đơn cũ | chỉ lần sau chốt tạo revision mới; vẫn đọc được bản cũ |
 | T5 | export-crash-after-write | process thoát 72, cùng batch_id được xác nhận lại |
 | T6 | skip-messages:5 | phát hiện gap, backfill đọc lại cả bản trùng, tổng không tăng đôi |
-| T7 | topic-retention-ms:2000 và skip-messages:1 | đợi low thực sự vượt offset, ghi gap_unrecoverable và đánh dấu báo cáo thiếu |
+| T7 | topic-retention-ms:2000 và skip-messages:1 | dừng consumer sau khi v3 vào pending, đợi low thực sự vượt offset rồi khởi động lại, ghi gap_unrecoverable và đánh dấu báo cáo thiếu |
 | T8 | gửi 1,3,2 và một bản cũ | v3 đợi v2, v2 cũ không được ghi đè |
 | T9 | drop_chunks với ngưỡng giữa hai ngày | raw cũ đã dọn, replay không đếm lại |
 | T10 | tắt LAB_MODE, vượt giới hạn, ép run hết TTL | kiểm log, trace, trạng thái, xoá topic và group |
