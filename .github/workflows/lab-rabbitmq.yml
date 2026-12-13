@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['labs/rabbitmq/**', '.github/workflows/lab-rabbitmq.yml']
   push:
-    branches: [main]
+    branches: [main, phase-26-lab-rabbitmq]
     paths: ['labs/rabbitmq/**', '.github/workflows/lab-rabbitmq.yml']
   workflow_dispatch:
 
@@ -19,8 +19,8 @@ jobs:
       run:
         working-directory: labs/rabbitmq
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -29,11 +29,39 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run trace:export
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-rabbitmq
       - uses: actions/upload-artifact@v4
         with:
           name: trace-fixtures-rabbitmq
-          path: labs/rabbitmq/trace-fixtures/*.json
+          path: ${{ runner.temp }}/trace-fixtures-rabbitmq/*.json
           if-no-files-found: error
+
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: labs/rabbitmq
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/rabbitmq/package-lock.json
+      - run: npm ci && npm run build
+      - name: Repeat prefetch, retry TTL and delivery limit ten consecutive times
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            echo "::group::Attempt $i"
+            ./node_modules/.bin/jest --runInBand -t '^T(3|4|5) '
+            echo "::endgroup::"
+            echo "Attempt $i passed" >> "$GITHUB_STEP_SUMMARY"
+          done
+
   compose-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -41,7 +69,7 @@ jobs:
       run:
         working-directory: labs/rabbitmq
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker compose --profile rabbitmq up -d --build --wait
       - run: bash scripts/compose-smoke.sh
       - if: always()

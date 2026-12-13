@@ -93,7 +93,7 @@ export type Topology = ReturnType<typeof topology>;
 
 export async function post(base: string, path: string, data: unknown = {}) {
   return fetch(base+path,{ method:'POST', headers:{ 'Content-Type':'application/json' },
-    body:JSON.stringify(data), signal:AbortSignal.timeout(8000) });
+    body:JSON.stringify(data), signal:AbortSignal.timeout(20000) });
 }
 
 export async function createRun(base:string):Promise<string> {

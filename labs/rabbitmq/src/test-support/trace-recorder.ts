@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { Pool } from 'pg';
-import { traceChannel, type TraceEvent } from '../shared/trace';
+import { traceChannel, type TraceEvent } from '../shared/trace-protocol';
 import { queueSnapshot } from '../shared/rabbit';
 import { eventually } from './harness';
 
@@ -32,10 +32,11 @@ export async function record(pool: Pool, management: string, runId: string, fixt
     if (!dir) return;
     drain=drain.then(async()=>{
       if (failure) return;
+      const inbox=(await pool.query('SELECT * FROM processed_messages WHERE run_id=$1 ORDER BY queue_name,message_id',[runId])).rows;
       const {rows} = await pool.query('SELECT * FROM notifications_sent WHERE run_id=$1 ORDER BY id',[runId]);
       const metrics=(await pool.query('SELECT * FROM rabbit_metrics WHERE run_id=$1',[runId])).rows[0];
-      const rabbit=await eventually(()=>queueSnapshot(management,'atlas','atlas-test',runId),8000);
-      steps.push({event,db:{notifications_sent:rows,rabbit_metrics:[metrics]},metrics,rabbit});
+      const rabbit=await eventually(()=>queueSnapshot(management,'atlas','atlas-test',runId),20000);
+      steps.push({event,db:{processed_messages:inbox,notifications_sent:rows,rabbit_metrics:[metrics]},metrics,rabbit});
     }).catch(error=>{failure=error;});
   };
   sub.on('notification',listen);

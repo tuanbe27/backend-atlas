@@ -84,7 +84,7 @@ class LabController {
     }
     const { routingKey, payload, exchange = 'notify', messageId = randomUUID() } = input;
     if (typeof routingKey !== 'string' || !/^[a-z][a-z0-9.-]{0,95}$/.test(routingKey)
-      || !['notify','audit','ops'].includes(String(exchange))
+      || typeof exchange !== 'string' || !['notify','audit','ops'].includes(exchange)
       || typeof messageId !== 'string' || !uuid.test(messageId)
       || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new BadRequestException('Invalid notification');

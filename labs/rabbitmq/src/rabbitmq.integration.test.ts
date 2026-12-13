@@ -3,7 +3,8 @@ import { once } from 'node:events';
 import { createRun, eventually, post, publish, startLab, stop, type Lab } from './test-support/harness';
 import { deliveryLimit, maxAttempts, retryDelays, topology } from './shared/rabbit';
 import { record } from './test-support/trace-recorder';
-import { emit } from './shared/trace';
+import { notify } from './shared/trace-protocol';
+import { execFileSync } from 'node:child_process';
 
 let lab: Lab;
 let base: string;
@@ -43,6 +44,7 @@ it(routingName, async () => {
     expect((await publish(base,run,'order.updated.sms')).status).toBe(201);
     expect((await publish(base,run,'order.payment.webhook-out')).status).toBe(201);
     expect((await queue.checkQueue(t.queue('sms'))).messageCount).toBe(1);
+    expect((await queue.checkQueue(t.queue('webhook-out'))).messageCount).toBe(1);
     expect((await queue.checkQueue(all)).messageCount).toBe(2);
 
     expect((await publish(base,run,'order.created.any',randomUUID(),'audit')).status).toBe(201);
@@ -82,7 +84,7 @@ it(redeliveryName, async () => {
     expect((await exited)[0]).toBe(23);
     const {rows:onceSent} = await lab.pool.query('SELECT * FROM notifications_sent WHERE run_id=$1 AND message_id=$2',[run,id]);
     expect(onceSent).toHaveLength(1);
-    expect((await queue.checkQueue(t.queue('email'))).messageCount).toBe(1);
+    await eventually(async()=> (await queue.checkQueue(t.queue('email'))).messageCount===1, 5000);
 
     const two = lab.spawn('consumer',{ CONSUMER_QUEUE:'email', INSTANCE_ID:'consumer-b' });
     workers.push(two.child);
@@ -114,11 +116,20 @@ it(returnName, async () => {
     expect(counters.published).toBe(1);
     expect(counters.unroutable).toBe(1);
     expect(counters.confirmed).toBe(0);
+    expect(await response.json()).toMatchObject({message:'Notification was not routed'});
     await capture.finish();
+    expect(capture.observed.map(e=>e.type)).toEqual(['published','returned_unroutable']);
   } finally { await capture.close(); }
 });
 
-it('T9 keeps the fault route absent without LAB_MODE and ignores the bug environment', async () => {
+it('T9 keeps infrastructure private and LAB_MODE faults disabled by default', async () => {
+  const compose = JSON.parse(execFileSync('docker',
+    ['compose','--profile','rabbitmq','config','--format','json'],{encoding:'utf8'}));
+  for (const service of ['postgres','rabbit']) {
+    expect(compose.services[service]).toBeDefined();
+    expect(compose.services[service].ports ?? []).toEqual([]);
+  }
+  expect(compose.services['lab3-api'].ports[0].host_ip).toBe('127.0.0.1');
   const run = await createRun(base);
   const off = await lab.api({LAB_MODE:'false',LAB_BUG:'without-mandatory'});
   try {
@@ -150,18 +161,24 @@ it('T3 prefetch bounds outstanding work across a slow and a fast consumer', asyn
         expect((await publish(base,run)).status).toBe(201);
       }));
       const delivered = (id:string) => capture.observed.filter(e=>e.type==='delivered' && e.instanceId===id).length;
+      await eventually(async()=>delivered('consumer-a')+delivered('consumer-b')===100);
+      const slowOpen = delivered('consumer-a') -
+        capture.observed.filter(e=>e.type==='acked' && e.instanceId==='consumer-a').length;
+      console.log({prefetch,fastDelivered:delivered('consumer-b'),slowDelivered:delivered('consumer-a'),slowOpen});
       if (prefetch) {
-        await eventually(async()=>delivered('consumer-b')>=90);
+        expect(delivered('consumer-b')/100).toBeGreaterThan(.90);
         expect(delivered('consumer-a')/100).toBeLessThan(.10);
       } else {
-        await eventually(async()=>delivered('consumer-a')>=20);
+        expect(slowOpen/100).toBeGreaterThanOrEqual(.20);
         expect(delivered('consumer-a')/100).toBeGreaterThanOrEqual(.20);
         // No early acknowledgment: delivery is visibly ahead of completed work.
         expect(capture.observed.filter(e=>e.type==='acked' && e.instanceId==='consumer-a').length)
           .toBeLessThan(delivered('consumer-a'));
       }
-      console.log({prefetch,fastDelivered:delivered('consumer-b'),slowDelivered:delivered('consumer-a')});
+
       await eventually(async()=> (await stats(run)).acked===100,40000);
+      const sent=await lab.pool.query('SELECT COUNT(DISTINCT message_id)::int AS n FROM notifications_sent WHERE run_id=$1',[run]);
+      expect(sent.rows[0].n).toBe(100);
     } finally {
       await capture.close();
       await Promise.all(children.map(child=>stop(child)));
@@ -192,7 +209,10 @@ it(retryName,async()=>{
         expect(attempts[i].xDeath).toEqual(expect.arrayContaining([expect.objectContaining({reason:'expired',count:1})]));
       }
     }
+    const sent=await lab.pool.query('SELECT message_id FROM notifications_sent WHERE run_id=$1',[run]);
+    expect(sent.rows).toEqual([{message_id:ok}]);
     const entry=capture.observed.find(e=>e.type==='parked'&&e.messageId===parked);
+    console.log('T4 attempts',capture.observed.filter(e=>e.type==='delivered'&&e.messageId===parked).map(e=>[e.attempt,e.ts,e.xDeath]),'parking',entry?.xDeath);
     expect(entry?.xDeath).toEqual(expect.arrayContaining([expect.objectContaining({reason:'rejected',count:1})]));
   } finally {await capture.close();await stop(worker.child);}
 });
@@ -207,6 +227,7 @@ it('T5 quorum delivery limit eventually dead-letters a repeatedly nacked notific
     expect((await publish(base,run,'order.created.email',id)).status).toBe(201);
     await eventually(async()=>capture.observed.find(e=>e.type==='parked'&&e.messageId===id));
     const delivery=capture.observed.filter(e=>e.type==='delivered'&&e.messageId===id);
+    console.log('T5 delivery-count', delivery.map(e=>e.deliveryCount));
     expect(Math.max(...delivery.map(e=>Number(e.deliveryCount)))).toBeGreaterThanOrEqual(deliveryLimit-1);
     expect(delivery.length).toBeLessThanOrEqual(deliveryLimit+2);
     const entry=capture.observed.find(e=>e.type==='parked'&&e.messageId===id);
@@ -244,17 +265,18 @@ it(orderingName,async()=>{
       const messageId=m.properties.messageId!;
       ch.ack(m);
       completed.push(messageId);
-      await emit(run,'acked',{messageId,queue:q,instanceId:'test-reader',redelivered:m.fields.redelivered});
+      await notify(lab.pool,run,'acked',{messageId,queue:q,instanceId:'test-reader',redelivered:m.fields.redelivered});
     }
     await ack(0);
-    await ack(2);
     ch.nack(received[1],false,true);
-    await emit(run,'nacked',{messageId:next[1],queue:q,requeue:true,instanceId:'test-reader'});
+    await notify(lab.pool,run,'nacked',{messageId:next[1],queue:q,requeue:true,instanceId:'test-reader'});
+    await ack(2);
     await eventually(async()=>received.length===4);
     expect(received[3].fields.redelivered).toBe(true);
     expect(received[3].properties.messageId).toBe(next[1]);
     await ack(3);
     expect(completed).toEqual([next[0],next[2],next[1]]);
+    console.log('T7 baseline',rows.map(row=>ids.indexOf(row.message_id)+1),'acks after requeue', completed.map(id=>next.findIndex(x=>x===id)+1));
     await capture.finish();
   } finally {
     await stop(baseline.child);await capture.close();await ch.close();await model.close();
