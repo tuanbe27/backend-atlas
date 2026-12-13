@@ -20,6 +20,9 @@ jobs:
         working-directory: labs/rabbitmq
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -45,6 +48,9 @@ jobs:
         working-directory: labs/rabbitmq
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -70,6 +76,9 @@ jobs:
         working-directory: labs/rabbitmq
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -86,6 +95,9 @@ jobs:
         working-directory: labs/rabbitmq
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - run: docker compose --profile rabbitmq up -d --build --wait
       - run: bash scripts/compose-smoke.sh
       - if: always()
