@@ -12,6 +12,11 @@ console.log(`# Lab 9 — Số đo minh hoạ
 
 ${run}. Nguồn: tám JSON trong artifact \`docker-deploy-measurements\`.
 Dùng \`npm run --silent benchmark\` trong thư mục lab sau khi đặt các JSON dưới \`measurements/\`.
+Docker Engine ${image.engine}, driver ${image.storage}; base Node ghim ở ADR 0001:
+${image.baseBytes} byte. Dùng cùng trường Size của docker image inspect trên **một**
+runner, không lấy số byte trên Codespace trừ số byte trên CI hay suy ra dung lượng
+tải từ registry. Nguồn: [docker image inspect](https://docs.docker.com/reference/cli/docker/image/inspect/)
+và [image store](https://docs.docker.com/engine/storage/containerd/) (đọc 14/12/2026).
 Không phải benchmark production. Cùng base Linux, cùng source; thời gian bao gồm
 Docker CLI, phụ thuộc cache, mạng và tải runner. Build đầu dùng \`--no-cache\`, không
 ép tải lại base. Thời gian dừng tính từ khi gọi \`docker stop -t 8\` tới khi CLI trả về,

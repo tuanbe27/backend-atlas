@@ -36,7 +36,7 @@ jobs:
         run: |
           npm run --silent benchmark > measurements/benchmark.md
           cat measurements/benchmark.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: docker-deploy-measurements
           path: labs/docker-deploy/measurements/

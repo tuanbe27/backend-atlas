@@ -16,13 +16,20 @@ afterAll(cleanup);
 
 test('T1: optimized image has only production files and is smaller', async () => {
   const size = async image => Number(await docker('image', 'inspect', '--format', '{{.Size}}', image));
+  const base = fs.readFileSync('Dockerfile', 'utf8').split(' ')[1];
+  await docker('pull', '--quiet', base);
+  const baseBytes = await size(base);
+  const engine = await docker('version', '--format', '{{.Server.Version}}');
+  const storage = await docker('info', '--format', '{{.Driver}}');
   const before = await size(naive);
   const after = await size(optimized);
   const files = new Set((await run(optimized, 'find', '/app')).split('\n'));
   const dev = Object.entries(require('../package-lock.json').packages).filter(([, p]) => p.dev);
   const leaked = dev.filter(([name]) => files.has('/app/' + name));
-  record('T1', { before, after, percentSmaller: +((before - after) * 100 / before).toFixed(2),
+  record('T1', { engine, storage, base, baseBytes, before, after, percentSmaller: +((before - after) * 100 / before).toFixed(2),
     filesListed: files.size, devChecked: dev.length, devFound: leaked.length });
+  expect(baseBytes).toBeGreaterThan(0);
+  expect(after).toBeGreaterThan(baseBytes);
   expect(after).toBeLessThan(before);
   expect(files.has('/app/dist/main.js')).toBe(true);
   expect(dev.length).toBeGreaterThan(0);

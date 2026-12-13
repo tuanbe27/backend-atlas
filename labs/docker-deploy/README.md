@@ -60,6 +60,10 @@ Không truyền bí mật thật vào build.
 | T7 | History, file runtime và context có chứa canary không | T7.json |
 | T8 | Đổi source trên bản tạm và đọc CACHED của chính bước npm ci | T8.json |
 
+Để tự kiểm từng test thật sự phát hiện lỗi, chạy `bash scripts/check-mutations.sh`
+trên Linux. Script chỉ đổi bản sao tạm, kiểm đúng dấu hiệu lỗi từng trường hợp rồi
+xoá bản sao; không đổi app gốc. Lệnh này dùng lại cache để tiết kiệm thời gian.
+
 Kết quả cục bộ trong `measurements/`. CI xuất artifact `docker-deploy-measurements`.
 Không tạo trace fixture: bằng chứng là [benchmark](docs/benchmark.md).
 Xem [kiến trúc](docs/architecture.md), [quyết định và nguồn](docs/adr/0001-image-and-lifecycle.md),
