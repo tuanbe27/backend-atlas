@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import pino from 'pino';
 import request from 'supertest';
@@ -9,6 +10,8 @@ import { sweep } from './shared/flow';
 import { signRawBody } from './shared/hmac';
 import { runMigrations } from './shared/migrate';
 import { createRuntime, WebhookRuntime } from './shared/runtime';
+import { TraceEvent, traceChannel } from './shared/trace';
+import { createTraceRecorder } from './test-support/trace-recorder';
 import { createWebhookWorker } from './worker/worker';
 
 const CURRENT_SECRET = 'lab2-secret-current';
@@ -80,6 +83,51 @@ describe('Shopify webhook pipeline (integration)', () => {
   async function createRun(targetApp: INestApplication = app): Promise<string> {
     const res = await request(targetApp.getHttpServer()).post('/runs').expect(201);
     return res.body.runId as string;
+  }
+
+  let finishTrace: (() => Promise<void>) | undefined;
+
+  if (process.env.TRACE_EXPORT_DIR) {
+    afterEach(async () => {
+      const finish = finishTrace;
+      finishTrace = undefined;
+      if (finish) await finish();
+    }, 10000);
+  }
+
+  async function subscribeTrace(
+    runId: string,
+    fixtureId: string,
+    testName: string,
+    lastWebhookId: string,
+    lastType: TraceEvent['type'] = 'processed',
+  ) {
+    const recorder = createTraceRecorder({ pool, runId, fixtureId, testFile: __filename, testName });
+    if (!recorder) return;
+
+    const sub = new Redis(redisUrl);
+    let receivedLast = false;
+    sub.on('message', (_channel, message) => {
+      const event = JSON.parse(message) as TraceEvent;
+      recorder.record(event);
+      if (event.type === lastType && event.webhookId === lastWebhookId) receivedLast = true;
+    });
+    try {
+      await sub.subscribe(traceChannel(runId));
+    } catch (error) {
+      sub.disconnect();
+      throw error;
+    }
+
+    finishTrace = async () => {
+      try {
+        // DB status may advance just before the worker publishes its final event.
+        await waitFor(async () => receivedLast, 5000, `trace ${fixtureId} to receive ${lastType}`);
+      } finally {
+        sub.disconnect();
+      }
+      await recorder.write();
+    };
   }
 
   async function getMetrics(runId: string, targetApp: INestApplication = app) {
@@ -285,6 +333,14 @@ describe('Shopify webhook pipeline (integration)', () => {
   describe('T3 duplicate delivery race', () => {
     it('stores one inbox row and one effect for 10 concurrent identical deliveries', async () => {
       const runId = await createRun();
+      if (process.env.TRACE_EXPORT_DIR) {
+        await subscribeTrace(
+          runId,
+          'l2-dedup',
+          'stores one inbox row and one effect for 10 concurrent identical deliveries',
+          'wh-t3-race',
+        );
+      }
       const body = orderBody(301, '2026-05-01T10:00:00Z');
 
       const responses = await Promise.all(
@@ -316,6 +372,14 @@ describe('Shopify webhook pipeline (integration)', () => {
   describe('T4 semantic diff on orders/updated', () => {
     it('ignores noise outside the projection and only writes effects on real changes', async () => {
       const runId = await createRun();
+      if (process.env.TRACE_EXPORT_DIR) {
+        await subscribeTrace(
+          runId,
+          'l2-noise',
+          'ignores noise outside the projection and only writes effects on real changes',
+          'wh-t4-3',
+        );
+      }
 
       await sendWebhook(runId, orderBody(401, '2026-05-01T10:00:00Z'), {
         webhookId: 'wh-t4-1',
@@ -362,6 +426,15 @@ describe('Shopify webhook pipeline (integration)', () => {
   describe('T5 out-of-order updated_at', () => {
     it('drops a late event whose updated_at is older than the stored watermark', async () => {
       const runId = await createRun();
+      if (process.env.TRACE_EXPORT_DIR) {
+        await subscribeTrace(
+          runId,
+          'l2-stale',
+          'drops a late event whose updated_at is older than the stored watermark',
+          'wh-t5-old',
+          'skipped_stale',
+        );
+      }
 
       await sendWebhook(
         runId,
@@ -394,6 +467,14 @@ describe('Shopify webhook pipeline (integration)', () => {
   describe('T6 durable inbox + sweeper', () => {
     it('recovers a webhook whose enqueue failed and never answers 200 on a DB error', async () => {
       const runId = await createRun();
+      if (process.env.TRACE_EXPORT_DIR) {
+        await subscribeTrace(
+          runId,
+          'l2-sweeper',
+          'recovers a webhook whose enqueue failed and never answers 200 on a DB error',
+          'wh-t6-enqueue-failed',
+        );
+      }
       const body = orderBody(601, '2026-05-01T10:00:00Z');
 
       const accepted = await sendWebhook(runId, body, {
@@ -457,6 +538,14 @@ describe('Shopify webhook pipeline (integration)', () => {
   describe('T7 retry, idempotent effects, DLQ replay', () => {
     it('retries transient failures and replays a dead-lettered webhook exactly once', async () => {
       const runId = await createRun();
+      if (process.env.TRACE_EXPORT_DIR) {
+        await subscribeTrace(
+          runId,
+          'l2-retry-dlq-replay',
+          'retries transient failures and replays a dead-lettered webhook exactly once',
+          'wh-t7-permanent',
+        );
+      }
 
       await sendWebhook(runId, orderBody(701, '2026-05-01T10:00:00Z'), {
         webhookId: 'wh-t7-transient',

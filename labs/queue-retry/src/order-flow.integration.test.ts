@@ -16,6 +16,7 @@ import {
   redisConnection,
 } from './shared/queue';
 import { publishTraceEvent, TraceEvent, traceChannel } from './shared/trace';
+import { createTraceRecorder } from './test-support/trace-recorder';
 import { createOrderWorker } from './worker/worker';
 
 async function waitFor(condition: () => Promise<boolean>, timeoutMs: number): Promise<void> {
@@ -97,12 +98,19 @@ describe('order flow (integration)', () => {
     });
   }
 
-  async function subscribe(runId: string) {
+  async function subscribe(runId: string, fixture?: { id: string; testName: string }) {
     const sub = new Redis(redisUrl);
     const events: TraceEvent[] = [];
-    sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
+    const recorder = fixture && createTraceRecorder({
+      pool, runId, fixtureId: fixture.id, testFile: __filename, testName: fixture.testName,
+    });
+    sub.on('message', (_ch, message) => {
+      const event = JSON.parse(message) as TraceEvent;
+      events.push(event);
+      recorder?.record(event);
+    });
     await sub.subscribe(traceChannel(runId));
-    return { sub, events };
+    return { sub, events, recorder };
   }
 
   it('processes an order and emits the success trace sequence', async () => {
@@ -174,7 +182,10 @@ describe('order flow (integration)', () => {
   it('retries transient failures and succeeds on the final attempt', async () => {
     const flow = createFlow();
     const { runId } = await flow.createRun();
-    const { sub, events } = await subscribe(runId);
+    const { sub, events, recorder } = await subscribe(runId, {
+      id: 'l1-transient-retry',
+      testName: 'retries transient failures and succeeds on the final attempt',
+    });
 
     try {
       await flow.createOrder(runId, { orderId: 'transient', failMode: 'transient:2' });
@@ -208,6 +219,7 @@ describe('order flow (integration)', () => {
     } finally {
       sub.disconnect();
     }
+    if (recorder) await recorder.write();
   }, 15000);
 
   it('rolls back the effect when the worker throws after insert', async () => {
@@ -233,7 +245,10 @@ describe('order flow (integration)', () => {
   it('dead-letters a permanent failure and redrives safely', async () => {
     const flow = createFlow();
     const { runId } = await flow.createRun();
-    const { sub, events } = await subscribe(runId);
+    const { sub, events, recorder } = await subscribe(runId, {
+      id: 'l1-dlq-redrive',
+      testName: 'dead-letters a permanent failure and redrives safely',
+    });
 
     try {
       await flow.createOrder(runId, { orderId: 'perm', failMode: 'permanent' });
@@ -278,6 +293,7 @@ describe('order flow (integration)', () => {
     } finally {
       sub.disconnect();
     }
+    if (recorder) await recorder.write();
   }, 30000);
 
   it('redriving twice processes the order once, empties the DLQ and keeps one effect', async () => {

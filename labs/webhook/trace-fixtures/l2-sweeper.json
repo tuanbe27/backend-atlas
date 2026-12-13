@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "l2-sweeper",
+  "lab": "webhook",
+  "test": {
+    "file": "labs/webhook/src/webhook-pipeline.integration.test.ts",
+    "name": "recovers a webhook whose enqueue failed and never answers 200 on a DB error"
+  },
+  "gitSha": "594bd7999576f153f0206f945793ac864b521ad2",
+  "ciRunUrl": null,
+  "recordedAt": "2026-12-13T11:39:34.702Z",
+  "runId": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:34.579Z",
+        "runId": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "type": "received",
+        "webhookId": "wh-t6-enqueue-failed",
+        "topic": "orders/create"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "19",
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "webhook_id": "wh-t6-enqueue-failed",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": "enqueue-error",
+            "enqueue_status": "pending",
+            "process_status": "pending",
+            "attempts": 0,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:34.578Z",
+            "processed_at": null
+          }
+        ],
+        "customer_support_orders": [],
+        "support_effects": []
+      },
+      "metrics": {
+        "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "received": 1,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 0,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 0,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:34.579Z",
+        "runId": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "type": "enqueue_failed",
+        "webhookId": "wh-t6-enqueue-failed",
+        "topic": "orders/create",
+        "error": "simulated enqueue failure"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "19",
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "webhook_id": "wh-t6-enqueue-failed",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": "enqueue-error",
+            "enqueue_status": "pending",
+            "process_status": "pending",
+            "attempts": 0,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:34.578Z",
+            "processed_at": null
+          }
+        ],
+        "customer_support_orders": [],
+        "support_effects": []
+      },
+      "metrics": {
+        "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "received": 1,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 0,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 0,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 0
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:34.589Z",
+        "runId": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "type": "replayed_from_inbox",
+        "webhookId": "wh-t6-enqueue-failed"
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "19",
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "webhook_id": "wh-t6-enqueue-failed",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": "enqueue-error",
+            "enqueue_status": "enqueued",
+            "process_status": "pending",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:34.578Z",
+            "processed_at": null
+          }
+        ],
+        "customer_support_orders": [],
+        "support_effects": []
+      },
+      "metrics": {
+        "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "received": 1,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 0,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 0,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 1
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:34.590Z",
+        "runId": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "type": "processing",
+        "webhookId": "wh-t6-enqueue-failed",
+        "topic": "orders/create",
+        "jobId": "83bcddd8-de1f-41da-95e4-c3257fec2a49__wh-t6-enqueue-failed",
+        "attempt": 1
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "19",
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "webhook_id": "wh-t6-enqueue-failed",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": "enqueue-error",
+            "enqueue_status": "enqueued",
+            "process_status": "pending",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:34.578Z",
+            "processed_at": null
+          }
+        ],
+        "customer_support_orders": [],
+        "support_effects": []
+      },
+      "metrics": {
+        "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "received": 1,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 0,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 0,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 1
+      }
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:39:34.596Z",
+        "runId": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "type": "processed",
+        "webhookId": "wh-t6-enqueue-failed",
+        "topic": "orders/create",
+        "orderId": "601",
+        "jobId": "83bcddd8-de1f-41da-95e4-c3257fec2a49__wh-t6-enqueue-failed",
+        "attempt": 1,
+        "durationMs": 8
+      },
+      "db": {
+        "webhook_inbox": [
+          {
+            "id": "19",
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "webhook_id": "wh-t6-enqueue-failed",
+            "topic": "orders/create",
+            "shop_domain": "demo.myshopify.com",
+            "triggered_at": null,
+            "fail_mode": "enqueue-error",
+            "enqueue_status": "enqueued",
+            "process_status": "processed",
+            "attempts": 1,
+            "last_error": null,
+            "received_at": "2026-12-13T11:39:34.578Z",
+            "processed_at": "2026-12-13T11:39:34.591Z"
+          }
+        ],
+        "customer_support_orders": [
+          {
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "order_id": "601",
+            "shop_domain": "demo.myshopify.com",
+            "customer_email": "giao@example.com",
+            "financial_status": "paid",
+            "fulfillment_status": null,
+            "total_price": "99.00",
+            "shipping_city": "Hà Nội",
+            "support_note": null,
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "source_updated_at": "2026-05-01T10:00:00.000Z",
+            "updated_at": "2026-12-13T11:39:34.591Z"
+          }
+        ],
+        "support_effects": [
+          {
+            "id": "7",
+            "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+            "order_id": "601",
+            "webhook_id": "wh-t6-enqueue-failed",
+            "projected_hash": "897c7b32f1c1ba21b087a741f625445d003d4a4ba22b234b7c2a518f6a3cbca0",
+            "created_at": "2026-12-13T11:39:34.591Z"
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "83bcddd8-de1f-41da-95e4-c3257fec2a49",
+        "received": 1,
+        "rejected_hmac": 0,
+        "duplicate_delivery": 0,
+        "skipped_stale": 0,
+        "skipped_no_change": 0,
+        "ignored_topic": 0,
+        "processed": 1,
+        "retried": 0,
+        "dlq": 0,
+        "replayed_from_inbox": 1
+      }
+    }
+  ]
+}

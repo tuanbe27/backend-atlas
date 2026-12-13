@@ -17,6 +17,7 @@ import {
   redisConnection,
 } from './shared/queue';
 import { publishTraceEvent, TraceEvent, traceChannel } from './shared/trace';
+import { createTraceRecorder } from './test-support/trace-recorder';
 import { createOrderWorker } from './worker/worker';
 
 const LAB_ROOT = path.resolve(__dirname, '..');
@@ -115,12 +116,19 @@ describe('worker lifecycle (integration)', () => {
     });
   }
 
-  async function subscribe(runId: string) {
+  async function subscribe(runId: string, fixture?: { id: string; testName: string }) {
     const sub = new Redis(redisUrl);
     const events: TraceEvent[] = [];
-    sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
+    const recorder = fixture && createTraceRecorder({
+      pool, runId, fixtureId: fixture.id, testFile: __filename, testName: fixture.testName,
+    });
+    sub.on('message', (_ch, message) => {
+      const event = JSON.parse(message) as TraceEvent;
+      events.push(event);
+      recorder?.record(event);
+    });
     await sub.subscribe(traceChannel(runId));
-    return { sub, events };
+    return { sub, events, recorder };
   }
 
   it('drains the backlog after the worker restarts', async () => {
@@ -166,7 +174,10 @@ describe('worker lifecycle (integration)', () => {
   it('recovers a crash-after-write job with one effect', async () => {
     const flow = createFlow();
     const { runId } = await flow.createRun();
-    const { sub, events } = await subscribe(runId);
+    const { sub, events, recorder } = await subscribe(runId, {
+      id: 'l1-crash-after-write',
+      testName: 'recovers a crash-after-write job with one effect',
+    });
 
     try {
       await flow.createOrder(runId, { orderId: 'crash', failMode: 'crash-after-write' });
@@ -212,5 +223,6 @@ describe('worker lifecycle (integration)', () => {
     } finally {
       sub.disconnect();
     }
+    if (recorder) await recorder.write();
   }, 60000);
 });

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "l1-crash-after-write",
+  "lab": "queue-retry",
+  "test": {
+    "file": "labs/queue-retry/src/worker-lifecycle.integration.test.ts",
+    "name": "recovers a crash-after-write job with one effect"
+  },
+  "gitSha": "594bd7999576f153f0206f945793ac864b521ad2",
+  "ciRunUrl": null,
+  "recordedAt": "2026-12-13T11:38:28.642Z",
+  "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:21.909Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "enqueued",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b"
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "queued",
+            "attempts": 0,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:21.908Z"
+          }
+        ],
+        "order_effects": []
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:22.234Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "started",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 1
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "queued",
+            "attempts": 0,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:21.908Z"
+          }
+        ],
+        "order_effects": []
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:22.256Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "effect_written",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 1,
+        "durationMs": 21
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "done",
+            "attempts": 1,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:22.249Z"
+          }
+        ],
+        "order_effects": [
+          {
+            "id": "6",
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "job_id": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+            "created_at": "2026-12-13T11:38:22.249Z"
+          }
+        ]
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:22.257Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "worker_crashed",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 1
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "done",
+            "attempts": 1,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:22.249Z"
+          }
+        ],
+        "order_effects": [
+          {
+            "id": "6",
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "job_id": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+            "created_at": "2026-12-13T11:38:22.249Z"
+          }
+        ]
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:28.583Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "stalled",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 0
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "done",
+            "attempts": 1,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:22.249Z"
+          }
+        ],
+        "order_effects": [
+          {
+            "id": "6",
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "job_id": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+            "created_at": "2026-12-13T11:38:22.249Z"
+          }
+        ]
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:28.586Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "started",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 1
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "done",
+            "attempts": 1,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:22.249Z"
+          }
+        ],
+        "order_effects": [
+          {
+            "id": "6",
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "job_id": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+            "created_at": "2026-12-13T11:38:22.249Z"
+          }
+        ]
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:28.605Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "effect_duplicate_skipped",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 1,
+        "durationMs": 20
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "done",
+            "attempts": 1,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:28.599Z"
+          }
+        ],
+        "order_effects": [
+          {
+            "id": "6",
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "job_id": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+            "created_at": "2026-12-13T11:38:22.249Z"
+          }
+        ]
+      },
+      "metrics": null
+    },
+    {
+      "event": {
+        "ts": "2026-12-13T11:38:28.606Z",
+        "runId": "0f12655b-c045-4115-b37d-367e3f33bde6",
+        "type": "completed",
+        "correlationId": "d27cac28-947a-474e-8ce8-06c1a6fd3bef",
+        "orderId": "crash",
+        "jobId": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+        "attempt": 1,
+        "durationMs": 20
+      },
+      "db": {
+        "orders": [
+          {
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "status": "done",
+            "attempts": 1,
+            "last_error": null,
+            "updated_at": "2026-12-13T11:38:28.599Z"
+          }
+        ],
+        "order_effects": [
+          {
+            "id": "6",
+            "run_id": "0f12655b-c045-4115-b37d-367e3f33bde6",
+            "order_id": "crash",
+            "job_id": "564f4d3e-7f9b-41ab-8a99-f8e1a2af6e4b",
+            "created_at": "2026-12-13T11:38:22.249Z"
+          }
+        ]
+      },
+      "metrics": null
+    }
+  ]
+}

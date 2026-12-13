@@ -6,6 +6,7 @@ import { Pool } from 'pg';
 import pino from 'pino';
 import { runMigrations } from '../shared/migrate';
 import { publishTraceEvent, TraceEvent, traceChannel } from '../shared/trace';
+import { createTraceRecorder } from '../test-support/trace-recorder';
 import { createSqsClient, ensureSqsQueues } from './sqs-client';
 import { createSqsOrderFlow } from './sqs-order-flow';
 import { createSqsWorker, SqsWorkerContext } from './sqs-worker';
@@ -99,12 +100,19 @@ describe('sqs order flow via ElasticMQ (integration)', () => {
     });
   }
 
-  async function subscribe(runId: string) {
+  async function subscribe(runId: string, fixture?: { id: string; testName: string }) {
     const sub = new Redis(redisUrl);
     const events: TraceEvent[] = [];
-    sub.on('message', (_ch, message) => events.push(JSON.parse(message) as TraceEvent));
+    const recorder = fixture && createTraceRecorder({
+      pool, runId, fixtureId: fixture.id, testFile: __filename, testName: fixture.testName,
+    });
+    sub.on('message', (_ch, message) => {
+      const event = JSON.parse(message) as TraceEvent;
+      events.push(event);
+      recorder?.record(event);
+    });
     await sub.subscribe(traceChannel(runId));
-    return { sub, events };
+    return { sub, events, recorder };
   }
 
   it('processes an order and deletes the message from SQS', async () => {
@@ -201,7 +209,10 @@ describe('sqs order flow via ElasticMQ (integration)', () => {
   it('redelivers when DeleteMessage is skipped and stays idempotent', async () => {
     const flow = createFlow();
     const { runId } = await flow.createRun();
-    const { sub, events } = await subscribe(runId);
+    const { sub, events, recorder } = await subscribe(runId, {
+      id: 'l1-sqs-skip-delete',
+      testName: 'redelivers when DeleteMessage is skipped and stays idempotent',
+    });
 
     try {
       await flow.createOrder(runId, { orderId: 'sqs-skip-del-1', failMode: 'skip-delete' });
@@ -223,6 +234,7 @@ describe('sqs order flow via ElasticMQ (integration)', () => {
       await sub.unsubscribe(traceChannel(runId));
       sub.disconnect();
     }
+    if (recorder) await recorder.write();
   }, 25000);
 
   it('deduplicates duplicate SQS messages for the same order', async () => {
