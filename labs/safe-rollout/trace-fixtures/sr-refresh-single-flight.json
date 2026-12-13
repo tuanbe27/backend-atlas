@@ -1,0 +1,3854 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "sr-refresh-single-flight",
+  "lab": "safe-rollout",
+  "test": {
+    "file": "labs/safe-rollout/src/refresh.integration.test.ts",
+    "name": "T5 refreshes exactly once for 30 concurrent requests across two APIs"
+  },
+  "gitSha": "699cb038909fa4731fee1b7da7cab9673ded0247",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49153365942",
+  "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+  "recordedAt": "2026-12-13T19:29:20.694Z",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 1,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_started",
+        "ts": "2026-12-13T19:29:20.588Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 2,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 1,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 2,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 1,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_succeeded",
+        "ts": "2026-12-13T19:29:20.602Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 5,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 2,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 5,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 2,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.606Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 8,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 8,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_waited",
+        "ts": "2026-12-13T19:29:20.611Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 10,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 10,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.618Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 11,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 11,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_waited",
+        "ts": "2026-12-13T19:29:20.619Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.629Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.631Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.633Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_waited",
+        "ts": "2026-12-13T19:29:20.633Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.639Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 3,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 3,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.640Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.640Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.643Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.645Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.647Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.648Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.650Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_waited",
+        "ts": "2026-12-13T19:29:20.650Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.649Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 14,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 14,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.667Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 21,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 4,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 21,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 4,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.667Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 24,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 5,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 24,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 5,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.667Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 25,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 5,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 25,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 5,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.668Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 26,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 26,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.669Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.669Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.669Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.670Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_waited",
+        "ts": "2026-12-13T19:29:20.670Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.671Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.672Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.673Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "tokenVersion": 2,
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "refresh_waited",
+        "ts": "2026-12-13T19:29:20.673Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.675Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.675Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.675Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.675Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    },
+    {
+      "event": {
+        "shop": "shop-0001.myshopify.com",
+        "kind": "expiring",
+        "runId": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "type": "provider_ok",
+        "ts": "2026-12-13T19:29:20.675Z"
+      },
+      "db": {
+        "flags": [
+          {
+            "name": "expiring_tokens",
+            "killed": false,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "percent": 100,
+            "updated_at": "2026-12-13T19:29:20.547493+00:00",
+            "updated_by": "operator"
+          }
+        ],
+        "flag_audit": [
+          {
+            "id": 2,
+            "name": "expiring_tokens",
+            "actor": "operator",
+            "killed": false,
+            "reason": "prepare expiring provider",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "created_at": "2026-12-13T19:29:20.546677+00:00",
+            "new_percent": 100,
+            "old_percent": 0
+          }
+        ],
+        "shop_tokens": [
+          {
+            "kind": "expiring",
+            "shop": "shop-0001.myshopify.com",
+            "status": "active",
+            "token_version": 2,
+            "has_legacy_token": true,
+            "access_expires_at": "2026-12-13T19:31:20.59+00:00",
+            "legacy_delete_after": "2026-12-13T19:29:50.555243+00:00"
+          }
+        ],
+        "migration_attempts": [
+          {
+            "id": 3,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "exchanged",
+            "created_at": "2026-12-13T19:29:20.552661+00:00"
+          },
+          {
+            "id": 4,
+            "shop": "shop-0001.myshopify.com",
+            "detail": "",
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "outcome": "verified",
+            "created_at": "2026-12-13T19:29:20.554969+00:00"
+          }
+        ],
+        "run_metrics": [
+          {
+            "halted": 0,
+            "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+            "flag_on": 0,
+            "flag_off": 0,
+            "migrated": 1,
+            "replayed": 0,
+            "provider_ok": 30,
+            "refresh_calls": 1,
+            "verify_failed": 0,
+            "auto_rollbacks": 0,
+            "refresh_waited": 6,
+            "reauth_required": 0,
+            "migration_failed": 0,
+            "provider_rejected": 0,
+            "stale_write_skipped": 0,
+            "refresh_failed_retryable": 0
+          }
+        ]
+      },
+      "metrics": {
+        "halted": 0,
+        "run_id": "c17fc925-8f23-472f-b8cf-7a2fb9edfae4",
+        "flag_on": 0,
+        "flag_off": 0,
+        "migrated": 1,
+        "replayed": 0,
+        "provider_ok": 30,
+        "refresh_calls": 1,
+        "verify_failed": 0,
+        "auto_rollbacks": 0,
+        "refresh_waited": 6,
+        "reauth_required": 0,
+        "migration_failed": 0,
+        "provider_rejected": 0,
+        "stale_write_skipped": 0,
+        "refresh_failed_retryable": 0
+      }
+    }
+  ]
+}

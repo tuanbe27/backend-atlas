@@ -6,7 +6,7 @@
 [![lab-safe-rollout](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml)
 [![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
 
-Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); and **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket); and **Safe rollout** (stable feature flags, internal token provider, single-flight refresh, canary migration and rollback).
+Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket); and **Safe rollout** (stable feature flags, internal token provider, single-flight refresh, canary migration and rollback).
 
 ## Interactive replay
 
@@ -205,6 +205,7 @@ The Lab 1 and Lab 2 sections are written in Vietnamese with an English interview
 - `labs/webhook` — lab 2, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `labs/redis-concurrency` — lab 4, runnable on its own (`compose.yaml`, `src/`, `docs/`)
 - `labs/safe-rollout` — lab 8, runnable on its own (`compose.yaml`, `src/`, `docs/`)
+- `content/` — step-by-step lesson scenarios
 - `infra/` — Compose setup and deploy script for the VPS
 
 ## Deploy
