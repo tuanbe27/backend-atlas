@@ -4,6 +4,7 @@
 [![lab-webhook](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-webhook.yml)
 [![lab-redis-concurrency](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml)
 [![lab-kafka-outbox](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-kafka-outbox.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-kafka-outbox.yml)
+[![lab-reporting](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-reporting.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-reporting.yml)
 [![lab-safe-rollout](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml)
 [![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
 
@@ -85,7 +86,7 @@ flowchart TB
 | 3 | RabbitMQ | planned | routing, ack/nack |
 | 4 | [Redis concurrency](labs/redis-concurrency/README.md) | ✅ done | cache-aside, stampede, fencing, token bucket |
 | 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | ✅ done | dual-write, key order, consumer groups, DLT, compaction |
-| 6 | Reporting pipeline | planned | batch/aggregation |
+| 6 | [Reporting pipeline](labs/reporting/README.md) | ✅ done | event time, revisions, batch replay, gap recovery |
 | 7 | Elasticsearch | planned | indexing, search |
 | 8 | [Safe rollout](labs/safe-rollout/README.md) | ✅ done | stable flags, HMAC provider, single-flight refresh, canary and rollback |
 | 9 | Docker deployment | planned | images, compose, ops |
@@ -186,6 +187,17 @@ bash labs/kafka-outbox/scripts/compose-smoke.sh
 ```
 
 Use Node 24 and Docker: `cd labs/kafka-outbox && npm ci && npm run build && npm test`. See the [Kafka + Outbox README](labs/kafka-outbox/README.md) for the topic contract, six CI traces, and cleanup.
+
+## Run lab 6 locally
+
+See [Lab 6](labs/reporting/README.md) for the optional Lab 5 source profile.
+
+```sh
+cd labs/reporting
+docker compose up -d --build
+bash scripts/compose-smoke.sh
+docker compose down -v
+```
 
 ## Run lab 8 locally
 

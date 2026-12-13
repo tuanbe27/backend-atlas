@@ -1,0 +1,69 @@
+name: lab-reporting
+on:
+  push:
+    branches: [main, phase-24-lab-reporting]
+    paths: ['labs/reporting/**', '.github/workflows/lab-reporting.yml']
+  pull_request:
+    paths: ['labs/reporting/**', '.github/workflows/lab-reporting.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: labs/reporting
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/reporting/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Export and check five traces
+        run: npm run trace:export
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-reporting
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-reporting
+          path: ${{ runner.temp }}/trace-fixtures-reporting/*.json
+          if-no-files-found: error
+  timing-consecutive:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/reporting/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Ten consecutive passes of late events, restart, recovery and retention
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npx jest --runInBand --runTestsByPath src/reporting.integration.test.ts -t '^T(3|4|5|6|7):'
+            echo "T3-T7 consecutive pass $i/10"
+          done
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose --profile with-lab5 up -d --build
+      - run: bash scripts/compose-smoke.sh
+      - run: WITH_LAB5=true bash scripts/compose-smoke.sh
+      - if: failure()
+        run: docker compose --profile with-lab5 logs --tail=50
+      - if: always()
+        run: docker compose --profile with-lab5 down -v
