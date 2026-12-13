@@ -5,6 +5,7 @@
 [![lab-redis-concurrency](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-redis-concurrency.yml)
 [![lab-kafka-outbox](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-kafka-outbox.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-kafka-outbox.yml)
 [![lab-safe-rollout](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-safe-rollout.yml)
+[![lab-docker-deploy](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-docker-deploy.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/lab-docker-deploy.yml)
 [![api](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml/badge.svg)](https://github.com/tuanbe27/backend-atlas/actions/workflows/api.yml)
 
 Hands-on backend labs you can run and watch. Each lab ships with a working system, failure scenarios you can trigger, integration tests against real containers (Testcontainers), architecture decision records (ADRs), and documented production trade-offs. Implemented labs: **Queue & Retry** (NestJS + BullMQ / ElasticMQ-SQS + PostgreSQL + Redis: retry/backoff, DLQ/redrive, idempotency, worker crashes); **Shopify Webhook Pipeline** (NestJS + BullMQ + PostgreSQL + Redis: raw-body HMAC with secret rotation, a durable `webhook_inbox` before answering 200, delivery dedup, out-of-order guard, semantic projection hash diff, DLQ replay, and SSE traces); **Redis concurrency** (cache-aside, stampede control, fencing, and a token bucket); **Kafka + Outbox** (transactional outbox, key ordering, idempotent projection, DLT and compaction); and **Safe rollout** (stable feature flags, internal token provider, single-flight refresh, canary migration and rollback).
@@ -88,7 +89,7 @@ flowchart TB
 | 6 | Reporting pipeline | planned | batch/aggregation |
 | 7 | Elasticsearch | planned | indexing, search |
 | 8 | [Safe rollout](labs/safe-rollout/README.md) | ✅ done | stable flags, HMAC provider, single-flight refresh, canary and rollback |
-| 9 | Docker deployment | planned | images, compose, ops |
+| 9 | [Docker deployment](labs/docker-deploy/README.md) | ✅ done | image size, signal delivery, readiness, volumes and network isolation |
 | — | Tech Decisions | planned | trade-off notes |
 
 Labs 1, 2, 4, 5 and 8 are implemented and tested. See the Redis lab’s [Giới hạn đã biết](labs/redis-concurrency/docs/failure-scenarios.md#giới-hạn-đã-biết).
@@ -200,6 +201,19 @@ docker compose -f labs/safe-rollout/compose.yaml --profile rollout down -v
 ```
 
 With Docker available: `cd labs/safe-rollout && npm ci && npm run build && npm test`. See the [Safe rollout README](labs/safe-rollout/README.md) for the rollback runbook, tests and six trace fixtures in CI. Lab 8 is not in the web replay yet.
+
+## Run lab 9 locally
+
+API 3009 is loopback-only. Postgres is on a private Compose network with no published port.
+
+```bash
+docker compose -f labs/docker-deploy/compose.yaml up -d --build --wait
+bash labs/docker-deploy/scripts/compose-smoke.sh
+docker compose -f labs/docker-deploy/compose.yaml down -v
+```
+
+With Docker and Node 24: `cd labs/docker-deploy && npm ci && npm run build && npm test`.
+See the [Docker deployment README](labs/docker-deploy/README.md) for the measured image and shutdown comparison.
 
 ## Known limitations
 

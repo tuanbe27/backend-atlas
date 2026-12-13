@@ -1,0 +1,58 @@
+name: lab-docker-deploy
+on:
+  push:
+    branches: [main, phase-27-lab-docker]
+    paths: ['labs/docker-deploy/**', '.github/workflows/lab-docker-deploy.yml']
+  pull_request:
+    paths: ['labs/docker-deploy/**', '.github/workflows/lab-docker-deploy.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: labs/docker-deploy
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/docker-deploy/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: T1–T8 including ten consecutive stop trials (no retries)
+        run: npm test
+        env:
+          LAB9_REPEAT: '10'
+      - name: Render benchmark from test JSON
+        run: |
+          npm run --silent benchmark > measurements/benchmark.md
+          cat measurements/benchmark.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docker-deploy-measurements
+          path: labs/docker-deploy/measurements/
+          if-no-files-found: error
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: docker compose up -d --build --wait
+      - run: bash scripts/compose-smoke.sh
+      - if: failure()
+        run: docker compose logs --tail=50
+      - if: always()
+        run: docker compose down -v
