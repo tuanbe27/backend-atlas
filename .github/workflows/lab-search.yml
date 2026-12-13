@@ -1,0 +1,67 @@
+name: lab-search
+on:
+  push:
+    branches: [main, phase-25-lab-search]
+    paths: ['labs/search/**', '.github/workflows/lab-search.yml']
+  pull_request:
+    paths: ['labs/search/**', '.github/workflows/lab-search.yml']
+
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: labs/search
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/search/package-lock.json
+      - run: npm ci && npm run build && npm test
+      - name: Record and hash real CI snapshots
+        run: |
+          set -euo pipefail
+          npm run trace:export
+          sha256sum trace-fixtures/se-{version-order,delete-resurrect,bulk-partial,reindex-alias,vi-search}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-search
+          path: labs/search/trace-fixtures/se-*.json
+          if-no-files-found: error
+
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/search/package-lock.json
+      - run: npm ci && npm run build
+      - name: T4 through T8 ten consecutive times without retries
+        run: npm run test:repeat
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: docker compose up -d --build --wait
+      - run: bash scripts/compose-smoke.sh
+      - if: failure()
+        run: docker compose logs --tail=40
+      - if: always()
+        run: docker compose down -v
