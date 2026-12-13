@@ -12,7 +12,7 @@
 | naive | 50 | 1181.56 | 1639.73 | 50 | 50 | 0 |
 | lock | 50 | 741.30 | 802.52 | 1 | 50 | 49 |
 
-Ở chế độ lock, cả 50 request ban đầu có thể miss, nhưng 49 request chờ kết quả của lần rebuild duy nhất. Latency còn phụ thuộc lịch CPU, pool kết nối và overhead của Compose; không coi đây là SLA.
+Ở chế độ lock, cả 50 request ban đầu có thể miss, nhưng 49 request chờ kết quả của lần rebuild duy nhất. Latency còn phụ thuộc lịch CPU, pool kết nối và overhead của Compose; không coi đây là SLA. Latency đo được bao gồm cả chi phí ghi bộ đếm `run_metrics` vào Postgres, kể cả khi đọc trúng cache.
 
 ## Chạy lại
 

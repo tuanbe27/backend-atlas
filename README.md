@@ -134,8 +134,9 @@ This repo is a learning lab, not a production template. Trade-offs and productio
 
 - Lab 1: [**Giới hạn đã biết**](labs/queue-retry/docs/failure-scenarios.md#giới-hạn-đã-biết) — best-effort dead-lettering in an event handler, non-durable trace events, idempotency that stops at the database boundary, a short `lockDuration`, and ElasticMQ being only a lab-compatible emulator (an ElasticMQ/SQS adapter is available via `QUEUE_DRIVER=sqs`).
 - Lab 2: [**Giới hạn đã biết**](labs/webhook/docs/failure-scenarios.md#giới-hạn-đã-biết) — two different changes can share one `updated_at` timestamp, side effects outside Postgres are not protected, `webhook_inbox` grows without retention/partitioning, Shopify gives up after roughly 48 hours so a GraphQL `updated_at_min` reconciliation job is required, and unsigned requests touch Postgres in lab mode so `rejected_hmac` stays queryable per run.
+- Lab 4: [**Giới hạn đã biết**](labs/redis-concurrency/docs/failure-scenarios.md#giới-hạn-đã-biết) — cache can remain stale until TTL, single-node Redis leases can be lost, fencing only protects writes that check the token, and lab counters still write to Postgres on cache hits.
 
-Both sections are written in Vietnamese with an English interview answer for each item.
+The Lab 1 and Lab 2 sections are written in Vietnamese with an English interview answer for each item.
 
 ## Demo GIF
 

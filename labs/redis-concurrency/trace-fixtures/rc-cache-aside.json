@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "rc-cache-aside",
+  "lab": "redis-concurrency",
+  "test": {
+    "file": "labs/redis-concurrency/src/cache.integration.test.ts",
+    "name": "T1 + T2: cache the initial read, invalidate after commit and rebuild the changed summary"
+  },
+  "gitSha": "15d45c9a77acc7b7995d6440cbcfa2fe900b5288",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49138900441",
+  "recordedAt": "2026-12-13T17:13:33.181Z",
+  "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+  "snapshotTiming": "read-after-event-received",
+  "steps": [
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "mode": "lock",
+        "ts": "2026-12-13T17:13:32.104Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "cache_miss"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 1,
+            "db_queries": 1,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 1,
+        "db_queries": 1,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:rebuild:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 981,
+          "value": "ec93d506-d7b8-4c9a-a3a8-6029077e52b0"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "owner": "ec93d506-d7b8-4c9a-a3a8-6029077e52b0",
+        "ts": "2026-12-13T17:13:32.106Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "rebuild_lock_acquired"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 1,
+            "db_queries": 1,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 1,
+        "db_queries": 1,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:rebuild:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 979,
+          "value": "ec93d506-d7b8-4c9a-a3a8-6029077e52b0"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "orderCount": 0,
+        "totalCents": 0,
+        "ts": "2026-12-13T17:13:32.610Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "db_query"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 0,
+            "cache_set": 0,
+            "lock_busy": 0,
+            "cache_miss": 1,
+            "db_queries": 1,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 0,
+        "cache_set": 0,
+        "lock_busy": 0,
+        "cache_miss": 1,
+        "db_queries": 1,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 30898,
+          "value": "{\"shop\":\"demo.myshopify.com\",\"orderCount\":0,\"totalCents\":0}"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "orderCount": 0,
+        "totalCents": 0,
+        "ttlMs": 30900,
+        "ts": "2026-12-13T17:13:32.612Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "cache_set"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 0,
+            "cache_set": 1,
+            "lock_busy": 0,
+            "cache_miss": 1,
+            "db_queries": 1,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 0,
+        "cache_set": 1,
+        "lock_busy": 0,
+        "cache_miss": 1,
+        "db_queries": 1,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 30892,
+          "value": "{\"shop\":\"demo.myshopify.com\",\"orderCount\":0,\"totalCents\":0}"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "mode": "lock",
+        "ts": "2026-12-13T17:13:32.636Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "cache_hit"
+      },
+      "db": {
+        "shop_orders": [],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 1,
+            "cache_set": 1,
+            "lock_busy": 0,
+            "cache_miss": 1,
+            "db_queries": 1,
+            "invalidated": 0,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 1,
+        "cache_set": 1,
+        "lock_busy": 0,
+        "cache_miss": 1,
+        "db_queries": 1,
+        "invalidated": 0,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 30873,
+          "value": "{\"shop\":\"demo.myshopify.com\",\"orderCount\":0,\"totalCents\":0}"
+        }
+      ]
+    },
+    {
+      "event": {
+        "id": "1",
+        "shop": "demo.myshopify.com",
+        "totalCents": 450,
+        "ts": "2026-12-13T17:13:32.656Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "cache_invalidated"
+      },
+      "db": {
+        "shop_orders": [
+          {
+            "id": 1,
+            "shop": "demo.myshopify.com",
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "created_at": "2026-12-13T17:13:32.65394+00:00",
+            "total_cents": 450
+          }
+        ],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 1,
+            "cache_set": 1,
+            "lock_busy": 0,
+            "cache_miss": 1,
+            "db_queries": 1,
+            "invalidated": 1,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 1,
+        "cache_set": 1,
+        "lock_busy": 0,
+        "cache_miss": 1,
+        "db_queries": 1,
+        "invalidated": 1,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": []
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "mode": "lock",
+        "ts": "2026-12-13T17:13:32.663Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "cache_miss"
+      },
+      "db": {
+        "shop_orders": [
+          {
+            "id": 1,
+            "shop": "demo.myshopify.com",
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "created_at": "2026-12-13T17:13:32.65394+00:00",
+            "total_cents": 450
+          }
+        ],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 1,
+            "cache_set": 1,
+            "lock_busy": 0,
+            "cache_miss": 2,
+            "db_queries": 1,
+            "invalidated": 1,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 1,
+        "cache_set": 1,
+        "lock_busy": 0,
+        "cache_miss": 2,
+        "db_queries": 1,
+        "invalidated": 1,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 1
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:rebuild:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 999,
+          "value": "79c8544e-0585-4324-ba7b-bd9c0e91d5a9"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "owner": "79c8544e-0585-4324-ba7b-bd9c0e91d5a9",
+        "ts": "2026-12-13T17:13:32.664Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "rebuild_lock_acquired"
+      },
+      "db": {
+        "shop_orders": [
+          {
+            "id": 1,
+            "shop": "demo.myshopify.com",
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "created_at": "2026-12-13T17:13:32.65394+00:00",
+            "total_cents": 450
+          }
+        ],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 1,
+            "cache_set": 1,
+            "lock_busy": 0,
+            "cache_miss": 2,
+            "db_queries": 2,
+            "invalidated": 1,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 2
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 1,
+        "cache_set": 1,
+        "lock_busy": 0,
+        "cache_miss": 2,
+        "db_queries": 2,
+        "invalidated": 1,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 2
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:rebuild:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 997,
+          "value": "79c8544e-0585-4324-ba7b-bd9c0e91d5a9"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "orderCount": 1,
+        "totalCents": 450,
+        "ts": "2026-12-13T17:13:33.166Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "db_query"
+      },
+      "db": {
+        "shop_orders": [
+          {
+            "id": 1,
+            "shop": "demo.myshopify.com",
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "created_at": "2026-12-13T17:13:32.65394+00:00",
+            "total_cents": 450
+          }
+        ],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 1,
+            "cache_set": 1,
+            "lock_busy": 0,
+            "cache_miss": 2,
+            "db_queries": 2,
+            "invalidated": 1,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 2
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 1,
+        "cache_set": 1,
+        "lock_busy": 0,
+        "cache_miss": 2,
+        "db_queries": 2,
+        "invalidated": 1,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 2
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 30298,
+          "value": "{\"shop\":\"demo.myshopify.com\",\"orderCount\":1,\"totalCents\":450}"
+        }
+      ]
+    },
+    {
+      "event": {
+        "shop": "demo.myshopify.com",
+        "orderCount": 1,
+        "totalCents": 450,
+        "ttlMs": 30300,
+        "ts": "2026-12-13T17:13:33.168Z",
+        "runId": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "type": "cache_set"
+      },
+      "db": {
+        "shop_orders": [
+          {
+            "id": 1,
+            "shop": "demo.myshopify.com",
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "created_at": "2026-12-13T17:13:32.65394+00:00",
+            "total_cents": 450
+          }
+        ],
+        "shop_sync_state": [],
+        "sync_runs": [],
+        "run_metrics": [
+          {
+            "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+            "cache_hit": 1,
+            "cache_set": 2,
+            "lock_busy": 0,
+            "cache_miss": 2,
+            "db_queries": 2,
+            "invalidated": 1,
+            "rate_allowed": 0,
+            "rate_limited": 0,
+            "rebuild_wait": 0,
+            "lock_acquired": 0,
+            "fence_rejected": 0,
+            "release_not_owner": 0,
+            "rebuild_lock_acquired": 2
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "511cd466-6317-4faa-87c9-71ef32f76d5d",
+        "cache_hit": 1,
+        "cache_set": 2,
+        "lock_busy": 0,
+        "cache_miss": 2,
+        "db_queries": 2,
+        "invalidated": 1,
+        "rate_allowed": 0,
+        "rate_limited": 0,
+        "rebuild_wait": 0,
+        "lock_acquired": 0,
+        "fence_rejected": 0,
+        "release_not_owner": 0,
+        "rebuild_lock_acquired": 2
+      },
+      "redis": [
+        {
+          "key": "rc:{511cd466-6317-4faa-87c9-71ef32f76d5d}:summary:demo.myshopify.com",
+          "type": "string",
+          "pttl": 30295,
+          "value": "{\"shop\":\"demo.myshopify.com\",\"orderCount\":1,\"totalCents\":450}"
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,9 @@ export class SummaryController {
     @Res({ passthrough: true }) res: Response,
   ) {
     if (mode !== 'naive' && mode !== 'lock') throw new BadRequestException('invalid mode');
+    if (failMode !== undefined && (!this.ctx.config.labMode || failMode !== 'crash-rebuild')) {
+      throw new BadRequestException('Unsupported or disabled lab fail mode');
+    }
     const result = await readSummary(this.ctx, runId, shop, mode, failMode);
     if (result === null) {
       res.setHeader('Retry-After', '1');
