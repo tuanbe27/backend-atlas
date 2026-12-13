@@ -1,0 +1,48 @@
+name: lab-rabbitmq
+
+on:
+  pull_request:
+    paths: ['labs/rabbitmq/**', '.github/workflows/lab-rabbitmq.yml']
+  push:
+    branches: [main]
+    paths: ['labs/rabbitmq/**', '.github/workflows/lab-rabbitmq.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    defaults:
+      run:
+        working-directory: labs/rabbitmq
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/rabbitmq/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run trace:export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-rabbitmq
+          path: labs/rabbitmq/trace-fixtures/*.json
+          if-no-files-found: error
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: labs/rabbitmq
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile rabbitmq up -d --build --wait
+      - run: bash scripts/compose-smoke.sh
+      - if: always()
+        run: docker compose --profile rabbitmq down -v

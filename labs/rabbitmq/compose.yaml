@@ -1,0 +1,86 @@
+x-rq-env: &rq-env
+  DATABASE_URL: postgres://atlas:atlas-dev@postgres:5432/atlas
+  AMQP_URL: amqp://atlas:atlas-dev@rabbit:5672
+  RABBIT_MANAGEMENT_URL: http://rabbit:15672
+  RABBIT_USERNAME: atlas
+  RABBIT_PASSWORD: atlas-dev
+  LAB_MODE: "false"
+  RUN_TTL_MINUTES: "30"
+
+x-limits: &limits
+  init: true
+  mem_limit: 384m
+  cpus: 0.75
+  pids_limit: 96
+  logging:
+    options:
+      max-size: "5m"
+      max-file: "2"
+
+services:
+  postgres:
+    <<: *limits
+    image: postgres:16-alpine
+    profiles: [rabbitmq]
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: atlas-dev
+      POSTGRES_DB: atlas
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [rabbit-pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U atlas"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  rabbit:
+    <<: *limits
+    mem_limit: 768m
+    cpus: 1
+    image: rabbitmq:4.2.9-management@sha256:576aeaa75079aaa056cbec02de01327105d9c4dac6ab5281fc837993d0dacc20
+    hostname: rabbit
+    profiles: [rabbitmq]
+    environment:
+      RABBITMQ_DEFAULT_USER: atlas
+      RABBITMQ_DEFAULT_PASS: atlas-dev
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+
+  lab3-api:
+    <<: *limits
+    build: .
+    profiles: [rabbitmq]
+    environment:
+      <<: *rq-env
+      INSTANCE_ID: api
+    ports: ["127.0.0.1:3003:3003"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbit: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  lab3-consumer:
+    <<: *limits
+    build: .
+    profiles: [rabbitmq]
+    command: [node, dist/consumer/main.js]
+    environment:
+      <<: *rq-env
+      INSTANCE_ID: consumer-a
+    depends_on:
+      lab3-api: {condition: service_healthy}
+    restart: on-failure
+
+volumes:
+  rabbit-pg:
+  rabbit-data:
