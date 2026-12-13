@@ -1,0 +1,97 @@
+x-limits: &limits
+  profiles: [kafka]
+  mem_limit: 256m
+  cpus: 1.0
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: "2"}
+
+x-env: &env
+  DATABASE_URL: postgres://lab:local-only@postgres:5432/outbox
+  KAFKA_BROKER: kafka:9092
+  LAB_MODE: ${LAB_MODE:-false}
+  RUN_TTL_MINUTES: ${RUN_TTL_MINUTES:-30}
+  MAX_RUNS: ${MAX_RUNS:-5}
+  MAX_ORDERS_PER_RUN: ${MAX_ORDERS_PER_RUN:-1000}
+  RELAY_BATCH: ${RELAY_BATCH:-20}
+  RELAY_STANDBY_POLL_MS: ${RELAY_STANDBY_POLL_MS:-200}
+  OUTBOX_RETENTION_MS: ${OUTBOX_RETENTION_MS:-3600000}
+  MAX_ATTEMPTS: ${MAX_ATTEMPTS:-3}
+
+x-worker: &worker
+  <<: *limits
+  build: .
+  restart: unless-stopped
+  depends_on:
+    lab5-api: {condition: service_healthy}
+
+services:
+  postgres:
+    <<: *limits
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: lab, POSTGRES_PASSWORD: local-only, POSTGRES_DB: outbox}
+    volumes: ["pg_outbox:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5435:5432"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","lab","-d","outbox"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  kafka:
+    <<: *limits
+    image: apache/kafka:4.2.0
+    mem_limit: 1g
+    pids_limit: 256
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_GROUP_MIN_SESSION_TIMEOUT_MS: 1000
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_LOG_CLEANER_DEDUPE_BUFFER_SIZE: 33554432
+    volumes: ["kafka_logs:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo >/dev/tcp/localhost/9092'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  lab5-api:
+    <<: *limits
+    build: .
+    environment: *env
+    ports: ["127.0.0.1:3005:3005"]
+    depends_on:
+      kafka: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3005/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  lab5-relay:
+    <<: *worker
+    command: ["node","dist/relay/main.js"]
+    environment: {<<: *env, INSTANCE_ID: relay-a}
+  lab5-projector-a:
+    <<: *worker
+    command: ["node","dist/projector/main.js"]
+    environment: {<<: *env, INSTANCE_ID: projector-a}
+  lab5-projector-b:
+    <<: *worker
+    command: ["node","dist/projector/main.js"]
+    environment: {<<: *env, INSTANCE_ID: projector-b}
+volumes:
+  pg_outbox:
+  kafka_logs:

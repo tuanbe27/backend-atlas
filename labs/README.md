@@ -9,7 +9,7 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | 2 | Webhook | done (raw-body HMAC + rotation, durable inbox, semantic diff, DLQ replay) |
 | 3 | RabbitMQ | planned |
 | 4 | [Redis concurrency](redis-concurrency/README.md) | done (cache-aside, stampede, fencing, token bucket) |
-| 5 | Kafka + Outbox | planned |
+| 5 | [Kafka + Outbox](kafka-outbox/README.md) | done (outbox, key order, groups, DLT, compaction) |
 | 6 | Reporting pipeline | planned |
 | 7 | Elasticsearch | planned |
 | 8 | [Safe rollout](safe-rollout/README.md) | done (stable flags, HMAC provider, single-flight refresh, canary/rollback) |
