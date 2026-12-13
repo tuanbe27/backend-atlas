@@ -32,7 +32,8 @@ export async function watermarks(topic: string) {
 export async function offsets(topic: string, groupId: string) {
   const known = await admin.listGroups();
   if (known.errors.length) throw known.errors[0];
-  const values = known.groups.some(g => g.groupId === groupId)
+  const exists = known.groups.some(g => g.groupId === groupId);
+  const values = exists
     ? (await admin.fetchOffsets({ groupId, topics: [{ topic, partitions: [0, 1, 2] }] }))[0].partitions : [];
   const marks = await watermarks(topic);
   if (marks.length !== 3) throw new Error('Missing partitions');
@@ -42,16 +43,22 @@ export async function offsets(topic: string, groupId: string) {
     const offset = value && Number(value.offset) >= 0 ? Number(value.offset) : null;
     return { partition, offset, lag: highWatermark - (offset ?? 0) };
   });
-  return { marks, committed, lag: committed.reduce((n, c) => n + c.lag, 0) };
+  return { exists, marks, committed, lag: committed.reduce((n, c) => n + c.lag, 0) };
 }
 
 export async function kafkaSnapshot(id: string, replay: boolean) {
   const n = names(id);
   const groupId = replay ? n.replay : n.group;
-  const { marks, committed, lag } = await offsets(n.topic, groupId);
+  const { exists, marks, committed, lag } = await offsets(n.topic, groupId);
+  const group = exists ? (await admin.describeGroups([groupId])).groups[0] : undefined;
+  if (group?.error) throw group.error;
+  if (exists && !group?.members) throw new Error('Incomplete Kafka group description');
+  const members = (group?.members ?? []).map(member => ({
+    instanceId: member.clientId, partitions: member.assignment.topicPartitions.map(p => p.partition),
+  }));
   return {
     topics: [{ name: n.topic, partitions: marks }, { name: n.dlt, partitions: await watermarks(n.dlt) }],
     // Manual assignment: Kafka stores the group's offsets but has no subscribed members.
-    group: { id: groupId, members: [], committed }, lag,
+    group: { id: groupId, members, committed }, lag,
   };
 }

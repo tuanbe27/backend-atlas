@@ -28,7 +28,9 @@ export async function observe(id: string) {
     const copying = replay ||= event.type === 'reindex_started';
     pending = pending.then(async () => {
       if (failure) return;
-      const snapshot = await state(id, event.productId as string | undefined, copying);
+      const products = typeof event.productId === 'string' ? [event.productId] :
+        (event.results as { productId?: string }[] | undefined)?.flatMap(r => r.productId ? [r.productId] : []);
+      const snapshot = await state(id, products, copying);
       steps.push({ event, ...snapshot });
     }).catch(error => { failure = error; });
   });
@@ -62,9 +64,9 @@ export async function observe(id: string) {
           gitSha, ciRunUrl: process.env.CI_RUN_URL || null, runId: id, recordedAt: new Date().toISOString(),
           snapshotTiming: 'Read after LISTEN/NOTIFY receipt; serial snapshots may be ahead of the event.',
           snapshotScope: {
-            es: 'Active counts per index; matching product when present or at most 20 documents per index.',
+            es: 'Active counts per index; prefer event product IDs, cap at 20 documents total.',
             kafka: 'Topic high watermarks and committed offsets of active group (replay group during copy).',
-            db: 'DLT records for this run; run_metrics shown in metrics.',
+            db: 'Run metadata (without fault hooks) and DLT records; run_metrics shown in metrics.',
           },
           steps,
         }) + '\n';

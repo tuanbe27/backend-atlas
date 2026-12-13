@@ -33,7 +33,7 @@ export async function drain(id: string, phase: string) {
       const next = new Map<number, number>();
       for (const m of messages) next.set(m.partition, m.offset + 1);
       const positions = [...next].map(([partition, offset]) => ({ topic: n.topic, partition, offset }));
-      await bulk(id, replay ? n.v2 : n.write, messages, replay);
+      await bulk(id, replay ? n.v2 : n.write, messages, replay, group);
       if (!replay && await takeFault(id, 'indexer-crash-after-bulk')) process.kill(process.pid, 'SIGKILL');
       c.commitSync(positions);
       await emit(id, 'offset_committed', { group, positions, size });

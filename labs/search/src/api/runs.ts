@@ -51,7 +51,9 @@ export function createRun() {
 
 async function work(id: string, phase: 'v1' | 'v2' | 'replay') {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const child = spawn(process.execPath, ['dist/indexer/main.js', id, phase], { stdio: 'inherit' });
+    const child = spawn(process.execPath, ['dist/indexer/main.js', id, phase], {
+      stdio: 'inherit', env: { ...process.env },
+    });
     const result = await new Promise<{ code: number|null; signal: string|null }>((resolve, reject) => {
       child.once('error', reject);
       child.once('exit', (code, signal) => resolve({ code, signal }));

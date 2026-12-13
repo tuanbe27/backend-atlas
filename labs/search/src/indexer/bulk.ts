@@ -14,7 +14,7 @@ async function deadLetter(id: string, change: Envelope, partition: number, offse
   await emit(id, 'dlt_written', { partition, offset, productId: change.productId, attempts, reason });
 }
 
-export async function bulk(id: string, index: string, records: Message[], replay: boolean) {
+export async function bulk(id: string, index: string, records: Message[], replay: boolean, group: string) {
   const max = limit('MAX_ATTEMPTS', 3);
   const batch = records.map(({ partition, offset, value }) => {
     const change: Envelope = JSON.parse(value!.toString());
@@ -59,7 +59,7 @@ export async function bulk(id: string, index: string, records: Message[], replay
     if (pending.length) {
       const n = names(id);
       const active = await es.count({ index, query: { term: { status: 'active' } } });
-      const positions = await offsets(n.topic, replay ? n.replay : n.group);
+      const positions = await offsets(n.topic, group);
       await emit(id, 'indexer_retry', {
         index, size: pending.length, attempt: attempt + 1, active: active.count, lag: positions.lag,
       });
