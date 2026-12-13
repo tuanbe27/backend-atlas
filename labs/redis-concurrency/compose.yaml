@@ -1,0 +1,82 @@
+name: backend-atlas-redis
+
+services:
+  lab4-api:
+    build: .
+    profiles: ["redis"]
+    ports:
+      - "127.0.0.1:3003:3003"
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgres://atlas:atlas@postgres:5432/atlas_redis
+      REDIS_URL: redis://redis:6379
+      LAB_MODE: ${LAB_MODE:-false}
+      RUN_TTL_MINUTES: ${RUN_TTL_MINUTES:-30}
+      SLOW_QUERY_MS: ${SLOW_QUERY_MS:-300}
+      CACHE_TTL_MS: ${CACHE_TTL_MS:-30000}
+      REBUILD_LOCK_MS: ${REBUILD_LOCK_MS:-1000}
+      REBUILD_WAIT_MS: ${REBUILD_WAIT_MS:-2000}
+      SYNC_LOCK_MS: ${SYNC_LOCK_MS:-1000}
+      SYNC_WORK_MS: ${SYNC_WORK_MS:-100}
+      BUCKET_CAPACITY: ${BUCKET_CAPACITY:-40}
+      BUCKET_REFILL_PER_SEC: ${BUCKET_REFILL_PER_SEC:-2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["redis"]
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: atlas
+      POSTGRES_DB: atlas_redis
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "atlas", "-d", "atlas_redis"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6381:6379"
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
