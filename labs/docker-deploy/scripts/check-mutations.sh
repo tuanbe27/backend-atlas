@@ -31,6 +31,7 @@ for n in 2 3 4 7 8; do
     tail -60 check.log
     exit 1
   fi
+  if [[ "$n" != 7 && ! -f "measurements/T$n.json" ]]; then tail -50 check.log; exit 1; fi
   if [[ "$n" == 7 ]]; then
     grep -F 'test ! -e /inputs/.env' check.log | tail -1
   else

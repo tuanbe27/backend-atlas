@@ -64,7 +64,7 @@ test('T3: docker stop drains a real two-second order via init and direct Node', 
 });
 
 test('T4: Compose waits for healthy Postgres, only readiness depends on DB', async () => {
-  await compose('down', '-v');
+  if (fs.existsSync(path.join(context, 'override.json'))) await compose('down', '-v');
   const { id, origin } = await start();
   const pg = await compose('ps', '-q', 'postgres');
   const healthy = (await inspect(pg)).State.Health.Log.find(line => line.ExitCode === 0).End;
