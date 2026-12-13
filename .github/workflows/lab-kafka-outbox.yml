@@ -1,0 +1,75 @@
+name: lab-kafka-outbox
+on:
+  push:
+    branches: [main]
+    paths: ['labs/kafka-outbox/**', '.github/workflows/lab-kafka-outbox.yml']
+  pull_request:
+    paths: ['labs/kafka-outbox/**', '.github/workflows/lab-kafka-outbox.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: labs/kafka-outbox
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/kafka-outbox/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Export and check all six traces
+        run: npm run trace:export
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-kafka-outbox
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-kafka-outbox
+          path: ${{ runner.temp }}/trace-fixtures-kafka-outbox/*.json
+          if-no-files-found: error
+
+  t9-consecutive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/kafka-outbox/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Ten consecutive real cleaner runs, no retries
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npx jest --runInBand --runTestsByPath src/compaction.integration.test.ts
+            echo "T9 consecutive pass $i/10"
+          done
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: docker compose --profile kafka up -d --build
+      - run: bash scripts/compose-smoke.sh
+      - if: failure()
+        run: docker compose --profile kafka logs --tail=60
+      - if: always()
+        run: docker compose --profile kafka down -v
