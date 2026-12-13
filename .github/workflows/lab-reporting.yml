@@ -35,6 +35,20 @@ jobs:
           name: trace-fixtures-reporting
           path: ${{ runner.temp }}/trace-fixtures-reporting/*.json
           if-no-files-found: error
+  mutations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/reporting/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Prove eight independent mutations against real containers
+        run: node scripts/check-mutations.cjs
   timing-consecutive:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
