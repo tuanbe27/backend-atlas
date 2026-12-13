@@ -1,0 +1,2850 @@
+{
+  "schemaVersion": 1,
+  "lab": "rabbitmq",
+  "fixtureId": "rq-ordering",
+  "gitSha": "430f42dc51535dd59f8a43996583158f78640c34",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49178251531",
+  "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+  "test": {
+    "file": "labs/rabbitmq/src/rabbitmq.integration.test.ts",
+    "name": "T7 ordered baseline and out-of-order completion when a held delivery is requeued"
+  },
+  "snapshotTiming": "read-after-event-received; broker management counters are sampled asynchronously",
+  "recordedAt": "2026-12-13T23:23:34.557Z",
+  "steps": [
+    {
+      "event": {
+        "messageId": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "published",
+        "ts": "2026-12-13T23:23:29.643Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 1,
+            "confirmed": 0,
+            "unroutable": 0,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 1,
+        "confirmed": 0,
+        "unroutable": 0,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:29.648Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "published",
+        "ts": "2026-12-13T23:23:29.651Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:29.654Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "published",
+        "ts": "2026-12-13T23:23:29.656Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:29.658Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+        "queue": "email.0f486475",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [],
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:29.911Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+        "queue": "email.0f486475",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:29.920Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+        "queue": "email.0f486475",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [],
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:29.928Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+        "queue": "email.0f486475",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:29.936Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+        "queue": "email.0f486475",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [],
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:29.937Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+        "queue": "email.0f486475",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:29.941Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1172b2dd-f607-41fc-a076-84fc730ac554",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "published",
+        "ts": "2026-12-13T23:23:30.106Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1172b2dd-f607-41fc-a076-84fc730ac554",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:30.108Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "04eeeedb-9b32-4228-b0d9-596522539c07",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "published",
+        "ts": "2026-12-13T23:23:30.111Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "04eeeedb-9b32-4228-b0d9-596522539c07",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:30.114Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "7922aaf3-5938-460c-b1a9-3664516f6585",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "published",
+        "ts": "2026-12-13T23:23:30.117Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "7922aaf3-5938-460c-b1a9-3664516f6585",
+        "routingKey": "order.created.email",
+        "exchange": "notify.0f486475",
+        "instanceId": "api",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:30.119Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "1172b2dd-f607-41fc-a076-84fc730ac554",
+        "queue": "email.0f486475",
+        "instanceId": "test-reader",
+        "redelivered": false,
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:30.123Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "04eeeedb-9b32-4228-b0d9-596522539c07",
+        "queue": "email.0f486475",
+        "requeue": true,
+        "instanceId": "test-reader",
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "nacked",
+        "ts": "2026-12-13T23:23:30.124Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "7922aaf3-5938-460c-b1a9-3664516f6585",
+        "queue": "email.0f486475",
+        "instanceId": "test-reader",
+        "redelivered": false,
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:30.125Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "04eeeedb-9b32-4228-b0d9-596522539c07",
+        "queue": "email.0f486475",
+        "instanceId": "test-reader",
+        "redelivered": true,
+        "runId": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:30.226Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14"
+          },
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "9",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "2ee6d928-eb5b-4877-bef7-3b6306e51f14",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.916Z"
+          },
+          {
+            "id": "10",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "61d15945-8478-4bd9-897e-b39df4bfbc01",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.933Z"
+          },
+          {
+            "id": "11",
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "queue_name": "email.0f486475",
+            "message_id": "1475af45-5dc2-4747-bd08-0d8991d7544a",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:29.939Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+            "published": 6,
+            "confirmed": 6,
+            "unroutable": 0,
+            "delivered": 3,
+            "acked": 3,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 1
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "0f486475-52e0-4ef8-a18f-959bba367dfe",
+        "published": 6,
+        "confirmed": 6,
+        "unroutable": 0,
+        "delivered": 3,
+        "acked": 3,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 1
+      },
+      "rabbit": [
+        {
+          "name": "audit.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.0f486475.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.0f486475",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    }
+  ]
+}

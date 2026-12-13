@@ -1,0 +1,1736 @@
+{
+  "schemaVersion": 1,
+  "lab": "rabbitmq",
+  "fixtureId": "rq-retry-parking",
+  "gitSha": "430f42dc51535dd59f8a43996583158f78640c34",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49178251531",
+  "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+  "test": {
+    "file": "labs/rabbitmq/src/rabbitmq.integration.test.ts",
+    "name": "T4 retries after real TTL expiry then parks at the configured attempt limit"
+  },
+  "snapshotTiming": "read-after-event-received; broker management counters are sampled asynchronously",
+  "recordedAt": "2026-12-13T23:23:29.416Z",
+  "steps": [
+    {
+      "event": {
+        "messageId": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+        "routingKey": "order.created.email",
+        "exchange": "notify.e4f39e22",
+        "instanceId": "api",
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "published",
+        "ts": "2026-12-13T23:23:24.501Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 1,
+            "confirmed": 0,
+            "unroutable": 0,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 1,
+        "confirmed": 0,
+        "unroutable": 0,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+        "routingKey": "order.created.email",
+        "exchange": "notify.e4f39e22",
+        "instanceId": "api",
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:24.506Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "routingKey": "order.created.email",
+        "exchange": "notify.e4f39e22",
+        "instanceId": "api",
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "published",
+        "ts": "2026-12-13T23:23:24.511Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "routingKey": "order.created.email",
+        "exchange": "notify.e4f39e22",
+        "instanceId": "api",
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:24.515Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:24.818Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "nextAttempt": 2,
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "retry_scheduled",
+        "ts": "2026-12-13T23:23:24.832Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:24.839Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 1,
+        "nextAttempt": 2,
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "retry_scheduled",
+        "ts": "2026-12-13T23:23:24.885Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 2,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [
+          {
+            "queue": "retry.e4f39e22.1",
+            "reason": "expired",
+            "count": 1
+          }
+        ],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:25.080Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 2,
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "acked",
+        "ts": "2026-12-13T23:23:25.085Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 2,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [
+          {
+            "queue": "retry.e4f39e22.1",
+            "reason": "expired",
+            "count": 1
+          }
+        ],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:25.139Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 2,
+        "nextAttempt": 3,
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "retry_scheduled",
+        "ts": "2026-12-13T23:23:25.147Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 3,
+        "redelivered": false,
+        "deliveryCount": 0,
+        "xDeath": [
+          {
+            "queue": "retry.e4f39e22.2",
+            "reason": "expired",
+            "count": 1
+          }
+        ],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "delivered",
+        "ts": "2026-12-13T23:23:25.896Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "email.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "attempt": 3,
+        "requeue": false,
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "nacked",
+        "ts": "2026-12-13T23:23:25.899Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "parking.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "xDeath": [
+          {
+            "queue": "email.e4f39e22",
+            "reason": "rejected",
+            "count": 1
+          },
+          {
+            "queue": "retry.e4f39e22.2",
+            "reason": "expired",
+            "count": 1
+          }
+        ],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "dead_lettered",
+        "ts": "2026-12-13T23:23:25.900Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf6947a4-743b-484c-876b-2dfdcd6f3d1d",
+        "queue": "parking.e4f39e22",
+        "routingKey": "order.created.email",
+        "instanceId": "consumer-a",
+        "xDeath": [
+          {
+            "queue": "email.e4f39e22",
+            "reason": "rejected",
+            "count": 1
+          },
+          {
+            "queue": "retry.e4f39e22.2",
+            "reason": "expired",
+            "count": 1
+          }
+        ],
+        "runId": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "type": "parked",
+        "ts": "2026-12-13T23:23:25.901Z"
+      },
+      "db": {
+        "processed_messages": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7"
+          }
+        ],
+        "notifications_sent": [
+          {
+            "id": "8",
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "queue_name": "email.e4f39e22",
+            "message_id": "69aa0051-7c35-45d6-a69c-4f9f38b93da7",
+            "routing_key": "order.created.email",
+            "sent_at": "2026-12-13T23:23:25.083Z"
+          }
+        ],
+        "rabbit_metrics": [
+          {
+            "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+            "published": 2,
+            "confirmed": 2,
+            "unroutable": 0,
+            "delivered": 5,
+            "acked": 1,
+            "nacked": 1,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 3,
+            "dead_lettered": 1,
+            "parked": 1,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "e4f39e22-9103-4431-be7a-035aa3fcefe6",
+        "published": 2,
+        "confirmed": 2,
+        "unroutable": 0,
+        "delivered": 5,
+        "acked": 1,
+        "nacked": 1,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 3,
+        "dead_lettered": 1,
+        "parked": 1,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "email.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 1
+        },
+        {
+          "name": "retry.e4f39e22.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.e4f39e22.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.e4f39e22",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    }
+  ]
+}
