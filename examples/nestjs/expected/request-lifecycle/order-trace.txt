@@ -1,0 +1,6 @@
+middleware
+guard
+interceptor before
+pipe
+handler 42
+interceptor after

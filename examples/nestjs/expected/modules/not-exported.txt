@@ -1,0 +1,2 @@
+UnknownDependenciesException
+Nest can't resolve dependencies of the Orders (?). Please make sure that the argument Catalog at index [0] is available in the App module.

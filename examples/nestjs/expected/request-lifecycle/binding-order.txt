@@ -1,0 +1,4 @@
+global
+controller
+method
+status 200

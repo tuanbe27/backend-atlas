@@ -1,0 +1,5 @@
+onModuleInit
+onApplicationBootstrap
+onModuleDestroy
+beforeApplicationShutdown
+onApplicationShutdown

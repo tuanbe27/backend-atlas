@@ -1,0 +1,41 @@
+name: examples-nestjs
+
+on:
+  pull_request:
+    paths:
+      - 'examples/nestjs/**'
+      - '.github/workflows/examples-nestjs.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'examples/nestjs/**'
+      - '.github/workflows/examples-nestjs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  examples-nestjs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/nestjs
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: examples/nestjs/package-lock.json
+      - run: npm ci
+      - name: Run every compiled example ten consecutive times
+        shell: bash
+        run: |
+          set -euo pipefail
+          for run in {1..10}; do
+            echo "::group::Run $run/10"
+            npm test
+            echo "::endgroup::"
+            echo "Run $run/10 passed" >> "$GITHUB_STEP_SUMMARY"
+          done

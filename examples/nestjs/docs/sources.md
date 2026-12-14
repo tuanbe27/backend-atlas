@@ -1,0 +1,18 @@
+# ADR 0001: compile and observe NestJS examples
+
+**Decision.** Use TypeScript 5.9.3 with legacy decorators and emitted metadata, NestJS 11.2.12 and Node 24. Run the exact files in isolated processes. Assertions compare observations rather than reconstructing framework behavior. These English-language documentation pages are live; the lockfile fixes what the examples execute.
+
+| Observation and scope | Official NestJS source | Read (UTC+7) |
+|---|---|---|
+| Middleware precedes guards (global, controller, method), then inbound interceptors, pipes and the handler. A throwing pipe skips the interceptor's success callback; an applicable filter handles the uncaught error. This does not rule out an interceptor error handler. | [Request lifecycle](https://docs.nestjs.com/faq/request-lifecycle) | 2026-12-15 |
+| A token can resolve a value, class or factory with injected inputs. An existing singleton registered under another token is the same object, not another allocation. | [Custom providers](https://docs.nestjs.com/fundamentals/custom-providers) | 2026-12-15 |
+| Request scope propagates to the consuming controller. Transient instances belong to consumers: here two singleton consumers get two stamps across three requests. It is not a count per HTTP request. | [Injection scopes](https://docs.nestjs.com/fundamentals/injection-scopes) | 2026-12-15 |
+| Importing a module alone cannot expose its private provider. Export it; a global module registered once exposes its exports even without a local import. | [Modules](https://docs.nestjs.com/modules) | 2026-12-15 |
+| An asynchronous options factory can inject a token. One registration in this example resolves once. The builder names the registration method and maps an extra flag onto the module, not the injected options. | [Dynamic modules](https://docs.nestjs.com/fundamentals/dynamic-modules) | 2026-12-15 |
+| Mutually dependent providers can defer both references, but constructor order is unspecified. Extracting shared work into a third service removes the cycle. The failure case uses symbol tokens so it reaches the Nest container. | [Circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency) | 2026-12-15 |
+| A guard reads typed metadata with Reflector. Given method then class, override returns the first defined value; array merge concatenates in target order. | [Execution context](https://docs.nestjs.com/fundamentals/execution-context) | 2026-12-15 |
+| A custom parameter decorator extracts a value from the HTTP request. Composing the route and cache header with one decorator does not establish identity. | [Custom decorators](https://docs.nestjs.com/custom-decorators) | 2026-12-15 |
+| Initialization precedes bootstrap. Explicit close runs destroy, before-shutdown and shutdown in order. Process signal listeners require opt-in; the Linux pair checks a single active request with connection close, not arbitrary keep-alive connections. | [Lifecycle events](https://docs.nestjs.com/fundamentals/lifecycle-events) | 2026-12-15 |
+| Test module overrides replace a provider and guard before compilation. A mock factory fills a missing dependency. Creating an HTTP application and listening is separate from compiling the module. | [Testing](https://docs.nestjs.com/fundamentals/testing) | 2026-12-15 |
+
+No ordering discrepancy was found for the request, metadata or explicit-close traces. The two initialization error texts are observations for the pinned version, not a public API; compare only the error class and first message line. The numeric counts describe these dependency graphs, not general limits.
