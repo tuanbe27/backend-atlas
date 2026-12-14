@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { randomBytes } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import os, { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { GenericContainer, Wait } from 'testcontainers';
@@ -72,8 +72,10 @@ export async function fixture() {
     const directory = await new Directory(initial).start();
     cleanup.push(() => directory.stop());
     const url = `mongodb://${directory.getHost()}:${directory.getMappedPort(27017)}/lab12`;
+    // Jest's CommonJS VM cannot run the driver's dynamic import of os. Supply the real Node module.
+    const runtimeAdapters = { os };
     const bootstrap = new MongoClient(url, {
-      authSource: 'admin', auth: { username: 'bootstrap', password: initial }, directConnection: true,
+      runtimeAdapters, authSource: 'admin', auth: { username: 'bootstrap', password: initial }, directConnection: true,
     });
     const credentials = { account: 'reader', password: temporary() };
     const password = temporary();
@@ -84,7 +86,7 @@ export async function fixture() {
       await mongo.command({ createUser: 'read_only', pwd: password, roles: [{ role: 'read', db: 'lab12' }] });
     } finally { await bootstrap.close(); }
     const mongo = new MongoClient(url, {
-      authSource: 'lab12', auth: { username: 'read_only', password }, directConnection: true,
+      runtimeAdapters, authSource: 'lab12', auth: { username: 'read_only', password }, directConnection: true,
     });
     cleanup.push(() => mongo.close());
     await mongo.connect();
