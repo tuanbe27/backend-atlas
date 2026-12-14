@@ -23,6 +23,25 @@ uses an administrator. The API receives a separate, restricted database pool.
 | [T8](test/authz.integration.test.ts#L143) | Only an approved HTTPS origin with exclusively public DNS classifications reaches a pinned fake reader. Any redirect is refused. |
 | [T9](test/authz.integration.test.ts#L170) | A success and a denial each emit a JSON decision without authorization headers, tokens, email or exception text. |
 
+## Negative controls
+
+A passing defended test could pass for the wrong reason, for example because the
+fixture data happen not to overlap. [The controls](test/negative-control.integration.test.ts)
+remove or bypass one layer at a time, on the same synthetic data and disposable
+database, and show what that layer prevents. They change nothing in `src/`.
+
+| Control | Layer removed or bypassed | What happens without it |
+|---|---|---|
+| C1 → T1 | Tenant taken from the verified token | A shop chosen by the client reads another shop's order |
+| C2 → T2 | Per-transaction `app.shop_id` | With no context nothing is visible; with the wrong context the policy shows that shop's rows. RLS trusts the setting completely |
+| C3 → T3 | Server-side role guard | The database grant allows the update, so a staff refund succeeds |
+| C4 → T4 | Claim checks (`aud`, `iss`, `exp`, `nbf`, tenant) | Every rejected token still has a valid signature |
+| C5 → T5 | Transport that honours `redirect: 'manual'` | A key from the redirected source makes a foreign signer trusted |
+| C6 → T6 | Clock window and receipt key | A 301 s old delivery is accepted; a replay carries the same valid MAC |
+| C7 → T7 | Field allowlist | Spreading the body over the identity yields `role: owner` |
+| C8 → T8 | Destination policy in `imageSize` | The transport itself reads from a private destination |
+| C9 → T9 | Minimal audit fields | A logger that serializes headers writes the bearer token |
+
 ## Run
 
 Use Node 24, npm 11 and Docker. From this directory:
