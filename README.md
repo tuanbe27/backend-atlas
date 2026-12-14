@@ -28,6 +28,7 @@ The sizing model and the two local measurements are reported separately.
 | 4 | [Redis concurrency](labs/redis-concurrency/README.md) | Reproduce a cache stampede, an expired lease or a rate-limit burst. |
 | 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | **Learning lab** (Học thêm). This outbox exercise does not represent production Kafka experience. |
 | 6 | [Reporting pipeline](labs/reporting/README.md) | Replay a duplicate, deliver an event after its hour is finalized, or skip messages and watch the backfill. |
+| 7 | [Elasticsearch](labs/search/README.md) | **Learning lab** (Học thêm). Index from Kafka with external versions, search without Vietnamese diacritics and swap an alias. Not production Elasticsearch experience. |
 | 8 | [Safe rollout](labs/safe-rollout/README.md) | Migrate a canary group, race token refreshes and stop the rollout. |
 | 9 | [Docker deployment](labs/docker-deploy/README.md) | **Foundation lab** (Nền tảng). Compare a naive and a multi-stage image: size, SIGTERM handling, readiness and network isolation. |
 
@@ -59,6 +60,7 @@ Each runbook above has the lab-specific setup, failure triggers and cleanup step
 - [Safe rollout](labs/safe-rollout/docs/failure-scenarios.md) uses a fake Shopify service. Rollback stops new conversions rather than reversing existing ones.
 - [Reporting](labs/reporting/docs/failure-scenarios.md) simulates BigQuery with a PostgreSQL schema and buckets revenue by UTC hour.
 - [Docker](labs/docker-deploy/docs/failure-scenarios.md) measures Compose on a shared CI runner, without Kubernetes probes, image signing or CVE scanning.
+- [Elasticsearch](labs/search/docs/failure-scenarios.md) runs one node without replicas. Vietnamese search folds diacritics but does not segment words.
 
 ## Repository layout
 
