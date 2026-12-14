@@ -1,6 +1,6 @@
 # Backend Atlas
 
-[Replay 21 failure scenarios from Labs 1, 2, 4, 5 and 8](https://atlas.tuanbe27.cv/) or run the TypeScript integration tests against real containers.
+[Replay 26 failure scenarios from Labs 1–8](https://atlas.tuanbe27.cv/) or run the TypeScript integration tests against real containers.
 
 [![Lab 4: PostgreSQL rejects a late write after a Redis lease expires](docs/media/atlas-web.png)](https://atlas.tuanbe27.cv/labs/redis-concurrency/#l4-fencing/4)
 
