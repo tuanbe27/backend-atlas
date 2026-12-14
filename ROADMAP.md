@@ -13,7 +13,7 @@ Mục tiêu: một project vừa **khoe kỹ năng backend** (đúng với CV: N
 | Mục | Đề xuất | Lý do |
 |---|---|---|
 | Ngôn ngữ chính | **Node.js + TypeScript (NestJS)** | Khớp CV 7 năm. Nhà tuyển dụng đọc CV Node mà repo là Java thì lệch. (Mock trước ghi Java — đổi lại.) |
-| Ngôn ngữ học thêm | Go (gateway / rate limiter), Python (data pipeline) — **tuỳ chọn, làm sau** | Học thêm, không bắt buộc cho CV |
+| Ngôn ngữ mở rộng | Go (gateway / rate limiter), Python (data pipeline) — **tuỳ chọn, làm sau** | Mở rộng |
 | Đề tài nghiệp vụ | **Mini Shopify app backend**: OAuth/install → webhook → queue → worker → report | CV mới nhấn mạnh "5+ năm Shopify apps, end-to-end trên App Store" — demo đúng mảng đó là mạnh nhất |
 | Repo | `tuanbe27/backend-atlas`, public, monorepo `/backend /web /content /infra` | |
 | Domain | `atlas.tuanbe27.cv` (web), `api.tuanbe27.cv` (backend) | |
@@ -99,7 +99,7 @@ Chủ đề chung không có kinh nghiệm riêng (DNS, CDN, CAP, consensus, sha
 | B8 | Sharding, hotspot, consistent hashing | |
 | B9 | Unique ID trong hệ phân tán (UUIDv7, Snowflake) | |
 | ⭐B10 | Data warehouse: batch load BigQuery, partition/cluster, chi phí query | Batched BigQuery delivery |
-| B11 | Search với Elasticsearch: mapping, analyzer, sync từ DB | Học thêm |
+| B11 | Search với Elasticsearch: mapping, analyzer, sync từ DB | Mở rộng |
 
 ### C. Async & Service Communication
 | # | Bài | Gắn với kinh nghiệm CV |
@@ -256,11 +256,11 @@ Mỗi chủ đề ⭐ có một **lab**: code chạy thật + kịch bản lỗi
 |---|---|---|---|
 | 1 | **Queue & Retry** — BullMQ trước, SQS (ElasticMQ) sau | Khớp CV | retry/backoff, DLQ + redrive, idempotent consumer; BullMQ: lock/stalled job; SQS: visibility timeout |
 | 2 | **Webhook** | Khớp CV | verify HMAC, xử lý trùng, trả 200 nhanh rồi đẩy vào queue |
-| 3 | **RabbitMQ** | Học thêm (hay bị hỏi) | exchange direct/topic/fanout, routing key, ack/nack, prefetch, DLX, quorum queue |
+| 3 | **RabbitMQ** | Mở rộng | exchange direct/topic/fanout, routing key, ack/nack, prefetch, DLX, quorum queue |
 | 4 | **Redis concurrency** | Khớp CV | cache-aside, stampede, distributed lock, token bucket |
-| 5 | **Kafka + Outbox** | Học thêm (hay bị hỏi) | topic/partition, consumer group, offset & rebalance, thứ tự theo key, at-least-once vs exactly-once, compaction; outbox → Kafka giải dual-write |
+| 5 | **Kafka + Outbox** | Mở rộng | topic/partition, consumer group, offset & rebalance, thứ tự theo key, at-least-once vs exactly-once, compaction; outbox → Kafka giải dual-write |
 | 6 | **Reporting pipeline** | Khớp CV | đọc event từ Kafka, chống đếm trùng, event đến muộn, TimescaleDB, batch BigQuery, gap recovery |
-| 7 | **Elasticsearch** | Học thêm (hay bị hỏi) | mapping, analyzer (có tiếng Việt), inverted index, scoring, đồng bộ từ Kafka/CDC, reindex không downtime bằng alias, ILM |
+| 7 | **Elasticsearch** | Mở rộng | mapping, analyzer (có tiếng Việt), inverted index, scoring, đồng bộ từ Kafka/CDC, reindex không downtime bằng alias, ILM |
 | 8 | **Safe rollout** | Khớp CV | feature flag, canary, rollback (mô phỏng token migration) |
 | 9 | **Docker deployment** | Nền tảng | multi-stage, network, volume, healthcheck vs readiness |
 
@@ -404,7 +404,7 @@ Chốt ngày 14/12/2026. Bản chi tiết (nguồn đã kiểm, checklist trư�
 | Loại lab | Lab | Public | Khoá |
 |---|---|---|---|
 | Khớp CV | 1, 2, 4, 6, 8 | Code, test, ADR, replay đầy đủ, bài thiết kế mẫu (`docs/designs/`). Lên README mục "What this proves" | Bài tập biến thể, câu hỏi đào sâu, câu trả lời mẫu |
-| Học thêm | 3, 5, 7 | Code (gắn nhãn "Học thêm"), một trang "cách hoạt động", có thể kèm 1 scenario replay mẫu | Các scenario còn lại, bài thiết kế, bài luyện |
+| Mở rộng | 3, 5, 7 | Code, một trang "cách hoạt động" và 2 kịch bản phát lại cho mỗi lab | Các scenario còn lại, bài thiết kế, bài luyện |
 | Nền tảng | 9 | Code. Chỉ lên "Khớp CV" khi có việc làm thật kèm bằng chứng | – |
 
 - **Bộ luyện mẫu miễn phí:** Lab 1 (dự đoán → replay → trả lời → tự chấm).

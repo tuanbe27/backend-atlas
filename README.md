@@ -25,13 +25,13 @@ The sizing model and the two local measurements are reported separately.
 |---|---|---|
 | 1 | [Queue & Retry](labs/queue-retry/README.md) | Kill a worker after a write, retry with backoff or redrive a dead letter. |
 | 2 | [Shopify Webhook Pipeline](labs/webhook/README.md) | Sign the raw body, interrupt enqueue and recover the pending delivery. |
-| 3 | [RabbitMQ](labs/rabbitmq/README.md) | **Learning lab** (Học thêm). Route notifications, redeliver after a crash and dead-letter a poison message. Not production RabbitMQ experience. |
+| 3 | [RabbitMQ](labs/rabbitmq/README.md) | Route notifications, redeliver after a crash and dead-letter a poison message. |
 | 4 | [Redis concurrency](labs/redis-concurrency/README.md) | Reproduce a cache stampede, an expired lease or a rate-limit burst. |
-| 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | **Learning lab** (Học thêm). This outbox exercise does not represent production Kafka experience. |
+| 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | Crash the relay after Kafka acknowledges a write, then check that replaying the event counts the sale only once. |
 | 6 | [Reporting pipeline](labs/reporting/README.md) | Replay a duplicate, deliver an event after its hour is finalized, or skip messages and watch the backfill. |
-| 7 | [Elasticsearch](labs/search/README.md) | **Learning lab** (Học thêm). Index from Kafka with external versions, search without Vietnamese diacritics and swap an alias. Not production Elasticsearch experience. |
+| 7 | [Elasticsearch](labs/search/README.md) | Index from Kafka with external versions, search without Vietnamese diacritics and swap an alias. |
 | 8 | [Safe rollout](labs/safe-rollout/README.md) | Migrate a canary group, race token refreshes and stop the rollout. |
-| 9 | [Docker deployment](labs/docker-deploy/README.md) | **Foundation lab** (Nền tảng). Compare a naive and a multi-stage image: size, SIGTERM handling, readiness and network isolation. |
+| 9 | [Docker deployment](labs/docker-deploy/README.md) | Compare a naive and a multi-stage image: size, SIGTERM handling, readiness and network isolation. |
 
 ## Run locally
 

@@ -1,6 +1,6 @@
 # Lab 7 — Elasticsearch: tìm catalog tiếng Việt
 
-Lab học thêm, **chạy cục bộ**, dữ liệu giả định. Kafka lưu lịch sử, Elasticsearch là bản chiếu tìm kiếm, không phải cơ sở dữ liệu chính. Không phụ thuộc Lab 5 đang chạy. Không triển khai cấu hình này lên Internet.
+Lab mô phỏng tìm kiếm trên một danh mục sản phẩm giả định với một node Elasticsearch **chạy cục bộ**. Kafka lưu lịch sử, Elasticsearch là bản chiếu tìm kiếm, không phải cơ sở dữ liệu chính. Không phụ thuộc Lab 5 đang chạy. Không triển khai cấu hình này lên Internet.
 
 ## Chạy thử
 

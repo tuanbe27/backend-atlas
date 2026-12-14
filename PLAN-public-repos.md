@@ -60,11 +60,11 @@ labs/<lab>/
 |---|---|---|---|
 | 1 | Queue & Retry (BullMQ trước, SQS qua ElasticMQ sau) | Khớp CV | retry/backoff, DLQ + redrive, idempotent consumer; BullMQ lock/stalled ≠ SQS visibility timeout |
 | 2 | Webhook (kiểu Shopify) | Khớp CV | verify HMAC, xử lý trùng, trả 200 nhanh rồi đẩy queue |
-| 3 | RabbitMQ | Học thêm | exchange, routing key, ack/nack, prefetch, DLX, quorum queue |
+| 3 | RabbitMQ | Mở rộng | exchange, routing key, ack/nack, prefetch, DLX, quorum queue |
 | 4 | Redis concurrency | Khớp CV | cache-aside, stampede, distributed lock, token bucket |
-| 5 | Kafka + Outbox | Học thêm | partition, consumer group, offset/rebalance, thứ tự theo key, outbox giải dual-write |
+| 5 | Kafka + Outbox | Mở rộng | partition, consumer group, offset/rebalance, thứ tự theo key, outbox giải dual-write |
 | 6 | Reporting pipeline | Khớp CV | chống đếm trùng, event đến muộn, TimescaleDB, batch BigQuery, gap recovery |
-| 7 | Elasticsearch | Học thêm | mapping, analyzer tiếng Việt, đồng bộ từ Kafka/CDC, reindex không downtime bằng alias |
+| 7 | Elasticsearch | Mở rộng | mapping, analyzer tiếng Việt, đồng bộ từ Kafka/CDC, reindex không downtime bằng alias |
 | 8 | Safe rollout | Khớp CV | feature flag, canary, rollback (mô phỏng migration token Shopify) |
 | 9 | Docker deployment | Nền tảng | multi-stage, network, volume, healthcheck vs readiness |
 
@@ -110,7 +110,7 @@ Lát cắt dọc: sớm có luồng thật + bài học trên web để kiểm c
 4. Hoàn thiện lab 1: kịch bản lỗi, test assert DB, ADR, load test, bảo vệ demo, docs — tổng lab 1 ~24–32 giờ.
 5. README public: sơ đồ tổng, GIF lab 1, link demo → **chuyển repo sang public** (không đợi 2–3 lab) → thêm link vào CV.
 6. Chuyển Q&A từ kho ghi chú (sau khi rà) sang chế độ Ôn phỏng vấn + sự cố bot Telegram (bài mở đầu) + bảng nguyên tắc.
-7. Adapter ElasticMQ cho lab 1; Lab 2 → 4 → 8 (khớp CV) rồi 5 → 6 → 7 → 3 (học thêm), song song Tech Decisions.
+7. Adapter ElasticMQ cho lab 1; Lab 2 → 4 → 8 rồi 5 → 6 → 7 → 3, song song Tech Decisions.
 
 ## 9. Kết quả review (12/12/2026)
 

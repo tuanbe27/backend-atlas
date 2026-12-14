@@ -2,7 +2,7 @@
 
 ## Bối cảnh
 
-Lab học thêm, dữ liệu giả định. Mục tiêu: tìm được “ao thun” nhưng ưu tiên đúng dấu, không làm sống lại hàng đã xoá khi Kafka giao muộn. Các nguồn sau được đối chiếu ngày **14/12/2026 (UTC+7)** trước khi viết code; ngày phát hành npm bên dưới là UTC.
+Lab chạy cục bộ với dữ liệu sản phẩm giả định. Mục tiêu: tìm được “ao thun” nhưng ưu tiên đúng dấu, không làm sống lại hàng đã xoá khi Kafka giao muộn. Các nguồn sau được đối chiếu ngày **14/12/2026 (UTC+7)** trước khi viết code; ngày phát hành npm bên dưới là UTC.
 
 ## Quyết định
 

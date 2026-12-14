@@ -1,6 +1,6 @@
 # Lab 3: RabbitMQ notification delivery
 
-**Learning lab (Học thêm), not production experience.** The consumer simulates email, SMS and outgoing webhook notifications with PostgreSQL inserts. No messages go to an external provider.
+A single local RabbitMQ node routes sample notifications. The consumer simulates email, SMS and outgoing webhooks by inserting rows into PostgreSQL. No messages go to an external provider.
 
 **Invariant:** for a given `(run_id, queue_name, message_id)`, at most one notification row commits. A consumer crash between the commit and the acknowledgement can trigger redelivery. The next attempt finds the inbox record, skips the insert and acknowledges the message. That does not guarantee exactly-once delivery to an external provider.
 

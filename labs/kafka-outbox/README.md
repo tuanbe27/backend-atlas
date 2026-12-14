@@ -1,6 +1,6 @@
 # Lab 5 · Kafka + transactional outbox
 
-Mô phỏng ghi đơn trên PostgreSQL, phát event sang Kafka và dựng báo cáo doanh số. **Invariant:** mỗi thay đổi được chấp nhận có một dòng outbox trong cùng giao dịch; mỗi eventId đóng góp tối đa một lần vào projection của run. Có thể nhận lại event sau crash. Đây không phải cam kết exactly-once giữa Kafka và PostgreSQL.
+Lab chạy cục bộ với một broker Kafka. Luồng mô phỏng ghi đơn hàng giả định vào PostgreSQL, phát event sang Kafka và dựng báo cáo doanh số. **Invariant:** mỗi thay đổi được chấp nhận có một dòng outbox trong cùng giao dịch; mỗi eventId đóng góp tối đa một lần vào projection của run. Có thể nhận lại event sau crash. Đây không phải cam kết exactly-once giữa Kafka và PostgreSQL.
 
 ## Chạy thử
 
