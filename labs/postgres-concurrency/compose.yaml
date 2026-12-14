@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: atlas_lab10
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a throwaway local password}
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas_lab10"]
+      interval: 2s
+      timeout: 5s
+      retries: 25
+    mem_limit: 512m
+    cpus: 1.5
+    pids_limit: 150
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
