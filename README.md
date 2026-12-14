@@ -36,6 +36,7 @@ The sizing model and the two local measurements are reported separately.
 | 9 | [Docker deployment](labs/docker-deploy/README.md) | Compare a naive and a multi-stage image: size, SIGTERM handling, readiness and network isolation. |
 | 10 | [PostgreSQL Concurrency](labs/postgres-concurrency/README.md) | Force a lost update, read a real query plan and compare ordinary and concurrent index builds. |
 | 11 | [Authorization & Tenant Isolation](labs/authz-tenancy/README.md) | Check tenant isolation, refund permissions, signed deliveries and outbound request policy. |
+| 12 | [Attacks & Defenses](labs/attacks-defenses/README.md) | Check SQL and MongoDB input contracts, file handling, session boundaries, rate limits and response headers. |
 
 ## Run locally
 

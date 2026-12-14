@@ -1,0 +1,39 @@
+name: lab-attacks-defenses
+
+on:
+  push:
+    branches: [main]
+    paths: ['labs/attacks-defenses/**', '.github/workflows/lab-attacks-defenses.yml']
+  pull_request:
+    paths: ['labs/attacks-defenses/**', '.github/workflows/lab-attacks-defenses.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: labs/attacks-defenses
+
+jobs:
+  ten-consecutive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/attacks-defenses/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Run A1–A12 ten times on fresh PostgreSQL and MongoDB containers
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npm test
+            echo "Lab 12 defended pass $i/10"
+          done
