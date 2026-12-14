@@ -27,6 +27,7 @@ The sizing model and the two local measurements are reported separately.
 | 2 | [Shopify Webhook Pipeline](labs/webhook/README.md) | Sign the raw body, interrupt enqueue and recover the pending delivery. |
 | 4 | [Redis concurrency](labs/redis-concurrency/README.md) | Reproduce a cache stampede, an expired lease or a rate-limit burst. |
 | 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | **Learning lab** (Học thêm). This outbox exercise does not represent production Kafka experience. |
+| 6 | [Reporting pipeline](labs/reporting/README.md) | Replay a duplicate, deliver an event after its hour is finalized, or skip messages and watch the backfill. |
 | 8 | [Safe rollout](labs/safe-rollout/README.md) | Migrate a canary group, race token refreshes and stop the rollout. |
 
 ## Run locally
@@ -55,6 +56,7 @@ Each runbook above has the lab-specific setup, failure triggers and cleanup step
 - [Redis](labs/redis-concurrency/docs/failure-scenarios.md) fencing only protects writes that check the token.
 - [Kafka](labs/kafka-outbox/docs/failure-scenarios.md) runs a single broker, not a highly available cluster.
 - [Safe rollout](labs/safe-rollout/docs/failure-scenarios.md) uses a fake Shopify service. Rollback stops new conversions rather than reversing existing ones.
+- [Reporting](labs/reporting/docs/failure-scenarios.md) simulates BigQuery with a PostgreSQL schema and buckets revenue by UTC hour.
 
 ## Repository layout
 
