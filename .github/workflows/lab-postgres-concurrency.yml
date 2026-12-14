@@ -1,7 +1,7 @@
 name: lab-postgres-concurrency
 on:
   push:
-    branches: [main, phase-35-1-postgres-lab]
+    branches: [main]
     paths: ['labs/postgres-concurrency/**', '.github/workflows/lab-postgres-concurrency.yml']
   pull_request:
     paths: ['labs/postgres-concurrency/**', '.github/workflows/lab-postgres-concurrency.yml']
@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm run build
+      - name: Verify nine counterexamples before enabling the fixes
+        run: npm run test:red
       - run: npm test
         env:
           LAB10_OUTPUT: results/default
@@ -38,3 +40,45 @@ jobs:
           name: postgres-concurrency-evidence
           path: labs/postgres-concurrency/results/
           if-no-files-found: error
+
+  ten-consecutive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/postgres-concurrency/package-lock.json
+      - run: npm ci
+      - name: T1–T9, ten consecutive runs with fresh containers
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            LAB10_OUTPUT="results/repeat-$i" npm test
+            echo "T1-T9 consecutive pass $i/10"
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-concurrency-ten
+          path: labs/postgres-concurrency/results/
+          if-no-files-found: error
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start one isolated database and verify the numbered migration
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 20)"
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --wait --wait-timeout 90
+          actual=$(docker compose exec -T postgres psql -U atlas -d atlas_lab10 -Atc 'SELECT count(*) FROM jobs WHERE NOT done')
+          test "$actual" = 12
+          echo "compose-smoke PASS: $actual pending jobs"
