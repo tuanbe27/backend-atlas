@@ -1,0 +1,8 @@
+# Deliberately bad control for T1/T3/T7 only. Never pass a real credential.
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+WORKDIR /app
+COPY . .
+RUN npm install --no-audit --no-fund && npm run build
+ARG LAB_CANARY
+ENV LAB_CANARY=$LAB_CANARY
+CMD npm start

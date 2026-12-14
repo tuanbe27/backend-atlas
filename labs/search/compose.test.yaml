@@ -1,0 +1,20 @@
+services:
+  runner:
+    image: node:24-bookworm-slim
+    mem_limit: 1280m
+    cpus: 2
+    pids_limit: 384
+    logging:
+      options: {max-size: 5m, max-file: "2"}
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+      - ./trace-fixtures:/fixtures
+    environment:
+      DATABASE_URL: postgres://lab:local-only@postgres:5432/search
+      NODE_ENV: test
+      LAB_MODE: "true"
+      GIT_SHA:
+      CI_RUN_URL:
+      TRACE_EXPORT_DIR:
+      PRIVATE_ES:
