@@ -40,6 +40,41 @@ jobs:
           name: postgres-concurrency-evidence
           path: labs/postgres-concurrency/results/
           if-no-files-found: error
+      - name: Record and check 4 observed fixtures
+        if: github.event_name == 'pull_request'
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-postgres-concurrency
+          RECORDING_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npm run trace:export
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dir = process.env.TRACE_EXPORT_DIR;
+          const ids = ['pg-lost-update', 'pg-write-skew', 'pg-skip-locked', 'pg-deadlock'];
+          assert.equal(fs.readdirSync(dir).length, ids.length);
+          for (const id of ids) {
+            const bytes = fs.readFileSync(dir + '/' + id + '.json');
+            const trace = JSON.parse(bytes);
+            assert.ok(bytes.length < 210_000 && trace.steps.length >= 4);
+            assert.equal(trace.fixtureId, id);
+            assert.equal(trace.gitSha, process.env.RECORDING_SHA);
+            assert.equal(trace.ciRunUrl, 'https://github.com/tuanbe27/backend-atlas/actions/runs/' + process.env.GITHUB_RUN_ID);
+            assert.ok(trace.tests.every(test => test.name && fs.existsSync('../../' + test.file)));
+            for (const step of trace.steps) {
+              assert.equal(step.event.runId, trace.runId);
+              assert.ok(Object.values(step.db).every(rows => Array.isArray(rows) && rows.length <= 20));
+            }
+            if (id === 'pg-deadlock') assert.ok(trace.steps.some(s => s.pg.locks.some(l => !l.granted && l.blockedBy.length)));
+            console.log(id, trace.steps.length, 'steps', bytes.length, 'bytes');
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: trace-fixtures-postgres-concurrency
+          path: ${{ runner.temp }}/trace-fixtures-postgres-concurrency/*.json
+          if-no-files-found: error
 
   ten-consecutive:
     runs-on: ubuntu-latest

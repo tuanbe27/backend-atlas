@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { PostgresTrace } from './test-trace';
 import { Database, sqlState } from './database';
 import { barrier, observeIndexLock, outcome, record, startLab } from './test-support';
 
@@ -6,13 +7,17 @@ import { barrier, observeIndexLock, outcome, record, startLab } from './test-sup
 import { before } from './profile';
 let lab: Awaited<ReturnType<typeof startLab>>;
 let db: Database;
+let trace: PostgresTrace | undefined;
 beforeAll(async () => {
   lab = await startLab();
   db = lab.db;
+  if (process.env.TRACE_EXPORT_DIR && !before) trace = new PostgresTrace(process.env.TRACE_EXPORT_DIR, db.pool);
   const version = await db.pool.query('SHOW server_version');
   record('environment', { version: version.rows[0].server_version, before, sha: process.env.LAB10_SHA });
 });
-afterAll(async () => { await lab?.close(); });
+afterAll(async () => {
+  try { await trace?.finish(); } finally { await lab?.close(); }
+});
 
 type Strategy = 'blind' | 'atomic' | 'locked' | 'serializable';
 async function depositTwice(strategy: Strategy) {
@@ -32,12 +37,19 @@ async function depositTwice(strategy: Strategy) {
         : 'SELECT balance FROM accounts WHERE id = 1';
       const previous: number = (await client.query(query)).rows[0].balance;
       reads.push(previous);
+      if (trace && strategy !== 'serializable') {
+        await trace.sample('pg-lost-update', 'balance_read', { strategy, previous });
+      }
       if (strategy !== 'locked' && attempt === 0) await together();
       await client.query('UPDATE accounts SET balance = $1 WHERE id = 1', [previous + 10]);
     }, strategy === 'serializable' ? 'SERIALIZABLE' : 'READ COMMITTED', 2),
   ));
   const balance: number = (await db.pool.query('SELECT balance FROM accounts WHERE id = 1')).rows[0].balance;
-  return { balance, reads, retries: transactions.reduce((n, tx) => n + tx.retries, 0) };
+  const result = { balance, reads, retries: transactions.reduce((n, tx) => n + tx.retries, 0) };
+  if (trace && strategy !== 'serializable') {
+    await trace.sample('pg-lost-update', 'deposit_result', { strategy, ...result });
+  }
+  return result;
 }
 
 it('T1: reproduces lost update from two stale READ COMMITTED reads', async () => {
@@ -66,14 +78,17 @@ async function goOffCall(isolation: 'REPEATABLE READ' | 'SERIALIZABLE') {
   const results = await Promise.all([1, 2].map(id =>
     outcome(db.transaction(async client => {
       const n = (await client.query(count)).rows[0].n;
+      if (trace) await trace.sample('pg-write-skew', 'on_call_read', { isolation, n, id });
       await together();
       if (n > 1) await client.query('UPDATE doctors SET on_call = false WHERE id = $1', [id]);
     }, isolation), '40001'),
   ));
-  return {
+  const result = {
     remaining: (await db.pool.query(count)).rows[0].n,
     errors: results.filter(value => value === '40001'),
   };
+  if (trace) await trace.sample('pg-write-skew', 'on_call_result', { isolation, ...result });
+  return result;
 }
 
 it('T3: detects write skew under snapshot isolation and prevents it under SERIALIZABLE', async () => {
@@ -93,19 +108,22 @@ it('T4: four workers drain unlocked jobs while another transaction holds job 1',
     await client.query("SET LOCAL lock_timeout = '2s'");
     const job = (await client.query(claim)).rows[0];
     if (!job) return false;
+    if (trace) await trace.sample('pg-skip-locked', 'job_claimed', { worker, jobId: job.id });
     if (first) await together();
     await client.query('UPDATE jobs SET done = true WHERE id = $1', [job.id]);
     await client.query('INSERT INTO receipts (job_id, worker) VALUES ($1, $2)', [job.id, worker]);
     return true;
   });
   const whileHeld = await db.transaction(async holder => {
-    await holder.query('SELECT id FROM jobs WHERE id = 1 FOR UPDATE');
+    const held = await holder.query('SELECT id FROM jobs WHERE id = 1 FOR UPDATE');
+    if (trace) await trace.sample('pg-skip-locked', 'job_held', { jobId: held.rows[0].id });
     const workers = await Promise.all([1, 2, 3, 4].map(worker => outcome((async () => {
       let n = 0;
       while ((await take(worker, n === 0)).value) n++;
       return n;
     })(), '55P03')));
     const pending = (await holder.query('SELECT id FROM jobs WHERE NOT done ORDER BY id')).rows;
+    if (trace) await trace.sample('pg-skip-locked', 'workers_finished', { workers, pending });
     return { workers, pending };
   });
   await take(1); // the formerly locked job is now available
@@ -114,6 +132,7 @@ it('T4: four workers drain unlocked jobs while another transaction holds job 1',
   )).rows[0];
   const unfinished = (await db.pool.query('SELECT id FROM jobs WHERE NOT done')).rows;
   record('T4', { ...whileHeld.value, final, unfinished });
+  if (trace) await trace.sample('pg-skip-locked', 'jobs_complete', final);
   expect(whileHeld.value.workers).not.toContain('55P03');
   expect(whileHeld.value.pending).toEqual([{ id: 1 }]);
   expect(final).toEqual({ total: 12, jobs: 12, workers: 4 });
@@ -123,6 +142,7 @@ it('T4: four workers drain unlocked jobs while another transaction holds job 1',
 async function lockPair(ordered: boolean) {
   await db.pool.query('UPDATE accounts SET balance = 100');
   const together = barrier(2);
+  if (trace && !ordered) trace.watchWait();
   const results = await Promise.all([[1, 2], [2, 1]].map(ids => outcome(db.transaction(async client => {
     if (ordered) {
       ids.sort((a, b) => a - b);
@@ -130,14 +150,18 @@ async function lockPair(ordered: boolean) {
     }
     for (const [position, id] of ids.entries()) {
       await client.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [id]);
+      if (trace) await trace.sample('pg-deadlock', 'row_locked', { ordered, id, position });
       if (!ordered && position === 0) await together();
     }
     await client.query('UPDATE accounts SET balance = balance + 1');
   }), '40P01')));
-  return {
+  if (trace && !ordered) await trace.stopWatching();
+  const result = {
     errors: results.filter(result => result === '40P01'),
     balances: (await db.pool.query('SELECT balance FROM accounts ORDER BY id')).rows.map(row => row.balance),
   };
+  if (trace) await trace.sample('pg-deadlock', 'lock_result', { ordered, ...result });
+  return result;
 }
 
 it('T5: detects deadlock 40P01, then acquires both row locks in the same order', async () => {

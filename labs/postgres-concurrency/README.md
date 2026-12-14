@@ -8,7 +8,8 @@ compares the broken result with three ways to preserve the balance.
 
 The [nine integration tests](src/postgres.integration.test.ts) exercise a real
 PostgreSQL 16 instance. A NestJS [database provider](src/database.ts) owns the
-pool and transaction boundaries. There is no public HTTP API or trace replay.
+pool and transaction boundaries. There is no public HTTP API. The test-only
+[offline recordings](trace-fixtures/README.md) cover T1–T5.
 
 | Test | Counterexample | Protected path |
 |---|---|---|

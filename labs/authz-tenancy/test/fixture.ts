@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
-import { Pool } from 'pg';
+import { Client, Pool } from 'pg';
 import { Lab } from '../src/ports';
 
 class LabPostgres extends PostgreSqlContainer {
@@ -42,6 +42,20 @@ export async function database() {
   });
   return {
     db,
+    // The runtime role intentionally cannot SELECT receipts. Read only the
+    // synthetic receipt keys from the disposable test database, never via the API.
+    async receiptSnapshot() {
+      if (!process.env.TRACE_EXPORT_DIR) throw new Error('Trace export disabled');
+      const observer = new Client({
+        connectionString: container.getConnectionUri(), options: '-c default_transaction_read_only=on',
+      });
+      await observer.connect();
+      try {
+        return (await observer.query('SELECT shop_id, event_id FROM receipts ORDER BY shop_id, event_id LIMIT 20')).rows;
+      } finally {
+        await observer.end();
+      }
+    },
     async stop() {
       try { await db.end(); } finally { await container.stop(); }
     },
