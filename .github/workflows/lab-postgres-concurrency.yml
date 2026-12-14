@@ -1,0 +1,40 @@
+name: lab-postgres-concurrency
+on:
+  push:
+    branches: [main, phase-35-1-postgres-lab]
+    paths: ['labs/postgres-concurrency/**', '.github/workflows/lab-postgres-concurrency.yml']
+  pull_request:
+    paths: ['labs/postgres-concurrency/**', '.github/workflows/lab-postgres-concurrency.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: labs/postgres-concurrency
+env:
+  LAB10_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/postgres-concurrency/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm test
+        env:
+          LAB10_OUTPUT: results/default
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-concurrency-evidence
+          path: labs/postgres-concurrency/results/
+          if-no-files-found: error
