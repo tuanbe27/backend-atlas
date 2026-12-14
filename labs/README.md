@@ -15,4 +15,5 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | 8 | [Safe rollout](safe-rollout/README.md) | done (stable flags, HMAC provider, single-flight refresh, canary/rollback) |
 | 9 | Docker deployment | planned |
 | 10 | [PostgreSQL Concurrency](postgres-concurrency/README.md) | PostgreSQL 16 integration tests: locking, isolation, plans and pool exhaustion |
+| 11 | [Authorization & Tenant Isolation](authz-tenancy/README.md) | NestJS and PostgreSQL 16: identity, RLS, role gates and webhook receipts |
 | — | Tech Decisions | planned |
