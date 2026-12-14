@@ -1,0 +1,1958 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "rp-export-replay",
+  "lab": "reporting",
+  "test": {
+    "file": "labs/reporting/src/reporting.integration.test.ts",
+    "name": "T5: exporter restart replays an uncheckpointed load exactly once"
+  },
+  "gitSha": "4ec7debbcef6bf46e945784a01149e211f9dd1b6",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49177888853",
+  "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+  "recordedAt": "2026-12-13T23:20:31.372Z",
+  "snapshotTiming": "read-after-event-received; serial snapshots, Kafka admin read after DB, both can lag event",
+  "steps": [
+    {
+      "event": {
+        "instanceId": "consumer",
+        "partition": 2,
+        "offset": 0,
+        "eventId": "26bc10f1-f2f5-4f70-ae34-63b6b82647ef",
+        "orderId": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+        "version": 1,
+        "replay": false,
+        "occurredAt": "2026-01-02T08:00:00.000Z",
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "event_ingested",
+        "ts": "2026-12-13T23:20:30.741Z"
+      },
+      "db": {
+        "raw_count": 1,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 100
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 100,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 1
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 1,
+            "backfill_started": 0,
+            "bucket_finalized": 0,
+            "offset_committed": 0,
+            "pending_released": 0,
+            "aggregate_updated": 1,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 1,
+        "backfill_started": 0,
+        "bucket_finalized": 0,
+        "offset_committed": 0,
+        "pending_released": 0,
+        "aggregate_updated": 1,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 1,
+              "lag": 1
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "eventId": "26bc10f1-f2f5-4f70-ae34-63b6b82647ef",
+        "orderId": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+        "version": 1,
+        "shop": "demo.myshopify.com",
+        "bucket": "2026-01-02T08:00:00.000Z",
+        "delta": 100,
+        "count": 1,
+        "revision": 1,
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "aggregate_updated",
+        "ts": "2026-12-13T23:20:30.749Z"
+      },
+      "db": {
+        "raw_count": 1,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 100
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 100,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 1
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 1,
+            "backfill_started": 0,
+            "bucket_finalized": 0,
+            "offset_committed": 1,
+            "pending_released": 0,
+            "aggregate_updated": 1,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 1,
+        "backfill_started": 0,
+        "bucket_finalized": 0,
+        "offset_committed": 1,
+        "pending_released": 0,
+        "aggregate_updated": 1,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 1,
+              "lag": 1
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "partition": 2,
+        "offset": 1,
+        "skipped": false,
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "offset_committed",
+        "ts": "2026-12-13T23:20:30.759Z"
+      },
+      "db": {
+        "raw_count": 2,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 2,
+            "backfill_started": 0,
+            "bucket_finalized": 0,
+            "offset_committed": 2,
+            "pending_released": 0,
+            "aggregate_updated": 2,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 2,
+        "backfill_started": 0,
+        "bucket_finalized": 0,
+        "offset_committed": 2,
+        "pending_released": 0,
+        "aggregate_updated": 2,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "partition": 2,
+        "offset": 1,
+        "eventId": "1f20d966-38c4-4907-a381-41646b591d72",
+        "orderId": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+        "version": 2,
+        "replay": false,
+        "occurredAt": "2026-01-02T09:09:00.000Z",
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "event_ingested",
+        "ts": "2026-12-13T23:20:30.779Z"
+      },
+      "db": {
+        "raw_count": 2,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 2,
+            "backfill_started": 0,
+            "bucket_finalized": 0,
+            "offset_committed": 2,
+            "pending_released": 0,
+            "aggregate_updated": 2,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 2,
+        "backfill_started": 0,
+        "bucket_finalized": 0,
+        "offset_committed": 2,
+        "pending_released": 0,
+        "aggregate_updated": 2,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "eventId": "1f20d966-38c4-4907-a381-41646b591d72",
+        "orderId": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+        "version": 2,
+        "shop": "demo.myshopify.com",
+        "bucket": "2026-01-02T08:00:00.000Z",
+        "delta": 35,
+        "count": 0,
+        "revision": 1,
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "aggregate_updated",
+        "ts": "2026-12-13T23:20:30.785Z"
+      },
+      "db": {
+        "raw_count": 2,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 2,
+            "backfill_started": 0,
+            "bucket_finalized": 0,
+            "offset_committed": 2,
+            "pending_released": 0,
+            "aggregate_updated": 2,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 2,
+        "backfill_started": 0,
+        "bucket_finalized": 0,
+        "offset_committed": 2,
+        "pending_released": 0,
+        "aggregate_updated": 2,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "partition": 2,
+        "offset": 2,
+        "skipped": false,
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "offset_committed",
+        "ts": "2026-12-13T23:20:30.796Z"
+      },
+      "db": {
+        "raw_count": 2,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 2,
+            "backfill_started": 0,
+            "bucket_finalized": 0,
+            "offset_committed": 2,
+            "pending_released": 0,
+            "aggregate_updated": 2,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 2,
+        "backfill_started": 0,
+        "bucket_finalized": 0,
+        "offset_committed": 2,
+        "pending_released": 0,
+        "aggregate_updated": 2,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "partition": 0,
+        "offset": 0,
+        "eventId": "cbcd051c-6565-41d4-a503-1a4ad7df214c",
+        "orderId": "4a583cae-6758-48d8-b58a-591864040c86",
+        "version": 1,
+        "replay": false,
+        "occurredAt": "2026-01-02T09:10:00.000Z",
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "event_ingested",
+        "ts": "2026-12-13T23:20:30.835Z"
+      },
+      "db": {
+        "raw_count": 3,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "4a583cae-6758-48d8-b58a-591864040c86",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "total_cents": 50
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": true,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "gross_cents": 50,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 0,
+            "next_offset": 1
+          },
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 3,
+            "backfill_started": 0,
+            "bucket_finalized": 1,
+            "offset_committed": 2,
+            "pending_released": 0,
+            "aggregate_updated": 3,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 3,
+        "backfill_started": 0,
+        "bucket_finalized": 1,
+        "offset_committed": 2,
+        "pending_released": 0,
+        "aggregate_updated": 3,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": 1,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "shop": "demo.myshopify.com",
+        "bucket_hour": "2026-01-02T08:00:00.000Z",
+        "watermark": "2026-01-02T09:00:00.000Z",
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "bucket_finalized",
+        "ts": "2026-12-13T23:20:30.838Z"
+      },
+      "db": {
+        "raw_count": 3,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "4a583cae-6758-48d8-b58a-591864040c86",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "total_cents": 50
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": true,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "gross_cents": 50,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 0,
+            "next_offset": 1
+          },
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 3,
+            "backfill_started": 0,
+            "bucket_finalized": 1,
+            "offset_committed": 3,
+            "pending_released": 0,
+            "aggregate_updated": 3,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 3,
+        "backfill_started": 0,
+        "bucket_finalized": 1,
+        "offset_committed": 3,
+        "pending_released": 0,
+        "aggregate_updated": 3,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": 1,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "eventId": "cbcd051c-6565-41d4-a503-1a4ad7df214c",
+        "orderId": "4a583cae-6758-48d8-b58a-591864040c86",
+        "version": 1,
+        "shop": "demo.myshopify.com",
+        "bucket": "2026-01-02T09:00:00.000Z",
+        "delta": 50,
+        "count": 1,
+        "revision": 1,
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "aggregate_updated",
+        "ts": "2026-12-13T23:20:30.841Z"
+      },
+      "db": {
+        "raw_count": 3,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "4a583cae-6758-48d8-b58a-591864040c86",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "total_cents": 50
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": true,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "gross_cents": 50,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 0,
+            "next_offset": 1
+          },
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 3,
+            "backfill_started": 0,
+            "bucket_finalized": 1,
+            "offset_committed": 3,
+            "pending_released": 0,
+            "aggregate_updated": 3,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 3,
+        "backfill_started": 0,
+        "bucket_finalized": 1,
+        "offset_committed": 3,
+        "pending_released": 0,
+        "aggregate_updated": 3,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": 1,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "consumer",
+        "partition": 0,
+        "offset": 1,
+        "skipped": false,
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "offset_committed",
+        "ts": "2026-12-13T23:20:30.849Z"
+      },
+      "db": {
+        "raw_count": 3,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "4a583cae-6758-48d8-b58a-591864040c86",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "total_cents": 50
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": true,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "gross_cents": 50,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 0,
+            "next_offset": 1
+          },
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 0,
+            "event_ingested": 3,
+            "backfill_started": 0,
+            "bucket_finalized": 1,
+            "offset_committed": 3,
+            "pending_released": 0,
+            "aggregate_updated": 3,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 0,
+        "event_ingested": 3,
+        "backfill_started": 0,
+        "bucket_finalized": 1,
+        "offset_committed": 3,
+        "pending_released": 0,
+        "aggregate_updated": 3,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": 1,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": {
+        "instanceId": "exporter",
+        "batchId": "10c963c3-6fa2-4527-9142-650affc05e84",
+        "runId": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "type": "batch_replayed",
+        "ts": "2026-12-13T23:20:31.271Z"
+      },
+      "db": {
+        "raw_count": 3,
+        "order_state": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 1,
+            "order_id": "4a583cae-6758-48d8-b58a-591864040c86",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "total_cents": 50
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "version": 2,
+            "order_id": "ef512056-f8ff-4ffe-b86b-ec59ea7f8287",
+            "cancelled": false,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "total_cents": 135
+          }
+        ],
+        "shop_hourly": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": true,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 1
+          },
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "revision": 1,
+            "finalized": false,
+            "bucket_hour": "2026-01-02T09:00:00+00:00",
+            "gross_cents": 50,
+            "order_count": 1,
+            "restatement": false,
+            "exported_revision": 0
+          }
+        ],
+        "late_events": [],
+        "pending_events": [],
+        "consumer_offsets": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 0,
+            "next_offset": 1
+          },
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "partition": 2,
+            "next_offset": 2
+          }
+        ],
+        "gaps": [],
+        "warehouse.shop_hourly_v": [
+          {
+            "shop": "demo.myshopify.com",
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "batch_id": "10c963c3-6fa2-4527-9142-650affc05e84",
+            "revision": 1,
+            "bucket_hour": "2026-01-02T08:00:00+00:00",
+            "gross_cents": 135,
+            "order_count": 1
+          }
+        ],
+        "run_metrics": [
+          {
+            "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+            "gap_detected": 0,
+            "late_applied": 0,
+            "event_pending": 0,
+            "stale_skipped": 0,
+            "batch_exported": 0,
+            "batch_replayed": 1,
+            "event_ingested": 3,
+            "backfill_started": 0,
+            "bucket_finalized": 1,
+            "offset_committed": 3,
+            "pending_released": 0,
+            "aggregate_updated": 3,
+            "duplicate_skipped": 0,
+            "gap_unrecoverable": 0,
+            "backfill_completed": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3383cdc6-5123-4536-ad9c-3b7d60a2ab7b",
+        "gap_detected": 0,
+        "late_applied": 0,
+        "event_pending": 0,
+        "stale_skipped": 0,
+        "batch_exported": 0,
+        "batch_replayed": 1,
+        "event_ingested": 3,
+        "backfill_started": 0,
+        "bucket_finalized": 1,
+        "offset_committed": 3,
+        "pending_released": 0,
+        "aggregate_updated": 3,
+        "duplicate_skipped": 0,
+        "gap_unrecoverable": 0,
+        "backfill_completed": 0
+      },
+      "kafka": {
+        "topics": [
+          {
+            "name": "rp.3383cdc6.orders",
+            "partitions": [
+              {
+                "partition": 0,
+                "highWatermark": 1,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 1,
+                "highWatermark": 0,
+                "lowWatermark": 0
+              },
+              {
+                "partition": 2,
+                "highWatermark": 2,
+                "lowWatermark": 0
+              }
+            ]
+          }
+        ],
+        "group": {
+          "id": "reporting.3383cdc6",
+          "members": [
+            {
+              "instanceId": "consumer",
+              "partitions": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": 1,
+              "lag": 0
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": 2,
+              "lag": 0
+            }
+          ]
+        },
+        "backfill": {
+          "id": "backfill.3383cdc6",
+          "members": [],
+          "committed": [
+            {
+              "partition": 0,
+              "offset": null,
+              "lag": 1
+            },
+            {
+              "partition": 1,
+              "offset": null,
+              "lag": 0
+            },
+            {
+              "partition": 2,
+              "offset": null,
+              "lag": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -5,7 +5,10 @@ import { resolve } from 'node:path';
 import type { Pool } from 'pg';
 import { assertSafe, traceChannel, type TraceEvent } from '../shared/trace';
 import { snapshot } from '../shared/snapshot';
-import { kafka, snapshotKafka } from '../shared/kafka';
+import { kafka, snapshotKafka, topics } from '../shared/kafka';
+import { KafkaJS } from '@confluentinc/kafka-javascript';
+import { log } from '../shared/config';
+import { compactSnapshot, snapshotScope } from './trace-scope';
 
 export async function startRecorder(pool: Pool, broker:string, runId: string, fixtureId: string, file: string, name: string) {
   const dir = process.env.TRACE_EXPORT_DIR;
@@ -17,9 +20,32 @@ export async function startRecorder(pool: Pool, broker:string, runId: string, fi
   // Finish disconnecting this native client before the suite disposes Kafka.
   const admin = kafka(broker).admin();
   await admin.connect();
+  const steps: Array<Awaited<ReturnType<typeof snapshot>> & {
+    event:TraceEvent;
+    kafka:Awaited<ReturnType<typeof snapshotKafka>>;
+    kafkaReadAttempts:number;
+  }> = [];
+  // listGroups starts every readKafka attempt. Observe this recorder's own
+  // client, without another broker request or a change to the shared API.
+  const compact = fixtureId === 'ko-compaction';
+  const groupId = topics(runId).group;
+  const listGroups = admin.listGroups.bind(admin);
+  let kafkaReadAttempts = 0;
+  admin.listGroups = async (...args) => {
+    kafkaReadAttempts++;
+    const result = await listGroups(...args);
+    const group = result.groups.find(g => g.groupId === groupId);
+    const states = KafkaJS.ConsumerGroupStates;
+    if (!result.errors.length && group && group.state !== states.STABLE && group.state !== states.EMPTY) {
+      const state = Object.keys(states).find(k => states[k as keyof typeof states] === group.state);
+      log.warn({ runId, fixtureId, stepIndex:steps.length, attempt:kafkaReadAttempts,
+        operation:'listGroups', state:state ?? group.state }, 'Group assignment in transition');
+    }
+    return result;
+  };
   const subscriber = await pool.connect();
   const mark = JSON.stringify({ barrier: randomUUID() });
-  const steps: Array<{event:TraceEvent} & Awaited<ReturnType<typeof snapshot>> & {kafka: Awaited<ReturnType<typeof snapshotKafka>>}> = [];
+
   let pending = Promise.resolve();
   let failed: Error | undefined;
   let barrier: (() => void) | undefined;
@@ -30,7 +56,10 @@ export async function startRecorder(pool: Pool, broker:string, runId: string, fi
     if (event.runId !== runId) return;
     pending = pending.then(async () => {
       if (failed || closed) return;
-      steps.push({ event, ...await snapshot(pool, runId), kafka: await snapshotKafka(admin, runId) });
+      const data = await snapshot(pool, runId);
+      kafkaReadAttempts = 0;
+      const info = await snapshotKafka(admin, runId);
+      steps.push({ event, ...(compact ? compactSnapshot(data, event) : data), kafka:info, kafkaReadAttempts });
     }).catch((e:Error) => { failed = e; });
   };
   subscriber.on('notification', onEvent);
@@ -68,8 +97,9 @@ export async function startRecorder(pool: Pool, broker:string, runId: string, fi
           schemaVersion: 1, fixtureId, lab: 'kafka-outbox',
           test: { file: 'labs/kafka-outbox/' + file, name },
           gitSha, ciRunUrl, runId, recordedAt: new Date().toISOString(),
+          ...(compact ? { snapshotScope } : {}),
           snapshotTiming: 'read-after-event-received; serial snapshots, Kafka admin read after DB, both can lag event', steps,
-        }, null, 2) + '\n';
+        }, null, compact ? 0 : 2) + '\n';
         assertSafe(text);
         await mkdir(dir, {recursive:true});
         const path = resolve(dir, fixtureId + '.json');

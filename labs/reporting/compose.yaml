@@ -1,0 +1,129 @@
+x-limits: &limits
+  mem_limit: 256m
+  cpus: 1.0
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: "2"}
+
+x-env: &env
+  DATABASE_URL: postgres://lab:local-only@timescale:5432/reporting
+  KAFKA_BROKER: kafka:9092
+  LAB_MODE: ${LAB_MODE:-false}
+  LAB_FAULT: ${LAB_FAULT:-}
+  RUN_TTL_MINUTES: ${RUN_TTL_MINUTES:-30}
+  MAX_RUNS: ${MAX_RUNS:-5}
+  MAX_EVENTS_PER_RUN: ${MAX_EVENTS_PER_RUN:-1000}
+  ALLOWED_LATENESS: ${ALLOWED_LATENESS:-600000}
+  GAP_TIMEOUT: ${GAP_TIMEOUT:-10000}
+
+x-worker: &worker
+  <<: *limits
+  image: atlas-reporting:local
+  pull_policy: never
+  restart: unless-stopped
+  depends_on:
+    lab6-api: {condition: service_healthy}
+
+x-lab5: &lab5
+  <<: *limits
+  profiles: [with-lab5]
+  image: atlas-reporting-source:local
+  pull_policy: never
+  environment:
+    DATABASE_URL: postgres://lab:local-only@source-db:5432/source
+    KAFKA_BROKER: kafka:9092
+    LAB_MODE: "false"
+
+services:
+  timescale:
+    <<: *limits
+    image: timescale/timescaledb:2.32.3-pg16
+    mem_limit: 512m
+    environment: {POSTGRES_USER: lab, POSTGRES_PASSWORD: local-only, POSTGRES_DB: reporting, TIMESCALEDB_TELEMETRY: "off", NO_TS_TUNE: "true"}
+    healthcheck:
+      test: ["CMD","pg_isready","-U","lab","-d","reporting"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  kafka:
+    <<: *limits
+    image: apache/kafka:4.2.0
+    mem_limit: 1g
+    pids_limit: 256
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_GROUP_MIN_SESSION_TIMEOUT_MS: 1000
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 500
+      KAFKA_LOG_CLEANER_DEDUPE_BUFFER_SIZE: 33554432
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo >/dev/tcp/localhost/9092'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  lab6-api:
+    <<: *limits
+    build: .
+    image: atlas-reporting:local
+    environment: *env
+    ports: ["127.0.0.1:3006:3006"]
+    depends_on:
+      kafka: {condition: service_healthy}
+      timescale: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3006/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  lab6-consumer:
+    <<: *worker
+    environment: {<<: *env, INSTANCE_ID: consumer}
+    command: ["node","dist/consumer/main.js"]
+  lab6-exporter:
+    <<: *worker
+    environment: {<<: *env, INSTANCE_ID: exporter}
+    command: ["node","dist/exporter/main.js"]
+  source-db:
+    <<: *limits
+    profiles: [with-lab5]
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: lab, POSTGRES_PASSWORD: local-only, POSTGRES_DB: source}
+    healthcheck:
+      test: ["CMD","pg_isready","-U","lab","-d","source"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  source-api:
+    <<: *lab5
+    build: ../kafka-outbox
+    depends_on:
+      kafka: {condition: service_healthy}
+      source-db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3005/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  source-relay:
+    <<: *lab5
+    command: ["node","dist/relay/main.js"]
+    depends_on:
+      source-api: {condition: service_healthy}
+  source-projector:
+    <<: *lab5
+    command: ["node","dist/projector/main.js"]
+    depends_on:
+      source-api: {condition: service_healthy}

@@ -21,10 +21,17 @@ if (JSON.stringify(readdirSync(dir).filter(f=>f.endsWith('.json')).sort()) !== J
 }
 for (const id of ids) {
   const bytes=readFileSync(resolve(dir,id+'.json'));
+  if (bytes.length > 2_000_000) throw new Error('Fixture exceeds 2 MB: '+id);
   assertSafe(bytes.toString('utf8'));
   const trace=JSON.parse(bytes);
+  if (id==='ko-compaction' && (!trace.snapshotScope || !trace.steps.every(({event, db, dbCounts}) =>
+    dbCounts && dbCounts.outboxPending <= dbCounts.outbox && dbCounts.outbox >= db.outbox.length
+    && dbCounts.orders >= db.orders.length && db.orders.every(row => row.order_id === event.orderId)
+    && db.outbox.every(row => row.event_id === event.eventId)))) {
+    throw new Error('Missing or inconsistent compaction scope');
+  }
   if (trace.fixtureId!==id || !trace.steps.length || !/^[a-f0-9]{40}$/.test(trace.gitSha)
-      || !trace.steps.every(s=>s.kafka.topics.length===3 && s.kafka.group.committed.length===3 && s.db && s.metrics)) {
+      || !trace.steps.every(s=>s.kafkaReadAttempts >= 1 && s.kafka.topics.length===3 && s.kafka.group.committed.length===3 && s.db && s.metrics)) {
     throw new Error('Incomplete fixture '+id);
   }
   console.log(createHash('sha256').update(bytes).digest('hex')+'  '+id+'.json');
