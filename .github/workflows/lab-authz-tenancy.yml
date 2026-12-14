@@ -2,7 +2,7 @@ name: lab-authz-tenancy
 
 on:
   push:
-    branches: [main, phase-36-1-authz-lab]
+    branches: [main]
     paths: ['labs/authz-tenancy/**', '.github/workflows/lab-authz-tenancy.yml']
   pull_request:
     paths: ['labs/authz-tenancy/**', '.github/workflows/lab-authz-tenancy.yml']
@@ -31,3 +31,24 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run build
       - run: npm test
+
+  ten-consecutive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/authz-tenancy/package-lock.json
+      - run: npm ci
+      - name: Run T1–T9 ten times with fresh PostgreSQL containers
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npm test
+            echo "Lab 11 consecutive pass $i/10"
+          done

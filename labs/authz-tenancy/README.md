@@ -1,0 +1,69 @@
+# Lab 11 · Authorization & Tenant Isolation
+
+Two shops use the same local order number. The number alone cannot tell the API
+which row it is allowed to read. A verified identity supplies that missing scope.
+The application applies it to SQL and PostgreSQL applies it again through a policy.
+
+## What this proves
+
+Each test exercises a NestJS HTTP application on a temporary loopback port or
+the underlying PostgreSQL 16 transaction. The [fixture](test/fixture.ts) creates
+synthetic shops and ephemeral signing keys. Only the fixture's bootstrap step
+uses an administrator. The API receives a separate, restricted database pool.
+
+| Test | Decision and observation |
+|---|---|
+| [T1](test/authz.integration.test.ts#L31) | Two authenticated shops request the same order ID and receive their own descriptions. A missing ID returns 404. |
+| [T2](test/authz.integration.test.ts#L41) | An unfiltered SELECT sees one shop. Check the actual runtime role and FORCE flags; the pooled connection sees no rows after commit or rollback. |
+| [T3](test/authz.integration.test.ts#L60) | A staff refund gets 403 without changing the row. An owner gets 200 and the new state is visible. |
+| [T4](test/authz.integration.test.ts#L70) | Accept a signed token for the configured shop. Reject missing credentials, wrong audience, issuer, time, key or signature (401), and a valid identity outside this shop (403). Check the algorithm allowlist at the header boundary. |
+| [T5](test/authz.integration.test.ts#L89) | A 302 triggers one key request only. A 503 or a rejected request denies access; a later successful lookup works. |
+| [T6](test/authz.integration.test.ts#L111) | Check raw bytes, signed ID, clock window and MAC length. Two submissions with the same ID return one 202 and one 409. |
+| [T7](test/authz.integration.test.ts#L132) | Only the display name changes. The role comes from the signed identity. |
+| [T8](test/authz.integration.test.ts#L143) | Only an approved HTTPS origin with exclusively public DNS classifications reaches a pinned fake reader. Any redirect is refused. |
+| [T9](test/authz.integration.test.ts#L170) | A success and a denial each emit a JSON decision without authorization headers, tokens, email or exception text. |
+
+## Run
+
+Use Node 24, npm 11 and Docker. From this directory:
+
+```sh
+npm ci
+npx tsc --noEmit
+npm run build
+npm test
+```
+
+The tests create their own database and close it at teardown. No external
+identity, signing or image service is needed. [CI](../../.github/workflows/lab-authz-tenancy.yml)
+also runs ten fresh suites in sequence, stopping at the first failure.
+[The initial contract run](https://github.com/tuanbe27/backend-atlas/actions/runs/49365743276/job/151924794460)
+failed all nine tests before the routes and transaction helper existed.
+This is **not** a demonstration of data exposure on an insecure build.
+
+Optional: inspect just the migration with a disposable Compose database.
+It has no published port. These commands are independent of the test suite.
+
+```sh
+export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+docker compose up -d --wait
+docker compose exec -T postgres psql -U atlas -d atlas_lab11 -c 'TABLE pg_policies'
+docker compose down -v
+unset POSTGRES_PASSWORD
+```
+
+## Known limitations
+
+- One node, synthetic data, no public deployment. Not a penetration test.
+- The [RLS migration](migrations/001_tenant.sql) and role checks assume a trusted
+  application sets tenant context. Tests do not run a privileged bypass or
+  switch protections off. The one-client pool tests reuse, not load capacity.
+- JWT validation is deliberately narrow, not a reusable identity provider.
+  The key-service adapter is fake. No live timeout, key rotation or revocation.
+- The webhook models acceptance, not business processing. Receipt retention is
+  the life of the database. A refund is a Boolean, not a payment.
+- DNS scope and socket pinning are transport contracts, not real IP parsing or
+  network isolation. The image is a byte-count fixture, not a decoded file.
+- Only the application decision log is checked, not proxies or external sinks.
+
+See [ADR 0001](docs/0001-defensive-boundaries.md) for trade-offs and sources.

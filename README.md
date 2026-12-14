@@ -32,6 +32,7 @@ The sizing model and the two local measurements are reported separately.
 | 7 | [Elasticsearch](labs/search/README.md) | Index from Kafka with external versions, search without Vietnamese diacritics and swap an alias. |
 | 8 | [Safe rollout](labs/safe-rollout/README.md) | Migrate a canary group, race token refreshes and stop the rollout. |
 | 9 | [Docker deployment](labs/docker-deploy/README.md) | Compare a naive and a multi-stage image: size, SIGTERM handling, readiness and network isolation. |
+| 11 | [Authorization & Tenant Isolation](labs/authz-tenancy/README.md) | Check tenant isolation, refund permissions, signed deliveries and outbound request policy. |
 
 ## Run locally
 
