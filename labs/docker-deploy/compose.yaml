@@ -1,0 +1,52 @@
+x-limits: &limits
+  mem_limit: 256m
+  cpus: 1
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: "2"}
+
+services:
+  postgres:
+    <<: *limits
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: ${LAB9_DB_PASSWORD:-local-only}
+    volumes: [orders:/var/lib/postgresql/data]
+    networks: [db]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lab", "-d", "orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *limits
+    build: .
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid,nodev"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:${LAB9_PORT:-3009}:3009"]
+    networks: [default, db]
+    environment:
+      PGHOST: postgres
+      PGUSER: lab
+      PGPASSWORD: ${LAB9_DB_PASSWORD:-local-only}
+      PGDATABASE: orders
+      LAB_MODE: ${LAB_MODE:-false}
+      RUN_TTL_MINUTES: ${RUN_TTL_MINUTES:-30}
+      SHUTDOWN_GRACE_MS: ${SHUTDOWN_GRACE_MS:-6000}
+    depends_on:
+      postgres: {condition: service_healthy}
+    stop_grace_period: 10s
+
+volumes:
+  orders:
+
+networks:
+  db:
+    internal: true

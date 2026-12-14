@@ -1,0 +1,29 @@
+{
+  "name": "@atlas/docker-deploy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "test": "jest --runInBand --testTimeout=600000",
+    "benchmark": "node scripts/benchmark.cjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "nestjs-pino": "5.3.2",
+    "pg": "8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "jest": "29.7.0",
+    "typescript": "5.9.3"
+  }
+}
