@@ -1,0 +1,2471 @@
+{
+  "schemaVersion": 1,
+  "lab": "postgres-concurrency",
+  "fixtureId": "pg-skip-locked",
+  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377887",
+  "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+  "test": {
+    "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+    "name": "T4: four workers drain unlocked jobs while another transaction holds job 1"
+  },
+  "tests": [
+    {
+      "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+      "name": "T4: four workers drain unlocked jobs while another transaction holds job 1"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; independent PG samples, not an atomic snapshot",
+  "recordedAt": "2026-12-14T22:31:58.656Z",
+  "steps": [
+    {
+      "event": {
+        "type": "job_held",
+        "ts": "2026-12-14T22:31:55.151Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "jobId": 1
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": false
+          },
+          {
+            "id": 3,
+            "done": false
+          },
+          {
+            "id": 4,
+            "done": false
+          },
+          {
+            "id": 5,
+            "done": false
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": []
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.155Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 1,
+        "jobId": 2
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": false
+          },
+          {
+            "id": 3,
+            "done": false
+          },
+          {
+            "id": 4,
+            "done": false
+          },
+          {
+            "id": 5,
+            "done": false
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": []
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "756",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "757",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "758",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "759",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.156Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 2,
+        "jobId": 3
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": false
+          },
+          {
+            "id": 3,
+            "done": false
+          },
+          {
+            "id": 4,
+            "done": false
+          },
+          {
+            "id": 5,
+            "done": false
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": []
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "756",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "757",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "758",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "759",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.156Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 3,
+        "jobId": 4
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": false
+          },
+          {
+            "id": 3,
+            "done": false
+          },
+          {
+            "id": 4,
+            "done": false
+          },
+          {
+            "id": 5,
+            "done": false
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": []
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "756",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "757",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "758",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "759",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.167Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 4,
+        "jobId": 5
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": false
+          },
+          {
+            "id": 3,
+            "done": false
+          },
+          {
+            "id": 4,
+            "done": false
+          },
+          {
+            "id": 5,
+            "done": false
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": []
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "756",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "756",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "757",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "757",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "758",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "758",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "759",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "759",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.188Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 1,
+        "jobId": 6
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "760",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "762",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "763",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "761",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.188Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 4,
+        "jobId": 7
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "760",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "762",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "763",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "761",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.188Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 2,
+        "jobId": 8
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "760",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "762",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "763",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "761",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.189Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 3,
+        "jobId": 9
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": false
+          },
+          {
+            "id": 7,
+            "done": false
+          },
+          {
+            "id": 8,
+            "done": false
+          },
+          {
+            "id": 9,
+            "done": false
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "760",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "760",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "762",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "762",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "763",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "763",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": "761",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "761",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.194Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 1,
+        "jobId": 10
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": true
+          },
+          {
+            "id": 7,
+            "done": true
+          },
+          {
+            "id": 8,
+            "done": true
+          },
+          {
+            "id": 9,
+            "done": true
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          },
+          {
+            "job_id": 6,
+            "worker": 1
+          },
+          {
+            "job_id": 7,
+            "worker": 4
+          },
+          {
+            "job_id": 8,
+            "worker": 2
+          },
+          {
+            "job_id": 9,
+            "worker": 3
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "764",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "764",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "764",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "765",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "765",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "765",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "766",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "766",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "766",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.194Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 2,
+        "jobId": 11
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": true
+          },
+          {
+            "id": 7,
+            "done": true
+          },
+          {
+            "id": 8,
+            "done": true
+          },
+          {
+            "id": 9,
+            "done": true
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          },
+          {
+            "job_id": 6,
+            "worker": 1
+          },
+          {
+            "job_id": 7,
+            "worker": 4
+          },
+          {
+            "job_id": 8,
+            "worker": 2
+          },
+          {
+            "job_id": 9,
+            "worker": 3
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "764",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "764",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "764",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "765",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "765",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "765",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "766",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "766",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "766",
+            "blockedBy": []
+          },
+          {
+            "pid": 318,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.194Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 3,
+        "jobId": 12
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": true
+          },
+          {
+            "id": 7,
+            "done": true
+          },
+          {
+            "id": 8,
+            "done": true
+          },
+          {
+            "id": 9,
+            "done": true
+          },
+          {
+            "id": 10,
+            "done": false
+          },
+          {
+            "id": 11,
+            "done": false
+          },
+          {
+            "id": 12,
+            "done": false
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          },
+          {
+            "job_id": 6,
+            "worker": 1
+          },
+          {
+            "job_id": 7,
+            "worker": 4
+          },
+          {
+            "job_id": 8,
+            "worker": 2
+          },
+          {
+            "job_id": 9,
+            "worker": 3
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "764",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "764",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "764",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "765",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "765",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "765",
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "766",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 317,
+            "xid": "766",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "766",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "workers_finished",
+        "ts": "2026-12-14T22:31:55.201Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "workers": [
+          3,
+          3,
+          3,
+          2
+        ],
+        "pending": [
+          {
+            "id": 1
+          }
+        ]
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": true
+          },
+          {
+            "id": 7,
+            "done": true
+          },
+          {
+            "id": 8,
+            "done": true
+          },
+          {
+            "id": 9,
+            "done": true
+          },
+          {
+            "id": 10,
+            "done": true
+          },
+          {
+            "id": 11,
+            "done": true
+          },
+          {
+            "id": 12,
+            "done": true
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          },
+          {
+            "job_id": 6,
+            "worker": 1
+          },
+          {
+            "job_id": 7,
+            "worker": 4
+          },
+          {
+            "job_id": 8,
+            "worker": 2
+          },
+          {
+            "job_id": 9,
+            "worker": 3
+          },
+          {
+            "job_id": 10,
+            "worker": 1
+          },
+          {
+            "job_id": 11,
+            "worker": 2
+          },
+          {
+            "job_id": 12,
+            "worker": 3
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "755",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "755",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "job_claimed",
+        "ts": "2026-12-14T22:31:55.205Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "worker": 1,
+        "jobId": 1
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": false
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": true
+          },
+          {
+            "id": 7,
+            "done": true
+          },
+          {
+            "id": 8,
+            "done": true
+          },
+          {
+            "id": 9,
+            "done": true
+          },
+          {
+            "id": 10,
+            "done": true
+          },
+          {
+            "id": 11,
+            "done": true
+          },
+          {
+            "id": 12,
+            "done": true
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          },
+          {
+            "job_id": 6,
+            "worker": 1
+          },
+          {
+            "job_id": 7,
+            "worker": 4
+          },
+          {
+            "job_id": 8,
+            "worker": 2
+          },
+          {
+            "job_id": 9,
+            "worker": 3
+          },
+          {
+            "job_id": 10,
+            "worker": 1
+          },
+          {
+            "job_id": 11,
+            "worker": 2
+          },
+          {
+            "job_id": 12,
+            "worker": 3
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 315,
+            "xid": "767",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "jobs",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "767",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "767",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "jobs_complete",
+        "ts": "2026-12-14T22:31:55.210Z",
+        "runId": "447bb3e8-5392-40f3-a833-db73dd592697",
+        "testId": "T4",
+        "total": 12,
+        "jobs": 12,
+        "workers": 4
+      },
+      "db": {
+        "jobs": [
+          {
+            "id": 1,
+            "done": true
+          },
+          {
+            "id": 2,
+            "done": true
+          },
+          {
+            "id": 3,
+            "done": true
+          },
+          {
+            "id": 4,
+            "done": true
+          },
+          {
+            "id": 5,
+            "done": true
+          },
+          {
+            "id": 6,
+            "done": true
+          },
+          {
+            "id": 7,
+            "done": true
+          },
+          {
+            "id": 8,
+            "done": true
+          },
+          {
+            "id": 9,
+            "done": true
+          },
+          {
+            "id": 10,
+            "done": true
+          },
+          {
+            "id": 11,
+            "done": true
+          },
+          {
+            "id": 12,
+            "done": true
+          }
+        ],
+        "receipts": [
+          {
+            "job_id": 1,
+            "worker": 1
+          },
+          {
+            "job_id": 2,
+            "worker": 1
+          },
+          {
+            "job_id": 3,
+            "worker": 2
+          },
+          {
+            "job_id": 4,
+            "worker": 3
+          },
+          {
+            "job_id": 5,
+            "worker": 4
+          },
+          {
+            "job_id": 6,
+            "worker": 1
+          },
+          {
+            "job_id": 7,
+            "worker": 4
+          },
+          {
+            "job_id": 8,
+            "worker": 2
+          },
+          {
+            "job_id": 9,
+            "worker": 3
+          },
+          {
+            "job_id": 10,
+            "worker": 1
+          },
+          {
+            "job_id": 11,
+            "worker": 2
+          },
+          {
+            "job_id": 12,
+            "worker": 3
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    }
+  ]
+}

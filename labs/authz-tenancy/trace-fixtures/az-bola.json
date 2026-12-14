@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "lab": "authz-tenancy",
+  "fixtureId": "az-bola",
+  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377818",
+  "runId": "90a17160-115a-4167-8822-92efb045fe05",
+  "test": {
+    "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+    "name": "T1 scopes the same local order number to each authenticated shop"
+  },
+  "tests": [
+    {
+      "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+      "name": "T1 scopes the same local order number to each authenticated shop"
+    },
+    {
+      "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+      "name": "T2 enforces RLS on an unfiltered read and clears context on commit and rollback"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; scoped fixture snapshots, not an atomic history",
+  "recordedAt": "2026-12-14T22:31:41.505Z",
+  "steps": [
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-14T22:31:41.163Z",
+        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "testId": "T1",
+        "shop": "amber",
+        "case": "sample",
+        "status": 200
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "amber",
+            "id": "sale",
+            "description": "Citrus",
+            "refunded": false
+          },
+          {
+            "shop_id": "amber",
+            "id": "sample",
+            "description": "Apricot",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-14T22:31:41.185Z",
+        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "testId": "T1",
+        "shop": "amber",
+        "case": "missing",
+        "status": 404
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "amber",
+            "id": "sale",
+            "description": "Citrus",
+            "refunded": false
+          },
+          {
+            "shop_id": "amber",
+            "id": "sample",
+            "description": "Apricot",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-14T22:31:41.201Z",
+        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "testId": "T1",
+        "shop": "blue",
+        "case": "sample",
+        "status": 200
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "blue",
+            "id": "sample",
+            "description": "Berry",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-14T22:31:41.208Z",
+        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "testId": "T1",
+        "shop": "blue",
+        "case": "missing",
+        "status": 404
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "blue",
+            "id": "sample",
+            "description": "Berry",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "rls_result",
+        "ts": "2026-12-14T22:31:41.227Z",
+        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "testId": "T2",
+        "shop": "blue",
+        "enabled": true,
+        "forced": true,
+        "visible": 1
+      },
+      "db": {
+        "orders": [
+          {
+            "description": "Berry"
+          }
+        ]
+      }
+    }
+  ]
+}

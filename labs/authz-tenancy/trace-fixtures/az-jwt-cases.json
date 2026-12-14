@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "lab": "authz-tenancy",
+  "fixtureId": "az-jwt-cases",
+  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377818",
+  "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+  "test": {
+    "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+    "name": "T4 accepts only the configured JWT profile and a matching tenant"
+  },
+  "tests": [
+    {
+      "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+      "name": "T4 accepts only the configured JWT profile and a matching tenant"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; scoped fixture snapshots, not an atomic history",
+  "recordedAt": "2026-12-14T22:31:41.505Z",
+  "steps": [
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.289Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "valid",
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.299Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "missing",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.301Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "audience",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.303Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "issuer",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.304Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "expired",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.306Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "future",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.308Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "unknown key",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.309Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "untrusted signer",
+        "status": 401
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "type": "jwt_result",
+        "ts": "2026-12-14T22:31:41.312Z",
+        "runId": "077b3248-d9fe-4738-a258-32682a1bdb61",
+        "testId": "T4",
+        "case": "different tenant",
+        "status": 403
+      },
+      "db": {}
+    }
+  ]
+}

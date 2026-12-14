@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "lab": "postgres-concurrency",
+  "fixtureId": "pg-write-skew",
+  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377887",
+  "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+  "test": {
+    "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+    "name": "T3: detects write skew under snapshot isolation and prevents it under SERIALIZABLE"
+  },
+  "tests": [
+    {
+      "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+      "name": "T3: detects write skew under snapshot isolation and prevents it under SERIALIZABLE"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; independent PG samples, not an atomic snapshot",
+  "recordedAt": "2026-12-14T22:31:58.656Z",
+  "steps": [
+    {
+      "event": {
+        "type": "on_call_read",
+        "ts": "2026-12-14T22:31:55.136Z",
+        "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+        "testId": "T3",
+        "isolation": "REPEATABLE READ",
+        "n": 2,
+        "id": 1
+      },
+      "db": {
+        "doctors": [
+          {
+            "id": 1,
+            "on_call": true
+          },
+          {
+            "id": 2,
+            "on_call": true
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "on_call_read",
+        "ts": "2026-12-14T22:31:55.136Z",
+        "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+        "testId": "T3",
+        "isolation": "REPEATABLE READ",
+        "n": 2,
+        "id": 2
+      },
+      "db": {
+        "doctors": [
+          {
+            "id": 1,
+            "on_call": true
+          },
+          {
+            "id": 2,
+            "on_call": true
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "on_call_result",
+        "ts": "2026-12-14T22:31:55.140Z",
+        "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+        "testId": "T3",
+        "isolation": "REPEATABLE READ",
+        "remaining": 0,
+        "errors": []
+      },
+      "db": {
+        "doctors": [
+          {
+            "id": 1,
+            "on_call": false
+          },
+          {
+            "id": 2,
+            "on_call": false
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    },
+    {
+      "event": {
+        "type": "on_call_read",
+        "ts": "2026-12-14T22:31:55.143Z",
+        "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+        "testId": "T3",
+        "isolation": "SERIALIZABLE",
+        "n": 2,
+        "id": 1
+      },
+      "db": {
+        "doctors": [
+          {
+            "id": 1,
+            "on_call": true
+          },
+          {
+            "id": 2,
+            "on_call": true
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "SIReadLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "SIReadLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "on_call_read",
+        "ts": "2026-12-14T22:31:55.143Z",
+        "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+        "testId": "T3",
+        "isolation": "SERIALIZABLE",
+        "n": 2,
+        "id": 2
+      },
+      "db": {
+        "doctors": [
+          {
+            "id": 1,
+            "on_call": true
+          },
+          {
+            "id": 2,
+            "on_call": true
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "SIReadLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "SIReadLock",
+            "granted": true,
+            "relation": "doctors",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "on_call_result",
+        "ts": "2026-12-14T22:31:55.147Z",
+        "runId": "eafeda5c-d55c-4dc0-a20b-c312ce27abea",
+        "testId": "T3",
+        "isolation": "SERIALIZABLE",
+        "remaining": 1,
+        "errors": [
+          "40001"
+        ]
+      },
+      "db": {
+        "doctors": [
+          {
+            "id": 1,
+            "on_call": true
+          },
+          {
+            "id": 2,
+            "on_call": false
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    }
+  ]
+}

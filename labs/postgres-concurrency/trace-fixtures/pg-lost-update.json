@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "lab": "postgres-concurrency",
+  "fixtureId": "pg-lost-update",
+  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377887",
+  "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+  "test": {
+    "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+    "name": "T1: reproduces lost update from two stale READ COMMITTED reads"
+  },
+  "tests": [
+    {
+      "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+      "name": "T1: reproduces lost update from two stale READ COMMITTED reads"
+    },
+    {
+      "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+      "name": "T2: retains both deposits with atomic SQL, a row lock, or retry on 40001"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; independent PG samples, not an atomic snapshot",
+  "recordedAt": "2026-12-14T22:31:58.655Z",
+  "steps": [
+    {
+      "event": {
+        "type": "balance_read",
+        "ts": "2026-12-14T22:31:55.058Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T1",
+        "strategy": "blind",
+        "previous": 100
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "balance_read",
+        "ts": "2026-12-14T22:31:55.065Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T1",
+        "strategy": "blind",
+        "previous": 100
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "AccessShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "deposit_result",
+        "ts": "2026-12-14T22:31:55.081Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T1",
+        "strategy": "blind",
+        "balance": 110,
+        "reads": [
+          100,
+          100
+        ],
+        "retries": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 110
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    },
+    {
+      "event": {
+        "type": "deposit_result",
+        "ts": "2026-12-14T22:31:55.090Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T1",
+        "strategy": "atomic",
+        "balance": 120,
+        "reads": [],
+        "retries": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 120
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    },
+    {
+      "event": {
+        "type": "deposit_result",
+        "ts": "2026-12-14T22:31:55.096Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T2",
+        "strategy": "atomic",
+        "balance": 120,
+        "reads": [],
+        "retries": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 120
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    },
+    {
+      "event": {
+        "type": "balance_read",
+        "ts": "2026-12-14T22:31:55.103Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T2",
+        "strategy": "locked",
+        "previous": 100
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "743",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "743",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "743",
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "transactionid",
+            "mode": "ShareLock",
+            "granted": false,
+            "relation": null,
+            "transactionid": "743",
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 315,
+            "xid": null,
+            "locktype": "tuple",
+            "mode": "AccessExclusiveLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "balance_read",
+        "ts": "2026-12-14T22:31:55.107Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T2",
+        "strategy": "locked",
+        "previous": 110
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 110
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 315,
+            "xid": "744",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 315,
+            "xid": "744",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "744",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "deposit_result",
+        "ts": "2026-12-14T22:31:55.125Z",
+        "runId": "710ceccb-00de-4ff6-8929-59ecd4f94384",
+        "testId": "T2",
+        "strategy": "locked",
+        "balance": 120,
+        "reads": [
+          100,
+          110
+        ],
+        "retries": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 120
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    }
+  ]
+}

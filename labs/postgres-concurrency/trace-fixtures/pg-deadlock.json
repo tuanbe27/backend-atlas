@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "lab": "postgres-concurrency",
+  "fixtureId": "pg-deadlock",
+  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377887",
+  "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+  "test": {
+    "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+    "name": "T5: detects deadlock 40P01, then acquires both row locks in the same order"
+  },
+  "tests": [
+    {
+      "file": "labs/postgres-concurrency/src/postgres.integration.test.ts",
+      "name": "T5: detects deadlock 40P01, then acquires both row locks in the same order"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; independent PG samples, not an atomic snapshot",
+  "recordedAt": "2026-12-14T22:31:58.656Z",
+  "steps": [
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:55.216Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": false,
+        "id": 1,
+        "position": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "770",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "769",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:55.216Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": false,
+        "id": 2,
+        "position": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "770",
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "769",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "lock_wait",
+        "ts": "2026-12-14T22:31:55.233Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": false
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              316
+            ]
+          },
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "770",
+            "blockedBy": [
+              316
+            ]
+          },
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "transactionid",
+            "mode": "ShareLock",
+            "granted": false,
+            "relation": null,
+            "transactionid": "769",
+            "blockedBy": [
+              316
+            ]
+          },
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "tuple",
+            "mode": "AccessExclusiveLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              316
+            ]
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "769",
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "transactionid",
+            "mode": "ShareLock",
+            "granted": false,
+            "relation": null,
+            "transactionid": "770",
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 316,
+            "xid": "769",
+            "locktype": "tuple",
+            "mode": "AccessExclusiveLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:56.220Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": false,
+        "id": 1,
+        "position": 1
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "770",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "770",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "lock_result",
+        "ts": "2026-12-14T22:31:56.223Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": false,
+        "errors": [
+          "40P01"
+        ],
+        "balances": [
+          101,
+          101
+        ]
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 101
+          },
+          {
+            "id": 2,
+            "balance": 101
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    },
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:56.226Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": true,
+        "id": 1,
+        "position": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "772",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "772",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "772",
+            "blockedBy": []
+          },
+          {
+            "pid": 321,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 321,
+            "xid": null,
+            "locktype": "transactionid",
+            "mode": "ShareLock",
+            "granted": false,
+            "relation": null,
+            "transactionid": "772",
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 321,
+            "xid": null,
+            "locktype": "tuple",
+            "mode": "AccessExclusiveLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:56.229Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": true,
+        "id": 2,
+        "position": 1
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 100
+          },
+          {
+            "id": 2,
+            "balance": 100
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 314,
+            "xid": "772",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 314,
+            "xid": "772",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "772",
+            "blockedBy": []
+          },
+          {
+            "pid": 321,
+            "xid": null,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 321,
+            "xid": null,
+            "locktype": "transactionid",
+            "mode": "ShareLock",
+            "granted": false,
+            "relation": null,
+            "transactionid": "772",
+            "blockedBy": [
+              314
+            ]
+          },
+          {
+            "pid": 321,
+            "xid": null,
+            "locktype": "tuple",
+            "mode": "AccessExclusiveLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": [
+              314
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:56.232Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": true,
+        "id": 1,
+        "position": 0
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 101
+          },
+          {
+            "id": 2,
+            "balance": 101
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 321,
+            "xid": "773",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 321,
+            "xid": "773",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "773",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "row_locked",
+        "ts": "2026-12-14T22:31:56.234Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": true,
+        "id": 2,
+        "position": 1
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 101
+          },
+          {
+            "id": 2,
+            "balance": 101
+          }
+        ]
+      },
+      "pg": {
+        "locks": [
+          {
+            "pid": 321,
+            "xid": "773",
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "granted": true,
+            "relation": "accounts",
+            "transactionid": null,
+            "blockedBy": []
+          },
+          {
+            "pid": 321,
+            "xid": "773",
+            "locktype": "transactionid",
+            "mode": "ExclusiveLock",
+            "granted": true,
+            "relation": null,
+            "transactionid": "773",
+            "blockedBy": []
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "lock_result",
+        "ts": "2026-12-14T22:31:56.238Z",
+        "runId": "b54babe7-efd4-4bc2-b456-1f1f4718b152",
+        "testId": "T5",
+        "ordered": true,
+        "errors": [],
+        "balances": [
+          102,
+          102
+        ]
+      },
+      "db": {
+        "accounts": [
+          {
+            "id": 1,
+            "balance": 102
+          },
+          {
+            "id": 2,
+            "balance": 102
+          }
+        ]
+      },
+      "pg": {
+        "locks": []
+      }
+    }
+  ]
+}
