@@ -25,6 +25,7 @@ The sizing model and the two local measurements are reported separately.
 |---|---|---|
 | 1 | [Queue & Retry](labs/queue-retry/README.md) | Kill a worker after a write, retry with backoff or redrive a dead letter. |
 | 2 | [Shopify Webhook Pipeline](labs/webhook/README.md) | Sign the raw body, interrupt enqueue and recover the pending delivery. |
+| 3 | [RabbitMQ](labs/rabbitmq/README.md) | **Learning lab** (Học thêm). Route notifications, redeliver after a crash and dead-letter a poison message. Not production RabbitMQ experience. |
 | 4 | [Redis concurrency](labs/redis-concurrency/README.md) | Reproduce a cache stampede, an expired lease or a rate-limit burst. |
 | 5 | [Kafka + Outbox](labs/kafka-outbox/README.md) | **Learning lab** (Học thêm). This outbox exercise does not represent production Kafka experience. |
 | 6 | [Reporting pipeline](labs/reporting/README.md) | Replay a duplicate, deliver an event after its hour is finalized, or skip messages and watch the backfill. |
@@ -61,6 +62,7 @@ Each runbook above has the lab-specific setup, failure triggers and cleanup step
 - [Reporting](labs/reporting/docs/failure-scenarios.md) simulates BigQuery with a PostgreSQL schema and buckets revenue by UTC hour.
 - [Docker](labs/docker-deploy/docs/failure-scenarios.md) measures Compose on a shared CI runner, without Kubernetes probes, image signing or CVE scanning.
 - [Elasticsearch](labs/search/docs/failure-scenarios.md) runs one node without replicas. Vietnamese search folds diacritics but does not segment words.
+- [RabbitMQ](labs/rabbitmq/docs/failure-scenarios.md) runs one node, so quorum queues are not replicated.
 
 ## Repository layout
 

@@ -1,0 +1,1262 @@
+{
+  "schemaVersion": 1,
+  "lab": "rabbitmq",
+  "fixtureId": "rq-routing",
+  "gitSha": "430f42dc51535dd59f8a43996583158f78640c34",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49178251531",
+  "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+  "test": {
+    "file": "labs/rabbitmq/src/rabbitmq.integration.test.ts",
+    "name": "T1 routes topic patterns, fanout and direct on the actual broker"
+  },
+  "snapshotTiming": "read-after-event-received; broker management counters are sampled asynchronously",
+  "recordedAt": "2026-12-13T23:23:14.386Z",
+  "steps": [
+    {
+      "event": {
+        "messageId": "46d96c04-f6c1-418d-87c1-a69944c657fb",
+        "routingKey": "order.created.email",
+        "exchange": "notify.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.098Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 1,
+            "confirmed": 1,
+            "unroutable": 0,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 1,
+        "confirmed": 1,
+        "unroutable": 0,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "46d96c04-f6c1-418d-87c1-a69944c657fb",
+        "routingKey": "order.created.email",
+        "exchange": "notify.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:10.104Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "c79b2c67-137b-4069-aa42-a272635bd669",
+        "routingKey": "order.updated.sms",
+        "exchange": "notify.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.127Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "c79b2c67-137b-4069-aa42-a272635bd669",
+        "routingKey": "order.updated.sms",
+        "exchange": "notify.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:10.131Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "66e91ad5-1b70-460f-ba22-70b134046ec0",
+        "routingKey": "order.payment.webhook-out",
+        "exchange": "notify.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.137Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "66e91ad5-1b70-460f-ba22-70b134046ec0",
+        "routingKey": "order.payment.webhook-out",
+        "exchange": "notify.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:10.141Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf2ea908-cb3f-476d-86ec-e5413ac2e309",
+        "routingKey": "order.created.any",
+        "exchange": "audit.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.148Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "cf2ea908-cb3f-476d-86ec-e5413ac2e309",
+        "routingKey": "order.created.any",
+        "exchange": "audit.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:10.169Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "22d33847-d2ac-478f-ac76-eb8eebbc7508",
+        "routingKey": "order.cancelled.any",
+        "exchange": "audit.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.174Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "22d33847-d2ac-478f-ac76-eb8eebbc7508",
+        "routingKey": "order.cancelled.any",
+        "exchange": "audit.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:10.176Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "eb611cb5-5887-4402-a473-e9f72392c57b",
+        "routingKey": "ops.inspect",
+        "exchange": "ops.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.180Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "eb611cb5-5887-4402-a473-e9f72392c57b",
+        "routingKey": "ops.inspect",
+        "exchange": "ops.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "confirmed",
+        "ts": "2026-12-13T23:23:10.182Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "9898b538-795b-4af4-a8e4-b002f722035c",
+        "routingKey": "ops.other",
+        "exchange": "ops.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "published",
+        "ts": "2026-12-13T23:23:10.186Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    },
+    {
+      "event": {
+        "messageId": "9898b538-795b-4af4-a8e4-b002f722035c",
+        "routingKey": "ops.other",
+        "exchange": "ops.3c820ecf",
+        "instanceId": "api",
+        "runId": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "type": "returned_unroutable",
+        "ts": "2026-12-13T23:23:10.192Z"
+      },
+      "db": {
+        "processed_messages": [],
+        "notifications_sent": [],
+        "rabbit_metrics": [
+          {
+            "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+            "published": 7,
+            "confirmed": 6,
+            "unroutable": 1,
+            "delivered": 0,
+            "acked": 0,
+            "nacked": 0,
+            "duplicate_skipped": 0,
+            "retry_scheduled": 0,
+            "dead_lettered": 0,
+            "parked": 0,
+            "consumer_cancelled": 0
+          }
+        ]
+      },
+      "metrics": {
+        "run_id": "3c820ecf-ff41-41d1-81fa-35c19d92e329",
+        "published": 7,
+        "confirmed": 6,
+        "unroutable": 1,
+        "delivered": 0,
+        "acked": 0,
+        "nacked": 0,
+        "duplicate_skipped": 0,
+        "retry_scheduled": 0,
+        "dead_lettered": 0,
+        "parked": 0,
+        "consumer_cancelled": 0
+      },
+      "rabbit": [
+        {
+          "name": "audit.3c820ecf",
+          "ready": 3,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "email.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "parking.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.1",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "retry.3c820ecf.2",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "sms.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        },
+        {
+          "name": "webhook-out.3c820ecf",
+          "ready": 0,
+          "unacknowledged": 0,
+          "consumers": 0
+        }
+      ]
+    }
+  ]
+}
