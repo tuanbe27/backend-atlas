@@ -1,0 +1,55 @@
+name: lab-realtime-delivery
+on:
+  push:
+    branches: [main]
+    paths: ['labs/realtime-delivery/**', '.github/workflows/lab-realtime-delivery.yml']
+  pull_request:
+    paths: ['labs/realtime-delivery/**', '.github/workflows/lab-realtime-delivery.yml']
+
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: labs/realtime-delivery
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/realtime-delivery/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm run test:red
+      - run: npm test
+
+  ten-consecutive:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/realtime-delivery/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: R1 to R8 with fresh containers ten times
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npm test
+            echo "R1-R8 consecutive pass $i/10"
+          done

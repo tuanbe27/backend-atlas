@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import { WebSocket } from 'ws';
 import { BUFFER_LIMIT, FRAME_SIZE, sendBounded } from '../src/hub';
 import { ASSET, FILE } from '../src/downloads';
-import { delivery, get, idleProxy, listen, openEvents, redisBus, sharedCache, socket, until } from './fixtures';
+import { delivery, get, idleProxy, openEvents, redisBus, sharedCache, socket, until } from './fixtures';
 
 const before = process.env.LAB16_BEFORE === '1';
 function observe(id: string, data: object) {
@@ -40,12 +40,12 @@ it('R2: a proxy cuts silent SSE but forwards heartbeat comments past its idle de
     const proxy = await idleProxy(url, 5);
     const client = await openEvents(proxy.url);
     for (const tick of [2, 4, 6, 8, 10]) {
+      proxy.advanceTo(tick);
+      if (proxy.cut()) break;
       if (heartbeats) {
         feed.heartbeat();
         await until(() => client.body().split(': heartbeat\n\n').length - 1 === tick / 2);
       }
-      proxy.advanceTo(tick);
-      if (proxy.cut()) break;
     }
     if (proxy.cut()) await until(() => client.stream.readableEnded);
     else {
@@ -70,14 +70,18 @@ it('R3: a client on A gets a B update only through Redis Pub/Sub', async () => {
   const lb = { connect: () => socket(a), emit: (data: string, shared: boolean) =>
     shared ? bus.publish(data) : b.hub.broadcast(data) };
   const client = await lb.connect();
+  const local = await socket(b);
+  const atPublisher: string[] = [];
+  local.on('message', data => atPublisher.push(data.toString()));
   const received: string[] = [];
   client.on('message', data => received.push(data.toString()));
   await lb.emit('local-only', false);
   await lb.emit('update', !before);
   // Same publisher, subscription and socket: the marker bounds the absence check.
   await lb.emit('barrier', true);
-  await until(() => received.includes('barrier'));
-  observe('R3', { received });
+  await until(() => received.includes('barrier') && atPublisher.includes('barrier'));
+  observe('R3', { received, atPublisher });
+  expect(atPublisher).toEqual(['local-only', 'update', 'barrier']);
   expect(received).toEqual(['update', 'barrier']);
 });
 
@@ -128,8 +132,8 @@ it('R5: conditional GET saves a body, and the shared cache never mixes users', a
 });
 
 it('R6: verify path, parameters, signature and expiry for a simulated download URL', async () => {
-  const { url, downloads } = await delivery({ now: () => before ? 5 : now });
   let now = 5;
+  const { url, downloads } = await delivery({ now: () => before ? 5 : now });
   const path = downloads.sign('/files/report', 'small', 10);
   const status = async (request: string) => (await get(url + request)).status;
   const valid = await status(path);
@@ -196,7 +200,7 @@ it('R8: compare short GET, validators, held GET and SSE over one simulated timel
   }
   await until(() => stream.values().length === 3);
   const count = ({ requests, bytes, unchanged }: Sample) => ({ requests, bytes, unchanged });
-  const sse = { requests: stream.requests, bytes: Buffer.byteLength(stream.body()) };
+  const sse = { requests: feed.connections, bytes: Buffer.byteLength(stream.body()) };
   observe('R8', { plain: count(plain), conditional: count(conditional), long: count(long), sse });
   for (const s of [plain, conditional, long]) expect(s.values).toEqual(states);
   expect(stream.values()).toEqual(states);

@@ -39,6 +39,7 @@ The sizing model and the two local measurements are reported separately.
 | 12 | [Attacks & Defenses](labs/attacks-defenses/README.md) | Check SQL and MongoDB input contracts, file handling, session boundaries, rate limits and response headers. |
 | 13 | [Resilience](labs/resilience/README.md) | Propagate deadlines, cap retries, isolate upstreams and compare shedding with stale reads. |
 | 14 | [MongoDB Change Streams](labs/change-streams/README.md) | Kill a projection worker between writes, replay overlapping snapshots and recover after real oplog rollover. |
+| 16 | [Realtime Delivery](labs/realtime-delivery/README.md) | Resume SSE, fan out via Redis, bound slow sockets and serve conditional or partial responses. |
 
 ## Run locally
 
