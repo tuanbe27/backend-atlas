@@ -38,6 +38,7 @@ The sizing model and the two local measurements are reported separately.
 | 11 | [Authorization & Tenant Isolation](labs/authz-tenancy/README.md) | Check tenant isolation, refund permissions, signed deliveries and outbound request policy. |
 | 12 | [Attacks & Defenses](labs/attacks-defenses/README.md) | Check SQL and MongoDB input contracts, file handling, session boundaries, rate limits and response headers. |
 | 13 | [Resilience](labs/resilience/README.md) | Propagate deadlines, cap retries, isolate upstreams and compare shedding with stale reads. |
+| 14 | [MongoDB Change Streams](labs/change-streams/README.md) | Kill a projection worker between writes, replay overlapping snapshots and recover after real oplog rollover. |
 
 ## Run locally
 
