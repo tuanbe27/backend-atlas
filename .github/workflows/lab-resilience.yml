@@ -1,0 +1,39 @@
+name: lab-resilience
+
+on:
+  push:
+    branches: [main]
+    paths: ['labs/resilience/**', '.github/workflows/lab-resilience.yml']
+  pull_request:
+    paths: ['labs/resilience/**', '.github/workflows/lab-resilience.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: labs/resilience
+
+jobs:
+  ten-consecutive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/resilience/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Run R1–R8 ten times in fresh processes
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npm test
+            echo "Lab 13 consecutive pass $i/10"
+          done

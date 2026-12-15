@@ -37,6 +37,7 @@ The sizing model and the two local measurements are reported separately.
 | 10 | [PostgreSQL Concurrency](labs/postgres-concurrency/README.md) | Force a lost update, read a real query plan and compare ordinary and concurrent index builds. |
 | 11 | [Authorization & Tenant Isolation](labs/authz-tenancy/README.md) | Check tenant isolation, refund permissions, signed deliveries and outbound request policy. |
 | 12 | [Attacks & Defenses](labs/attacks-defenses/README.md) | Check SQL and MongoDB input contracts, file handling, session boundaries, rate limits and response headers. |
+| 13 | [Resilience](labs/resilience/README.md) | Propagate deadlines, cap retries, isolate upstreams and compare shedding with stale reads. |
 
 ## Run locally
 
