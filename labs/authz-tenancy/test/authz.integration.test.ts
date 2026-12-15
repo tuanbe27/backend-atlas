@@ -6,12 +6,20 @@ import { Lab, Scope } from '../src/ports';
 import { withinShop } from '../src/tenant';
 import { database, identity, now, settings } from './fixture';
 
+import { DefenseTrace } from './trace';
+
+let trace: DefenseTrace | undefined;
 let fixture: Awaited<ReturnType<typeof database>>;
 const apps: INestApplication[] = [];
 
-beforeAll(async () => { fixture = await database(); });
+beforeAll(async () => {
+  fixture = await database();
+  if (process.env.TRACE_EXPORT_DIR) trace = new DefenseTrace(process.env.TRACE_EXPORT_DIR, fixture);
+});
 afterEach(async () => { await Promise.all(apps.splice(0).map(app => app.close())); });
-afterAll(async () => { await fixture?.stop(); });
+afterAll(async () => {
+  try { trace?.finish(); } finally { await fixture?.stop(); }
+});
 
 async function boot(lab: Lab) {
   const app = await createApp(lab);
@@ -24,6 +32,7 @@ async function boot(lab: Lab) {
     if (options.body) headers.set('content-type', 'application/json');
     const response = await fetch(origin + path, { ...options, headers });
     const data = await response.text();
+    if (trace) await trace.response(lab.trust.shop, response.status, path.split('/').pop()!);
     return { status: response.status, body: data ? JSON.parse(data) : null };
   };
 }
@@ -36,6 +45,13 @@ it('T1 scopes the same local order number to each authenticated shop', async () 
     expect(result.body).toEqual({ id: 'sample', description, refunded: false });
     expect((await request('/orders/missing', identity(shop))).status).toBe(404);
   }
+  // 'sale' exists only for amber. Blue gets the same 404 as for an id that exists nowhere.
+  const amber = await boot(settings(fixture.db, 'amber'));
+  expect((await amber('/orders/sale', identity('amber'))).body).toEqual({ id: 'sale', description: 'Citrus', refunded: false });
+  const blue = await boot(settings(fixture.db, 'blue'));
+  const crossTenant = await blue('/orders/sale', identity('blue'));
+  expect(crossTenant).toEqual({ status: 404, body: expect.anything() });
+  expect(crossTenant.body).toEqual((await blue('/orders/missing', identity('blue'))).body);
 });
 
 it('T2 enforces RLS on an unfiltered read and clears context on commit and rollback', async () => {
@@ -48,6 +64,7 @@ it('T2 enforces RLS on an unfiltered read and clears context on commit and rollb
         WHERE r.rolname = current_user AND pg_class.oid = 'orders'::regclass
     `);
     const visible = await client.query('SELECT description FROM orders');
+    trace?.rls('blue', rows[0], visible.rows);
     expect(visible.rows).toEqual([{ description: 'Berry' }]);
     return rows;
   });
@@ -81,8 +98,10 @@ it('T4 accepts only the configured JWT profile and a matching tenant', async () 
     ['unknown key', identity('amber', 'staff', {}, 'retired')],
     ['untrusted signer', identity('amber', 'staff', {}, 'lab', true)],
   ] as const) {
+    if (trace) trace.jwtCase = name;
     expect({ name, status: await status(token) }).toEqual({ name, status: 401 });
   }
+  if (trace) trace.jwtCase = 'different tenant';
   expect(await status(identity('blue'))).toBe(403);
 });
 
@@ -123,9 +142,12 @@ it('T6 binds raw bytes, ID and timestamp, recording a valid delivery once', asyn
   expect(await submit('first', now, undefined, JSON.stringify(JSON.parse(body)))).toBe(401);
   expect(await submit('past', now - 301)).toBe(401);
   expect(await submit('future', now + 301)).toBe(401);
+  if (trace) trace.deliveryCase = 'boundary';
   expect(await submit('limit', now - 300)).toBe(202);
+  if (trace) trace.deliveryCase = 'concurrent';
   const pair = await Promise.all([submit('first', now), submit('first', now)]);
   expect(pair.sort()).toEqual([202, 409]);
+  if (trace) trace.deliveryCase = 'replay';
   expect(await submit('first', now)).toBe(409);
 });
 

@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -31,6 +32,41 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run build
       - run: npm test
+      - name: Record and check 3 observed fixtures
+        if: github.event_name == 'pull_request'
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-authz-tenancy
+          RECORDING_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npm run trace:export
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dir = process.env.TRACE_EXPORT_DIR;
+          const ids = ['az-bola', 'az-jwt-cases', 'az-webhook-replay'];
+          assert.equal(fs.readdirSync(dir).length, ids.length);
+          for (const id of ids) {
+            const bytes = fs.readFileSync(dir + '/' + id + '.json');
+            const trace = JSON.parse(bytes);
+            assert.ok(bytes.length < 210_000 && trace.steps.length >= 4);
+            assert.equal(trace.fixtureId, id);
+            assert.equal(trace.gitSha, process.env.RECORDING_SHA);
+            assert.equal(trace.ciRunUrl, 'https://github.com/tuanbe27/backend-atlas/actions/runs/' + process.env.GITHUB_RUN_ID);
+            assert.ok(trace.tests.every(test => test.name && fs.existsSync('../../' + test.file)));
+            for (const step of trace.steps) {
+              assert.equal(step.event.runId, trace.runId);
+              assert.ok(Object.values(step.db).every(rows => Array.isArray(rows) && rows.length <= 20));
+            }
+            assert.doesNotMatch(bytes.toString(), /Bearer |"authorization"|"token"|"signature"|"secret"|eyJ[\w-]+\./i);
+            console.log(id, trace.steps.length, 'steps', bytes.length, 'bytes');
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: trace-fixtures-authz-tenancy
+          path: ${{ runner.temp }}/trace-fixtures-authz-tenancy/*.json
+          if-no-files-found: error
 
   ten-consecutive:
     runs-on: ubuntu-latest

@@ -8,20 +8,22 @@ The application applies it to SQL and PostgreSQL applies it again through a poli
 
 Each test exercises a NestJS HTTP application on a temporary loopback port or
 the underlying PostgreSQL 16 transaction. The [fixture](test/fixture.ts) creates
-synthetic shops and ephemeral signing keys. Only the fixture's bootstrap step
-uses an administrator. The API receives a separate, restricted database pool.
+synthetic shops and ephemeral signing keys. Bootstrap uses a test administrator. Only during
+[trace export](trace-fixtures/README.md), a separate read-only observer also
+uses the test container connection to sample synthetic receipt keys. The API
+receives only a restricted database pool.
 
 | Test | Decision and observation |
 |---|---|
-| [T1](test/authz.integration.test.ts#L31) | Two authenticated shops request the same order ID and receive their own descriptions. A missing ID returns 404. |
-| [T2](test/authz.integration.test.ts#L41) | An unfiltered SELECT sees one shop. Check the actual runtime role and FORCE flags; the pooled connection sees no rows after commit or rollback. |
-| [T3](test/authz.integration.test.ts#L60) | A staff refund gets 403 without changing the row. An owner gets 200 and the new state is visible. |
-| [T4](test/authz.integration.test.ts#L70) | Accept a signed token for the configured shop. Reject missing credentials, wrong audience, issuer, time, key or signature (401), and a valid identity outside this shop (403). Check the algorithm allowlist at the header boundary. |
-| [T5](test/authz.integration.test.ts#L89) | A 302 triggers one key request only. A 503 or a rejected request denies access; a later successful lookup works. |
-| [T6](test/authz.integration.test.ts#L111) | Check raw bytes, signed ID, clock window and MAC length. Two submissions with the same ID return one 202 and one 409. |
-| [T7](test/authz.integration.test.ts#L132) | Only the display name changes. The role comes from the signed identity. |
-| [T8](test/authz.integration.test.ts#L143) | Only an approved HTTPS origin with exclusively public DNS classifications reaches a pinned fake reader. Any redirect is refused. |
-| [T9](test/authz.integration.test.ts#L170) | A success and a denial each emit a JSON decision without authorization headers, tokens, email or exception text. |
+| [T1](test/authz.integration.test.ts#L40) | Two authenticated shops request the same order ID and receive their own descriptions. An ID that exists only in the other shop returns the same 404 as a missing ID. |
+| [T2](test/authz.integration.test.ts#L50) | An unfiltered SELECT sees one shop. Check the actual runtime role and FORCE flags; the pooled connection sees no rows after commit or rollback. |
+| [T3](test/authz.integration.test.ts#L70) | A staff refund gets 403 without changing the row. An owner gets 200 and the new state is visible. |
+| [T4](test/authz.integration.test.ts#L80) | Accept a signed token for the configured shop. Reject missing credentials, wrong audience, issuer, time, key or signature (401), and a valid identity outside this shop (403). Check the algorithm allowlist at the header boundary. |
+| [T5](test/authz.integration.test.ts#L101) | A 302 triggers one key request only. A 503 or a rejected request denies access; a later successful lookup works. |
+| [T6](test/authz.integration.test.ts#L123) | Check raw bytes, signed ID, clock window and MAC length. Two submissions with the same ID return one 202 and one 409. |
+| [T7](test/authz.integration.test.ts#L147) | Only the display name changes. The role comes from the signed identity. |
+| [T8](test/authz.integration.test.ts#L158) | Only an approved HTTPS origin with exclusively public DNS classifications reaches a pinned fake reader. Any redirect is refused. |
+| [T9](test/authz.integration.test.ts#L185) | A success and a denial each emit a JSON decision without authorization headers, tokens, email or exception text. |
 
 ## Negative controls
 

@@ -5,7 +5,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "jest --runInBand",
-    "test:red": "node scripts/check-red.cjs"
+    "test:red": "node scripts/check-red.cjs",
+    "trace:export": "jest --runInBand --runTestsByPath src/postgres.integration.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

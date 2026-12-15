@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "lab": "authz-tenancy",
+  "fixtureId": "az-webhook-replay",
+  "gitSha": "4e19b0d61d0e0334c1c368ccd5b0d796ec397806",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49507131608",
+  "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
+  "test": {
+    "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+    "name": "T6 binds raw bytes, ID and timestamp, recording a valid delivery once"
+  },
+  "tests": [
+    {
+      "file": "labs/authz-tenancy/test/authz.integration.test.ts",
+      "name": "T6 binds raw bytes, ID and timestamp, recording a valid delivery once"
+    }
+  ],
+  "snapshotTiming": "read-after-event-received; scoped fixture snapshots, not an atomic history",
+  "recordedAt": "2026-12-15T09:24:23.497Z",
+  "steps": [
+    {
+      "event": {
+        "type": "delivery_result",
+        "ts": "2026-12-15T09:24:23.335Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
+        "testId": "T6",
+        "case": "boundary",
+        "status": 202
+      },
+      "db": {
+        "receipts": [
+          {
+            "shop_id": "amber",
+            "event_id": "limit"
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "delivery_result",
+        "ts": "2026-12-15T09:24:23.393Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
+        "testId": "T6",
+        "case": "concurrent",
+        "status": 202
+      },
+      "db": {
+        "receipts": [
+          {
+            "shop_id": "amber",
+            "event_id": "first"
+          },
+          {
+            "shop_id": "amber",
+            "event_id": "limit"
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "delivery_result",
+        "ts": "2026-12-15T09:24:23.396Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
+        "testId": "T6",
+        "case": "concurrent",
+        "status": 409
+      },
+      "db": {
+        "receipts": [
+          {
+            "shop_id": "amber",
+            "event_id": "first"
+          },
+          {
+            "shop_id": "amber",
+            "event_id": "limit"
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "delivery_result",
+        "ts": "2026-12-15T09:24:23.412Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
+        "testId": "T6",
+        "case": "replay",
+        "status": 409
+      },
+      "db": {
+        "receipts": [
+          {
+            "shop_id": "amber",
+            "event_id": "first"
+          },
+          {
+            "shop_id": "amber",
+            "event_id": "limit"
+          }
+        ]
+      }
+    }
+  ]
+}
