@@ -41,6 +41,7 @@ The sizing model and the two local measurements are reported separately.
 | 14 | [MongoDB Change Streams](labs/change-streams/README.md) | Kill a projection worker between writes, replay overlapping snapshots and recover after real oplog rollover. |
 | 15 | [Replication, Sharding & IDs](labs/replication-ids/README.md) | Observe replay fences, synchronous commits, key distribution and ID precision. |
 | 16 | [Realtime Delivery](labs/realtime-delivery/README.md) | Resume SSE, fan out via Redis, bound slow sockets and serve conditional or partial responses. |
+| 18 | [Scaling Out](labs/scale-out/README.md) | Compare sessions, shared limits, scheduled jobs and rolling deploys across real instances. |
 
 ## Run locally
 
