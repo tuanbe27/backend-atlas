@@ -33,4 +33,4 @@ The proxy and published fixture ports are bound to host loopback, with test cont
 - S8 serializes a PostgreSQL operation deliberately; this is a synthetic shared limit, not a general performance claim. The file service is a local directory simulation, not S3 or MinIO; compare [Lab 16](../realtime-delivery/README.md).
 - The lease, rate window and health deadlines are compressed to make the comparisons run quickly. Do not import them as production values. See the Redis mechanisms in [Lab 4](../redis-concurrency/README.md).
 
-See [ADR 0001](docs/adr/0001-scale-out-fixtures.md).
+See [ADR 0001](docs/adr/0001-routing-and-shared-state.md).
