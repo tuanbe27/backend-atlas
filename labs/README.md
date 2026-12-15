@@ -19,4 +19,5 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | 12 | [Attacks & Defenses](attacks-defenses/README.md) | NestJS 11, PostgreSQL 16 and MongoDB 7: twelve defensive contracts |
 | 13 | [Resilience](resilience/README.md) | NestJS 11 and loopback HTTP: deadlines, retry budgets, breakers, bulkheads, shedding and fallback |
 | 14 | [MongoDB Change Streams](change-streams/README.md) | MongoDB 7 replica set and PostgreSQL 16: checkpoint recovery, invalidation and full resync |
+| 15 | [Replication, Sharding & IDs](replication-ids/README.md) | Observe replay fences, synchronous commits, key distribution and ID precision. |
 | — | Tech Decisions | planned |
