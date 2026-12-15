@@ -11,7 +11,7 @@ const before = process.env.LAB17_BEFORE === '1';
 const fixture = (path: string) => resolve(__dirname, '..', path);
 const sql = async (path: string) => (await import('node:fs/promises')).readFile(fixture('sql/' + path), 'utf8');
 const cleanups: Array<() => unknown> = [];
-const limits = { memory: 384 * 1024 * 1024, cpu: 1 };
+const limits = { memory: 384 / 1024, cpu: 1 };
 const record = (id: string, fields: object) => console.log('OBSERVED ' + JSON.stringify({ id, ...fields }));
 
 function isolate<T extends {
@@ -215,7 +215,7 @@ test('O4: statement_timeout cancels an active query; idle timeout releases locks
   const holder = await connect();
   const observer = await connect();
   let disconnected = '';
-  holder.on('error', (e: Error & { code?: string }) => { disconnected = e.code || e.message; });
+  holder.on('error', (e: Error & { code?: string }) => { disconnected = e.code || disconnected || e.message; });
   if (!before) await holder.query(await sql('timeouts.sql'));
   let statement = 'completed';
   try { await holder.query('SELECT pg_sleep(0.75)'); } catch (e) { statement = (e as { code: string }).code; }
