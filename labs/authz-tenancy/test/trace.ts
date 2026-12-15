@@ -37,10 +37,10 @@ export class DefenseTrace {
 
   // No authorization material, request headers, URLs or response bodies cross
   // this boundary. Only the explicit test case labels and measured outcomes do.
-  async response(shop: string, status: number, sample: boolean) {
+  async response(shop: string, status: number, order: string) {
     const testId = expect.getState().currentTestName?.split(' ')[0];
     if (testId === 'T1') {
-      const step = this.step('az-bola', 'order_result', { shop, case: sample ? 'sample' : 'missing', status });
+      const step = this.step('az-bola', 'order_result', { shop, case: order === 'sale' && shop !== 'amber' ? 'other-shop' : order, status });
       step.db.orders = await withinShop(this.fixture.db, shop, async client =>
         (await client.query('SELECT shop_id, id, description, refunded FROM orders ORDER BY id LIMIT 20')).rows);
     } else if (testId === 'T4') {

@@ -15,7 +15,7 @@ receives only a restricted database pool.
 
 | Test | Decision and observation |
 |---|---|
-| [T1](test/authz.integration.test.ts#L40) | Two authenticated shops request the same order ID and receive their own descriptions. A missing ID returns 404. |
+| [T1](test/authz.integration.test.ts#L40) | Two authenticated shops request the same order ID and receive their own descriptions. An ID that exists only in the other shop returns the same 404 as a missing ID. |
 | [T2](test/authz.integration.test.ts#L50) | An unfiltered SELECT sees one shop. Check the actual runtime role and FORCE flags; the pooled connection sees no rows after commit or rollback. |
 | [T3](test/authz.integration.test.ts#L70) | A staff refund gets 403 without changing the row. An owner gets 200 and the new state is visible. |
 | [T4](test/authz.integration.test.ts#L80) | Accept a signed token for the configured shop. Reject missing credentials, wrong audience, issuer, time, key or signature (401), and a valid identity outside this shop (403). Check the algorithm allowlist at the header boundary. |

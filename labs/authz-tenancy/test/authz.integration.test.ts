@@ -32,7 +32,7 @@ async function boot(lab: Lab) {
     if (options.body) headers.set('content-type', 'application/json');
     const response = await fetch(origin + path, { ...options, headers });
     const data = await response.text();
-    if (trace) await trace.response(lab.trust.shop, response.status, path === '/orders/sample');
+    if (trace) await trace.response(lab.trust.shop, response.status, path.split('/').pop()!);
     return { status: response.status, body: data ? JSON.parse(data) : null };
   };
 }
@@ -45,6 +45,13 @@ it('T1 scopes the same local order number to each authenticated shop', async () 
     expect(result.body).toEqual({ id: 'sample', description, refunded: false });
     expect((await request('/orders/missing', identity(shop))).status).toBe(404);
   }
+  // 'sale' exists only for amber. Blue gets the same 404 as for an id that exists nowhere.
+  const amber = await boot(settings(fixture.db, 'amber'));
+  expect((await amber('/orders/sale', identity('amber'))).body).toEqual({ id: 'sale', description: 'Citrus', refunded: false });
+  const blue = await boot(settings(fixture.db, 'blue'));
+  const crossTenant = await blue('/orders/sale', identity('blue'));
+  expect(crossTenant).toEqual({ status: 404, body: expect.anything() });
+  expect(crossTenant.body).toEqual((await blue('/orders/missing', identity('blue'))).body);
 });
 
 it('T2 enforces RLS on an unfiltered read and clears context on commit and rollback', async () => {
