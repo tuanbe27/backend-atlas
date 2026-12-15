@@ -1,5 +1,6 @@
 in flight
 onModuleDestroy
 response finished
+onApplicationShutdown
 request 200 done
 exit SIGTERM

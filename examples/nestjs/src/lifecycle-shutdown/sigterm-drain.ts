@@ -1,25 +1,13 @@
 import 'reflect-metadata';
 import { Controller, Get, Module, Res } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-
-declare const __filename: string;
-declare const process: {
-  send?: (message: string) => void;
-  once(event: 'message', handler: () => void): void;
-};
-declare function require(name: 'node:child_process'): {
-  fork(file: string): {
-    on(event: 'message', cb: (message: string) => void): void;
-    once(event: 'close', cb: (code: number | null, signal: string | null) => void): void;
-    send(message: string): void;
-    kill(signal: 'SIGTERM'): void;
-  };
-};
+import { fork } from 'node:child_process';
+import type { ServerResponse } from 'node:http';
 
 @Controller()
 class Orders {
   @Get()
-  async read(@Res({ passthrough: true }) res: { once(event: 'finish', cb: () => void): void }) {
+  async read(@Res({ passthrough: true }) res: ServerResponse) {
     res.once('finish', () => console.log('response finished'));
     await new Promise<void>(release => {
       process.once('message', release);
@@ -29,6 +17,8 @@ class Orders {
   }
 
   onModuleDestroy() { process.send!('onModuleDestroy'); }
+  // Runs after the HTTP server has closed: the place for resources in-flight requests still use.
+  onApplicationShutdown() { console.log('onApplicationShutdown'); }
 }
 
 @Module({ controllers: [Orders] })
@@ -42,9 +32,9 @@ async function main() {
     return process.send(await app.getUrl());
   }
 
-  const child = require('node:child_process').fork(__filename);
+  const child = fork(__filename);
   let response: Promise<string> | undefined;
-  child.on('message', message => {
+  child.on('message', (message: string) => {
     if (message.startsWith('http://')) {
       response = fetch(message, { headers: { connection: 'close' } })
         .then(async res => res.status + ' ' + await res.text(), () => 'interrupted');
