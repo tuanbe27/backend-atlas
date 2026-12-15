@@ -28,10 +28,10 @@ test('A1 defended: bind category as data and choose a server-side order expressi
   const literal = await lab.request('/products?' + new URLSearchParams({ category: "Chef's selection" }));
   expect(await literal.json()).toEqual([]);
   await denied('/products?sort=season');
-  for (const category of ["x' OR '1'='1", "x' UNION SELECT id, internal_cost::text FROM products --"]) {
-    const injected = await lab.request('/products?' + new URLSearchParams({ category }));
-    expect(await injected.json()).toEqual([]);
-  }
+  const injected = await lab.request('/products?' + new URLSearchParams({ category: "x' OR '1'='1" }));
+  expect(await injected.json()).toEqual([]);
+  // Longer than the 48-character category bound, so it is refused before any query.
+  await denied('/products?' + new URLSearchParams({ category: "x' UNION SELECT id, internal_cost::text FROM products --" }));
 });
 test('A1 control: a concatenated category returns every row and then internal costs', async () => {
   expect(await productsByConcatenation(lab.settings.db, "x' OR '1'='1")).toEqual([
