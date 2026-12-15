@@ -116,7 +116,7 @@ export async function fixture() {
         files: await readdir(uploads), revisions: settings.revisions,
       };
     }
-    return { request, credentials, settings, state, close };
+    return { request, credentials, settings, users, state, close };
   } catch (error) {
     await close();
     throw error;
