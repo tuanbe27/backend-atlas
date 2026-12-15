@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "lab": "resilience",
+  "fixtureId": "rs-isolation",
+  "gitSha": "57093dfca5cee54fa18663ef56b8c14753e6d03a",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49582733553",
+  "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+  "test": {
+    "name": "R6 keeps B available while A holds its entire pool",
+    "file": "labs/resilience/test/resilience.integration.test.ts"
+  },
+  "tests": [
+    {
+      "name": "R6 keeps B available while A holds its entire pool",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    },
+    {
+      "name": "R7 rejects excess work before it queues and lowers p99 for successful requests",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    },
+    {
+      "name": "R8 degrades cached recommendations but never invents a payment result",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    }
+  ],
+  "snapshotTiming": "synchronous test snapshots; virtual clock and counters reset per test",
+  "recordedAt": "2026-12-15T15:57:37.559Z",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.483Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R6",
+        "clockMs": 0,
+        "upstreamCalls": 1,
+        "breaker": "closed",
+        "type": "pool_result",
+        "case": "shared-b",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.484Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R6",
+        "clockMs": 0,
+        "upstreamCalls": 2,
+        "breaker": "closed",
+        "type": "pool_result",
+        "case": "isolated-a",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.485Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R6",
+        "clockMs": 0,
+        "upstreamCalls": 3,
+        "breaker": "closed",
+        "type": "pool_result",
+        "case": "isolated-b",
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.486Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R6",
+        "clockMs": 0,
+        "upstreamCalls": 4,
+        "breaker": "closed",
+        "type": "pool_result",
+        "case": "released-a",
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.541Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R7",
+        "clockMs": 2000,
+        "upstreamCalls": 100,
+        "breaker": "closed",
+        "type": "shed_result",
+        "case": "fifo",
+        "p99": 1980,
+        "rejected": 0,
+        "status": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.544Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R7",
+        "clockMs": 2100,
+        "upstreamCalls": 105,
+        "breaker": "closed",
+        "type": "shed_result",
+        "case": "bounded",
+        "p99": 100,
+        "rejected": 95,
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.549Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R8",
+        "clockMs": 0,
+        "upstreamCalls": 1,
+        "breaker": "closed",
+        "type": "fallback_result",
+        "case": "cold",
+        "status": 503,
+        "stale": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.549Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R8",
+        "clockMs": 0,
+        "upstreamCalls": 2,
+        "breaker": "closed",
+        "type": "fallback_result",
+        "case": "fresh",
+        "status": 200,
+        "stale": false
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.550Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R8",
+        "clockMs": 0,
+        "upstreamCalls": 3,
+        "breaker": "closed",
+        "type": "fallback_result",
+        "case": "cached",
+        "status": 200,
+        "stale": true
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.551Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R8",
+        "clockMs": 0,
+        "upstreamCalls": 4,
+        "breaker": "closed",
+        "type": "fallback_result",
+        "case": "unauthorized",
+        "status": 401,
+        "stale": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.551Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R8",
+        "clockMs": 0,
+        "upstreamCalls": 5,
+        "breaker": "closed",
+        "type": "fallback_result",
+        "case": "paid",
+        "status": 200,
+        "stale": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.552Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R8",
+        "clockMs": 0,
+        "upstreamCalls": 6,
+        "breaker": "closed",
+        "type": "fallback_result",
+        "case": "unconfirmed",
+        "status": 503,
+        "stale": null
+      },
+      "db": {}
+    }
+  ]
+}
