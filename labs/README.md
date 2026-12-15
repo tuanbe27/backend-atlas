@@ -16,4 +16,5 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | 9 | Docker deployment | planned |
 | 10 | [PostgreSQL Concurrency](postgres-concurrency/README.md) | PostgreSQL 16 integration tests: locking, isolation, plans and pool exhaustion |
 | 11 | [Authorization & Tenant Isolation](authz-tenancy/README.md) | NestJS and PostgreSQL 16: identity, RLS, role gates and webhook receipts |
+| 12 | [Attacks & Defenses](attacks-defenses/README.md) | NestJS 11, PostgreSQL 16 and MongoDB 7: twelve defensive contracts |
 | — | Tech Decisions | planned |
