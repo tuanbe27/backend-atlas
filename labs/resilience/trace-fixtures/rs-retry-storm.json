@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "lab": "resilience",
+  "fixtureId": "rs-retry-storm",
+  "gitSha": "57093dfca5cee54fa18663ef56b8c14753e6d03a",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49582733553",
+  "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+  "test": {
+    "name": "R3 limits retry amplification to one layer and at most 10% extra calls",
+    "file": "labs/resilience/test/resilience.integration.test.ts"
+  },
+  "tests": [
+    {
+      "name": "R3 limits retry amplification to one layer and at most 10% extra calls",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    },
+    {
+      "name": "R4 distinguishes retryable errors, waits for 429 and requires a key for POST",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    }
+  ],
+  "snapshotTiming": "synchronous test snapshots; virtual clock and counters reset per test",
+  "recordedAt": "2026-12-15T15:57:37.559Z",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.420Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R3",
+        "clockMs": 0,
+        "upstreamCalls": 27,
+        "breaker": "closed",
+        "type": "budget_result",
+        "case": "stacked",
+        "requests": 0,
+        "retries": 0
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.436Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R3",
+        "clockMs": 0,
+        "upstreamCalls": 36,
+        "breaker": "closed",
+        "type": "budget_result",
+        "case": "single-layer",
+        "requests": 9,
+        "retries": 0
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.437Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R3",
+        "clockMs": 50,
+        "upstreamCalls": 38,
+        "breaker": "closed",
+        "type": "budget_result",
+        "case": "single-layer",
+        "requests": 10,
+        "retries": 1
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.445Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R3",
+        "clockMs": 100,
+        "upstreamCalls": 49,
+        "breaker": "closed",
+        "type": "budget_result",
+        "case": "single-layer",
+        "requests": 20,
+        "retries": 2
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.456Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R4",
+        "clockMs": 2100,
+        "upstreamCalls": 10,
+        "breaker": "closed",
+        "type": "retry_result",
+        "case": "seconds",
+        "status": 200,
+        "retryAfter": "2",
+        "attempts": 2,
+        "waitMs": 2000
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.458Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R4",
+        "clockMs": 4000,
+        "upstreamCalls": 12,
+        "breaker": "closed",
+        "type": "retry_result",
+        "case": "date",
+        "status": 200,
+        "retryAfter": "Thu, 01 Jan 2026 00:00:04 GMT",
+        "attempts": 2,
+        "waitMs": 1900
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.459Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R4",
+        "clockMs": 4000,
+        "upstreamCalls": 13,
+        "breaker": "closed",
+        "type": "retry_result",
+        "case": "too-late",
+        "status": 429,
+        "retryAfter": "12",
+        "attempts": 1,
+        "waitMs": 0
+      },
+      "db": {}
+    }
+  ]
+}

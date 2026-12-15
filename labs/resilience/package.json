@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "jest --runInBand --verbose"
+    "test": "jest --runInBand --verbose",
+    "trace:export": "jest --runInBand --verbose --runTestsByPath test/resilience.integration.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

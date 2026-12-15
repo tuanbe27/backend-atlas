@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "lab": "resilience",
+  "fixtureId": "rs-deadline",
+  "gitSha": "57093dfca5cee54fa18663ef56b8c14753e6d03a",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49582733553",
+  "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+  "test": {
+    "name": "R1 bounds in-flight work even when a server never responds",
+    "file": "labs/resilience/test/resilience.integration.test.ts"
+  },
+  "tests": [
+    {
+      "name": "R1 bounds in-flight work even when a server never responds",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    },
+    {
+      "name": "R2 sends only the unspent part of a one-second deadline",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    }
+  ],
+  "snapshotTiming": "synchronous test snapshots; virtual clock and counters reset per test",
+  "recordedAt": "2026-12-15T15:57:37.559Z",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.358Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R1",
+        "clockMs": 5000,
+        "upstreamCalls": 1,
+        "breaker": "closed",
+        "type": "wait_result",
+        "case": "unbounded",
+        "held": 1,
+        "statuses": []
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.359Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R1",
+        "clockMs": 10000,
+        "upstreamCalls": 2,
+        "breaker": "closed",
+        "type": "wait_result",
+        "case": "unbounded",
+        "held": 2,
+        "statuses": []
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.360Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R1",
+        "clockMs": 15000,
+        "upstreamCalls": 3,
+        "breaker": "closed",
+        "type": "wait_result",
+        "case": "unbounded",
+        "held": 3,
+        "statuses": []
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.366Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R1",
+        "clockMs": 15999,
+        "upstreamCalls": 5,
+        "breaker": "closed",
+        "type": "wait_result",
+        "case": "bounded-pending",
+        "held": 2,
+        "statuses": []
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.386Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R1",
+        "clockMs": 16000,
+        "upstreamCalls": 5,
+        "breaker": "closed",
+        "type": "wait_result",
+        "case": "bounded-aborted",
+        "held": 0,
+        "statuses": [
+          504,
+          504
+        ]
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.395Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R2",
+        "clockMs": 950,
+        "upstreamCalls": 2,
+        "breaker": "closed",
+        "type": "deadline_result",
+        "case": "fits",
+        "timeouts": [
+          1000,
+          350
+        ],
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.397Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R2",
+        "clockMs": 1951,
+        "upstreamCalls": 4,
+        "breaker": "closed",
+        "type": "deadline_result",
+        "case": "second-expired",
+        "timeouts": [
+          1000,
+          350
+        ],
+        "status": 504
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.399Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R2",
+        "clockMs": 2952,
+        "upstreamCalls": 5,
+        "breaker": "closed",
+        "type": "deadline_result",
+        "case": "first-expired",
+        "timeouts": [
+          1000
+        ],
+        "status": 504
+      },
+      "db": {}
+    }
+  ]
+}

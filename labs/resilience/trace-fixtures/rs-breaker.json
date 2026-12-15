@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "lab": "resilience",
+  "fixtureId": "rs-breaker",
+  "gitSha": "57093dfca5cee54fa18663ef56b8c14753e6d03a",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49582733553",
+  "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+  "test": {
+    "name": "R5 opens above half failures, admits one probe and closes only on recovery",
+    "file": "labs/resilience/test/resilience.integration.test.ts"
+  },
+  "tests": [
+    {
+      "name": "R5 opens above half failures, admits one probe and closes only on recovery",
+      "file": "labs/resilience/test/resilience.integration.test.ts"
+    }
+  ],
+  "snapshotTiming": "synchronous test snapshots; virtual clock and counters reset per test",
+  "recordedAt": "2026-12-15T15:57:37.559Z",
+  "steps": [
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.463Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 0,
+        "upstreamCalls": 0,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "initial",
+        "status": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.464Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 0,
+        "upstreamCalls": 1,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "sample",
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.465Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 0,
+        "upstreamCalls": 2,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "sample",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.466Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 0,
+        "upstreamCalls": 3,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "sample",
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.466Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 0,
+        "upstreamCalls": 4,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "sample",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.467Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 0,
+        "upstreamCalls": 5,
+        "breaker": "open",
+        "type": "breaker_result",
+        "case": "opened",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.467Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 999,
+        "upstreamCalls": 5,
+        "breaker": "open",
+        "type": "breaker_result",
+        "case": "blocked",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.468Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 1000,
+        "upstreamCalls": 6,
+        "breaker": "half-open",
+        "type": "breaker_result",
+        "case": "probe",
+        "status": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.468Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 1000,
+        "upstreamCalls": 6,
+        "breaker": "half-open",
+        "type": "breaker_result",
+        "case": "probe-busy",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.468Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 1000,
+        "upstreamCalls": 6,
+        "breaker": "open",
+        "type": "breaker_result",
+        "case": "failed",
+        "status": 503
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.468Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 2000,
+        "upstreamCalls": 6,
+        "breaker": "half-open",
+        "type": "breaker_result",
+        "case": "probing-again",
+        "status": null
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.469Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 2000,
+        "upstreamCalls": 7,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "recovered",
+        "status": 200
+      },
+      "db": {}
+    },
+    {
+      "event": {
+        "ts": "2026-12-15T15:57:37.480Z",
+        "runId": "5913ded1-d07e-404a-ad7b-aa9200da5865",
+        "testId": "R5",
+        "clockMs": 2000,
+        "upstreamCalls": 8,
+        "breaker": "closed",
+        "type": "breaker_result",
+        "case": "normal",
+        "status": 200
+      },
+      "db": {}
+    }
+  ]
+}

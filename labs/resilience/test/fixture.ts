@@ -39,7 +39,7 @@ class FixtureModule {}
 
 export async function fixture() {
   const clock = new ManualTime();
-  const calls: { path: string; at: number; timeout?: string; key?: string; method?: string }[] = [];
+  const calls: { path: string; at: number; timeout?: string; key?: string; method?: string; retryAfter?: string }[] = [];
   const held = new Set<ServerResponse>();
   const events = new EventEmitter();
   const plans: Plan[] = [];
@@ -60,7 +60,10 @@ export async function fixture() {
         events.emit('change');
       });
     } else {
-      if (plan.retryAfter) res.setHeader('Retry-After', plan.retryAfter);
+      if (plan.retryAfter) {
+        res.setHeader('Retry-After', plan.retryAfter);
+        if (process.env.TRACE_EXPORT_DIR) calls.at(-1)!.retryAfter = String(res.getHeader('Retry-After'));
+      }
       res.writeHead(plan.status ?? 200);
       res.end(plan.body ?? 'ok');
     }

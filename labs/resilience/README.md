@@ -24,6 +24,8 @@ connections and the Nest context at teardown. No Docker, external endpoint
 or credentials are used by the tests. [CI](../../.github/workflows/lab-resilience.yml)
 runs all eight tests ten times, stopping on the first failure.
 
+See [recorded scenarios](trace-fixtures/README.md) for the opt-in CI export and virtual-clock semantics.
+
 ## What this proves
 
 The service uses a real [HTTP transport](src/transport.ts). The clock is
@@ -33,14 +35,14 @@ bound a stalled test on CI, not the performance of the service.
 
 | Test | Failure and observation | Protected behavior |
 |---|---|---|
-| [R1](test/resilience.integration.test.ts#L9) | Without cancellation the fixture holds 1, 2, then 3 outstanding requests, even as time advances. | Two bounded calls abort at 1 s and return 504; the server observes both close. |
-| [R2](test/resilience.integration.test.ts#L35) | Giving two calls a fresh second each lets work run past the client's deadline. | The second receives 350 ms after 650 ms of work; 351 ms is too late. If the first expires, no second call starts. |
-| [R3](test/resilience.integration.test.ts#L46) | Three layers with three attempts each produce 27 observed calls for one failed read. | One retry layer sends 22 calls for 20 originals. Every prefix stays within the 10% retry budget. |
-| [R4](test/resilience.integration.test.ts#L67) | A retry can mask a client error or duplicate a write. | No retries for 400/401/409 or unkeyed POST. Retry a socket loss or 503, honor 429 delay/date within the deadline, preserve the same POST key. |
-| [R5](test/resilience.integration.test.ts#L111) | A failing dependency would keep receiving calls. | Two failures out of four stay closed; three open the circuit. After 1 s, only one probe enters. Failure reopens it; a later success closes it. |
-| [R6](test/resilience.integration.test.ts#L149) | A fills the shared slot; B is rejected. | Separate one-slot pools keep B available and constrain A until its slot is released. |
-| [R7](test/resilience.integration.test.ts#L171) | One FIFO worker, 100 requests, 20 ms each: p99 of successes is 1,980 ms. | Four waiting plus one active: 95 immediate 503s and 100 ms p99 among five successes. |
-| [R8](test/resilience.integration.test.ts#L194) | Suggestions time out or fail after a previous successful read. | Use the last list with `stale: true` only for transport or 5xx failure. No fallback for an empty cache, 401 or payments. |
+| [R1](test/resilience.integration.test.ts#L16) | Without cancellation the fixture holds 1, 2, then 3 outstanding requests, even as time advances. | Two bounded calls abort at 1 s and return 504; the server observes both close. |
+| [R2](test/resilience.integration.test.ts#L45) | Giving two calls a fresh second each lets work run past the client's deadline. | The second receives 350 ms after 650 ms of work; 351 ms is too late. If the first expires, no second call starts. |
+| [R3](test/resilience.integration.test.ts#L65) | Three layers with three attempts each produce 27 observed calls for one failed read. | One retry layer sends 22 calls for 20 originals. Every prefix stays within the 10% retry budget. |
+| [R4](test/resilience.integration.test.ts#L88) | A retry can mask a client error or duplicate a write. | No retries for 400/401/409 or unkeyed POST. Retry a socket loss or 503, honor 429 delay/date within the deadline, preserve the same POST key. |
+| [R5](test/resilience.integration.test.ts#L141) | A failing dependency would keep receiving calls. | Two failures out of four stay closed; three open the circuit. After 1 s, only one probe enters. Failure reopens it; a later success closes it. |
+| [R6](test/resilience.integration.test.ts#L195) | A fills the shared slot; B is rejected. | Separate one-slot pools keep B available and constrain A until its slot is released. |
+| [R7](test/resilience.integration.test.ts#L225) | One FIFO worker, 100 requests, 20 ms each: p99 of successes is 1,980 ms. | Four waiting plus one active: 95 immediate 503s and 100 ms p99 among five successes. |
+| [R8](test/resilience.integration.test.ts#L250) | Suggestions time out or fail after a previous successful read. | Use the last list with `stale: true` only for transport or 5xx failure. No fallback for an empty cache, 401 or payments. |
 
 R5 prints `closed -> open -> half-open -> open -> half-open -> closed`.
 R7 uses nearest-rank p99 of **successful** completions, not a mix of fast
