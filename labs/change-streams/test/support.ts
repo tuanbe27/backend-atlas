@@ -1,3 +1,4 @@
+import os from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -49,7 +50,8 @@ export async function start() {
     if (init.exitCode) throw new Error('Replica set initialization failed: ' + init.output);
     const url = 'mongodb://127.0.0.1:' + replica.getMappedPort(27017) +
       '/lab14?replicaSet=rs0&directConnection=true&w=majority';
-    const mongo = await MongoClient.connect(url, { serverSelectionTimeoutMS: 30000 });
+    // The Jest CommonJS VM cannot dynamically import the driver's OS adapter.
+    const mongo = await MongoClient.connect(url, { runtimeAdapters: { os }, serverSelectionTimeoutMS: 30000 });
     cleanup.push(() => mongo.close());
     const db = mongo.db();
     const deadline = Date.now() + 30000;
@@ -89,4 +91,3 @@ export async function ready(items: Items) {
 export async function consume<T>(stream: ChangeStream<Item>, read: (stream: ChangeStream<Item>) => Promise<T>) {
   try { return await read(stream); } finally { await stream.close(); }
 }
-
