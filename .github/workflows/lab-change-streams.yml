@@ -1,0 +1,84 @@
+name: lab-change-streams
+on:
+  push:
+    branches: [main, phase-44-1-red-20261216]
+    paths: ['labs/change-streams/**', '.github/workflows/lab-change-streams.yml']
+  pull_request:
+    paths: ['labs/change-streams/**', '.github/workflows/lab-change-streams.yml']
+
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: labs/change-streams
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/change-streams/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm test
+      - name: Record observed S3, S4, S5, S7 and S8 transitions
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-change-streams
+        run: |
+          npm run trace:export
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dir = process.env.TRACE_EXPORT_DIR;
+          const gitSha = require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
+          const ids = ['cs-atomic','cs-idempotent','cs-snapshot','cs-invalidate','cs-history-lost'];
+          assert.equal(fs.readdirSync(dir).length, ids.length);
+          for (const id of ids) {
+            const raw = fs.readFileSync(dir + '/' + id + '.json');
+            const trace = JSON.parse(raw);
+            assert.ok(trace.steps.length >= 4 && raw.length < 210000);
+            assert.equal(trace.fixtureId, id);
+            assert.equal(trace.gitSha, gitSha);
+            assert.equal(trace.ciRunUrl, process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID);
+            assert.ok(fs.readFileSync('../../' + trace.test.file, 'utf8').includes(trace.test.name));
+            assert.ok(trace.steps.every((s,i) => s.stepIndex === i && s.event && s.evidence));
+            if (id === 'cs-history-lost') assert.equal(trace.steps.find(s => s.event === 'history-lost').evidence.code, 286);
+            console.log(id, trace.steps.length, 'steps', raw.length, 'bytes');
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-change-streams
+          path: ${{ runner.temp }}/trace-fixtures-change-streams/*.json
+          if-no-files-found: error
+
+  ten-consecutive:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/change-streams/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: S1 to S8 with fresh containers ten times
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npm test
+            echo "S1-S8 consecutive pass $i/10"
+          done
