@@ -4,6 +4,8 @@
 
 [![Lab 4: PostgreSQL rejects a late write after a Redis lease expires](docs/media/atlas-web.png)](https://atlas.tuanbe27.cv/labs/redis-concurrency/#l4-fencing/4)
 
+**Examples:** [NestJS internals](examples/nestjs/README.md) — compile and run the examples on Node 24.
+
 ## What this proves
 
 - **Worker recovery.** [A worker exits after commit](labs/queue-retry/src/worker-lifecycle.integration.test.ts#L174). A replacement handles the stalled BullMQ job without writing a second effect.
