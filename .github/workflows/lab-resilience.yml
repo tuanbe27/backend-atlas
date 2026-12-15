@@ -37,3 +37,31 @@ jobs:
             npm test
             echo "Lab 13 consecutive pass $i/10"
           done
+
+  trace-export:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/resilience/package-lock.json
+      - run: npm ci
+      - name: Record R1–R8 and check the four Lab 13 fixtures
+        env:
+          TRACE_EXPORT_DIR: ${{ runner.temp }}/trace-fixtures-resilience
+          RECORDING_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npm run trace:export
+          node --test ../../scripts/p45-fixtures.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-fixtures-resilience
+          path: ${{ runner.temp }}/trace-fixtures-resilience/*.json
+          if-no-files-found: error
