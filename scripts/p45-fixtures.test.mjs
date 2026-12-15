@@ -67,9 +67,3 @@ test('Lab 13: four scoped, source-linked fixtures with per-test clocks and count
     console.log(id, events.length, 'steps', bytes.length, 'bytes', createHash('sha256').update(bytes).digest('hex'));
   }
 });
-
-// Track the missing scenarios separately from the existing Lab 12 test suite.
-// No replacement data or recordings are included for these cases.
-for (const id of ['at-sql-injection', 'at-nosql-login', 'at-files', 'at-browser']) {
-  test.todo('Lab 12 fixture contract: ' + id);
-}
