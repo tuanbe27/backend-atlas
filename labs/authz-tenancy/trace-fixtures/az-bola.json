@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "lab": "authz-tenancy",
   "fixtureId": "az-bola",
-  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
-  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377818",
-  "runId": "90a17160-115a-4167-8822-92efb045fe05",
+  "gitSha": "4e19b0d61d0e0334c1c368ccd5b0d796ec397806",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49507131608",
+  "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
   "test": {
     "file": "labs/authz-tenancy/test/authz.integration.test.ts",
     "name": "T1 scopes the same local order number to each authenticated shop"
@@ -20,13 +20,13 @@
     }
   ],
   "snapshotTiming": "read-after-event-received; scoped fixture snapshots, not an atomic history",
-  "recordedAt": "2026-12-14T22:31:41.505Z",
+  "recordedAt": "2026-12-15T09:24:23.496Z",
   "steps": [
     {
       "event": {
         "type": "order_result",
-        "ts": "2026-12-14T22:31:41.163Z",
-        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "ts": "2026-12-15T09:24:23.115Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
         "testId": "T1",
         "shop": "amber",
         "case": "sample",
@@ -52,8 +52,8 @@
     {
       "event": {
         "type": "order_result",
-        "ts": "2026-12-14T22:31:41.185Z",
-        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "ts": "2026-12-15T09:24:23.125Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
         "testId": "T1",
         "shop": "amber",
         "case": "missing",
@@ -79,8 +79,8 @@
     {
       "event": {
         "type": "order_result",
-        "ts": "2026-12-14T22:31:41.201Z",
-        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "ts": "2026-12-15T09:24:23.143Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
         "testId": "T1",
         "shop": "blue",
         "case": "sample",
@@ -100,8 +100,77 @@
     {
       "event": {
         "type": "order_result",
-        "ts": "2026-12-14T22:31:41.208Z",
-        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "ts": "2026-12-15T09:24:23.151Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
+        "testId": "T1",
+        "shop": "blue",
+        "case": "missing",
+        "status": 404
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "blue",
+            "id": "sample",
+            "description": "Berry",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-15T09:24:23.164Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
+        "testId": "T1",
+        "shop": "amber",
+        "case": "sale",
+        "status": 200
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "amber",
+            "id": "sale",
+            "description": "Citrus",
+            "refunded": false
+          },
+          {
+            "shop_id": "amber",
+            "id": "sample",
+            "description": "Apricot",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-15T09:24:23.175Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
+        "testId": "T1",
+        "shop": "blue",
+        "case": "other-shop",
+        "status": 404
+      },
+      "db": {
+        "orders": [
+          {
+            "shop_id": "blue",
+            "id": "sample",
+            "description": "Berry",
+            "refunded": false
+          }
+        ]
+      }
+    },
+    {
+      "event": {
+        "type": "order_result",
+        "ts": "2026-12-15T09:24:23.182Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
         "testId": "T1",
         "shop": "blue",
         "case": "missing",
@@ -121,8 +190,8 @@
     {
       "event": {
         "type": "rls_result",
-        "ts": "2026-12-14T22:31:41.227Z",
-        "runId": "90a17160-115a-4167-8822-92efb045fe05",
+        "ts": "2026-12-15T09:24:23.201Z",
+        "runId": "8c4014e9-d50b-469f-bfee-e9178f139892",
         "testId": "T2",
         "shop": "blue",
         "enabled": true,

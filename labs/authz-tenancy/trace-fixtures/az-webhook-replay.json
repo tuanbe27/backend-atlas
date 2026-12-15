@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "lab": "authz-tenancy",
   "fixtureId": "az-webhook-replay",
-  "gitSha": "4c0bc83b6c9552f141e64c0607a62f355356f850",
-  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49409377818",
-  "runId": "9caf32ab-7cee-45a3-8461-e1e549a4eda2",
+  "gitSha": "4e19b0d61d0e0334c1c368ccd5b0d796ec397806",
+  "ciRunUrl": "https://github.com/tuanbe27/backend-atlas/actions/runs/49507131608",
+  "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
   "test": {
     "file": "labs/authz-tenancy/test/authz.integration.test.ts",
     "name": "T6 binds raw bytes, ID and timestamp, recording a valid delivery once"
@@ -16,13 +16,13 @@
     }
   ],
   "snapshotTiming": "read-after-event-received; scoped fixture snapshots, not an atomic history",
-  "recordedAt": "2026-12-14T22:31:41.505Z",
+  "recordedAt": "2026-12-15T09:24:23.497Z",
   "steps": [
     {
       "event": {
         "type": "delivery_result",
-        "ts": "2026-12-14T22:31:41.373Z",
-        "runId": "9caf32ab-7cee-45a3-8461-e1e549a4eda2",
+        "ts": "2026-12-15T09:24:23.335Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
         "testId": "T6",
         "case": "boundary",
         "status": 202
@@ -39,8 +39,8 @@
     {
       "event": {
         "type": "delivery_result",
-        "ts": "2026-12-14T22:31:41.416Z",
-        "runId": "9caf32ab-7cee-45a3-8461-e1e549a4eda2",
+        "ts": "2026-12-15T09:24:23.393Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
         "testId": "T6",
         "case": "concurrent",
         "status": 202
@@ -61,8 +61,8 @@
     {
       "event": {
         "type": "delivery_result",
-        "ts": "2026-12-14T22:31:41.418Z",
-        "runId": "9caf32ab-7cee-45a3-8461-e1e549a4eda2",
+        "ts": "2026-12-15T09:24:23.396Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
         "testId": "T6",
         "case": "concurrent",
         "status": 409
@@ -83,8 +83,8 @@
     {
       "event": {
         "type": "delivery_result",
-        "ts": "2026-12-14T22:31:41.432Z",
-        "runId": "9caf32ab-7cee-45a3-8461-e1e549a4eda2",
+        "ts": "2026-12-15T09:24:23.412Z",
+        "runId": "71127790-97a4-4ce9-8636-9d4195ba7902",
         "testId": "T6",
         "case": "replay",
         "status": 409
