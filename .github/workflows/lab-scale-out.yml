@@ -1,0 +1,55 @@
+name: lab-scale-out
+on:
+  push:
+    branches: [main]
+    paths: ['labs/scale-out/**', '.github/workflows/lab-scale-out.yml']
+  pull_request:
+    paths: ['labs/scale-out/**', '.github/workflows/lab-scale-out.yml']
+
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: labs/scale-out
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/scale-out/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm run test:red
+      - run: npm test
+
+  ten-consecutive:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/scale-out/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: S1 to S8 with fresh containers ten times
+        run: |
+          set -euo pipefail
+          for i in {1..10}; do
+            npm test
+            echo "S1-S8 consecutive pass $i/10"
+          done
