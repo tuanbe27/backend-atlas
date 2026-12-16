@@ -42,6 +42,7 @@ The sizing model and the two local measurements are reported separately.
 | 15 | [Replication, Sharding & IDs](labs/replication-ids/README.md) | Observe replay fences, synchronous commits, key distribution and ID precision. |
 | 16 | [Realtime Delivery](labs/realtime-delivery/README.md) | Resume SSE, fan out via Redis, bound slow sockets and serve conditional or partial responses. |
 | 17 | [Ops Configurations](labs/ops-configs/README.md) | Compare Redis memory and persistence, PostgreSQL tuning, and Nginx proxy behavior. |
+| 18 | [Scaling Out](labs/scale-out/README.md) | Compare sessions, shared limits, scheduled jobs and rolling deploys across real instances. |
 
 ## Run locally
 

@@ -22,4 +22,5 @@ See [ROADMAP.md](../ROADMAP.md#5b-labs--hệ-thống-chạy-thật-cho-các-ch�
 | 15 | [Replication, Sharding & IDs](replication-ids/README.md) | Observe replay fences, synchronous commits, key distribution and ID precision. |
 | 16 | [Realtime Delivery](realtime-delivery/README.md) | Resume SSE, fan out via Redis, bound slow sockets and serve conditional or partial responses. |
 | 17 | [Ops Configurations](ops-configs/README.md) | Compare Redis memory and persistence, PostgreSQL tuning, and Nginx proxy behavior. |
+| 18 | [Scaling Out](scale-out/README.md) | NestJS instances behind a round-robin proxy with Redis 7, PostgreSQL 16 and equal CPU quotas for the capacity comparison. |
 | — | Tech Decisions | planned |
