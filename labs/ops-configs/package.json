@@ -1,0 +1,24 @@
+{
+  "name": "@atlas/ops-configs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build --silent && jest --runInBand",
+    "test:red": "node scripts/check-red.cjs"
+  },
+  "dependencies": {
+    "ioredis": "^6.1.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.2",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "jest": "^29.7.0",
+    "testcontainers": "^12.2.2",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.6.0"
+  }
+}
