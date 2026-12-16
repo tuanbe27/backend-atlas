@@ -17,6 +17,8 @@ const inBeforeProfile = process.env.LAB18_FIXTURE_BEFORE === '1';
 const id = process.env.LAB18_INSTANCE ?? 'standalone';
 const redis = new Redis(process.env.LAB18_REDIS!, { enableOfflineQueue: false, lazyConnect: true });
 const pg = new Pool({ connectionString: process.env.LAB18_PG, max: 2, connectionTimeoutMillis: 800, application_name: 'scale-' + id });
+// S8 queues every request behind one advisory lock, so callers must wait for a connection instead of failing fast.
+const gatePg = new Pool({ connectionString: process.env.LAB18_PG, max: 2, connectionTimeoutMillis: 30000, application_name: 'scale-gate-' + id });
 const healthDB = new Pool({ connectionString: process.env.LAB18_HEALTH_PG ?? process.env.LAB18_PG, max: 1, connectionTimeoutMillis: 500 });
 const privateRoot = process.env.LAB18_PRIVATE_ROOT!;
 const sharedRoot = process.env.LAB18_SHARED_ROOT!;
@@ -60,6 +62,7 @@ const maintenance = async ({ slot, at, hold }: Schedule) => {
 class LabController {
   private readonly sessions = new Set<string>();
   private readonly localPrices = new Map<string, { price: number; expires: number }>();
+  private localQuota = { count: 0, resetAt: 0 };
 
   @Get('live')
   live() { return { id }; }
@@ -95,7 +98,14 @@ class LabController {
 
   @Get('quota')
   async quota() {
-    // All profiles deliberately use the same global defensive mechanism.
+    // Before profile: a fixed window kept in this process only, so each instance grants its own 10.
+    if (inBeforeProfile) {
+      const now = Date.now();
+      if (now >= this.localQuota.resetAt) this.localQuota = { count: 0, resetAt: now + 3000 };
+      const local = ++this.localQuota.count;
+      if (local > 10) throw new HttpException('local quota exceeded', 429);
+      return { id, count: local };
+    }
     const count = Number(await redis.eval(ATOMIC_QUOTA, 1, 'lab18:quota', '3000'));
     if (count > 10) throw new HttpException('shared quota exceeded', 429);
     return { id, count };
@@ -156,7 +166,7 @@ class LabController {
   async cpu(@Query('shared') shared: string) {
     const digest = pbkdf2Sync('synthetic catalog', 'atlas sample', 650000, 16, 'sha256').toString('hex');
     if (shared !== 'yes') return { id, digest };
-    const conn = await pg.connect();
+    const conn = await gatePg.connect();
     try {
       await conn.query('BEGIN');
       await conn.query('SELECT pg_advisory_xact_lock(1818)');
@@ -189,7 +199,7 @@ async function main() {
     if (command.type === 'close') {
       void (async () => {
         await app.close();
-        await Promise.all([pg.end(), healthDB.end()]);
+        await Promise.all([pg.end(), gatePg.end(), healthDB.end()]);
         await redis.quit();
         process.disconnect?.();
       })().catch(error => { console.error(error); process.exit(1); });

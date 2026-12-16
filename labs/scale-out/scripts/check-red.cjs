@@ -13,12 +13,13 @@ try {
   process.stderr.write(run.stderr || '');
   assert.equal(run.status, 1, 'expected a genuine failing Jest run');
   const results = JSON.parse(fs.readFileSync(report, 'utf8'));
-  assert.equal(results.numFailedTests, 7);
-  assert.equal(results.numPassedTests, 1);
-  assert.equal(results.numTodoTests, 1);
-  assert.equal(results.numTotalTests, 9);
+  assert.equal(results.numFailedTests, 8);
+  assert.equal(results.numPassedTests, 0);
+  assert.equal(results.numTodoTests, 0);
+  assert.equal(results.numTotalTests, 8);
   const checks = {
     S1: r => r.login === 200 && r.across === 401,
+    S2: r => r.accepted === 30 && r.denied === 0 && r.visited.join(',') === '0,1,2',
     S3: r => r.initial === 10 && r.changed === 10 && r.refreshed === 12,
     S4: r => r.concurrent === 2 && r.afterExpiry === 2 && r.successor === 'inserted' && r.resumed === 'inserted',
     S5: r => r.live === 200 && r.ready === 503 && r.failed === 3 && r.healthy.join(',') === '0,1',
@@ -36,7 +37,6 @@ try {
     assert.ok(row && check(row), id + ': unexpected red cause');
     console.log(id + ' expected RED verified: ' + JSON.stringify(row));
   }
-  console.log('S2: defensive check passed; per-instance baseline remains TODO (not counted as red)');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

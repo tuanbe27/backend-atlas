@@ -16,7 +16,7 @@ test('S1: shared session remains valid after round robin moves to another proces
   expect(across.data.id).not.toBe(login.data.id);
 });
 
-test('S2: Redis atomically enforces one quota across three live processes and expires the window', async () => {
+test('S2: one Redis quota holds across three live processes; per-process counters would grant three times the limit', async () => {
   const { instances } = await fleet(infra, 3);
   const lb = await proxy(instances.map(item => item.url));
   const first = await Promise.all(Array.from({ length: 30 }, () => call(lb + '/quota')));
@@ -36,7 +36,6 @@ test('S2: Redis atomically enforces one quota across three live processes and ex
   expect(next.status).toBe(200);
   expect(next.data.count).toBe(1);
 });
-test.todo('S2: per-instance baseline rate-limit failure comparison is not implemented');
 
 test('S3: a confirmed database write invalidates the shared price for the other process', async () => {
   const { instances: [a, b] } = await fleet(infra, 2);

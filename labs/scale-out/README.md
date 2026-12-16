@@ -27,7 +27,7 @@ The proxy and published fixture ports are bound to host loopback, with test cont
 ## Known limitations
 
 - Single machine, simple round-robin with active readiness probes; no load-balancer discovery, cloud routing, TLS, autoscaling, failover, or production load test.
-- The allowlist of synthetic paths is for this exercise, not an authentication or access-control implementation. S2 does not reproduce a per-instance quota bypass.
+- The allowlist of synthetic paths is for this exercise, not an authentication or access-control implementation. In the before profile S2 keeps the counter in each process, so three origins grant 30 of 30 requests instead of 10.
 - S4 schedules controlled real timers instead of installing a production cron service. Its lock can expire: use a fencing/unique invariant appropriate to the operation. A unique row in PostgreSQL does not make an external side effect exactly once.
 - S6 releases the admitted request and acknowledges readiness withdrawal from the harness. It does not replicate a Kubernetes termination grace period; compare [Lab 9](../docker-deploy/README.md).
 - S8 serializes a PostgreSQL operation deliberately; this is a synthetic shared limit, not a general performance claim. The file service is a local directory simulation, not S3 or MinIO; compare [Lab 16](../realtime-delivery/README.md).
